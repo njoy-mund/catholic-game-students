@@ -284,6 +284,62 @@
       color: rgba(255, 255, 255, 0.55);
       font-size: 0.85rem;
     }
+    
+    /* Collapsible Chapter Drawers */
+    details.chapter-drawer {
+      margin: 14px 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 215, 0, 0.22);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    details.chapter-drawer[open] {
+      background: transparent;
+      border-color: transparent;
+      margin: 26px 0 10px;
+    }
+    details.chapter-drawer summary.chapter-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffd700;
+      user-select: none;
+    }
+    details.chapter-drawer summary.chapter-summary::-webkit-details-marker { display: none; }
+    details.chapter-drawer[open] summary.chapter-summary {
+      padding: 4px 0 16px;
+      font-size: 1.35rem;
+      text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+    }
+    details.chapter-drawer[open] summary.chapter-summary::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.6), transparent);
+      order: 2;
+    }
+    .chapter-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      order: 3;
+      transition: transform 0.2s ease;
+    }
+    details.chapter-drawer[open] .chapter-pill {
+      color: #fde047;
+      border-color: rgba(253, 224, 71, 0.4);
+    }
+    
   </style>
 </head>
 <body>
@@ -352,114 +408,8 @@
   </a>
     </div>
 
-    <!-- CHAPTER 1 -->
-    <div class="chapter-title">📖 Chapter 1</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
+   <!-- Bottom Teacher & Parent Card -
 
-    <!-- CHAPTER 2 -->
-    <div class="chapter-title">📖 Chapter 2</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 3 -->
-    <div class="chapter-title">📖 Chapter 3</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 4 -->
-    <div class="chapter-title">📖 Chapter 4</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 5 -->
-    <div class="chapter-title">📖 Chapter 5</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 6 -->
-    <div class="chapter-title">📖 Chapter 6</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 7 -->
-    <div class="chapter-title">📖 Chapter 7</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 8 -->
-    <div class="chapter-title">📖 Chapter 8</div>
-    <div class="game-grid">
-      <div class="empty-notice">Games coming soon...</div>
-    </div>
-
-    <!-- CHAPTER 9 -->
-    <div class="chapter-title">📖 Chapter 9</div>
-    <div class="game-grid">
-
-      <a href="ch-9-game-1-mind-clear.html" class="game-card">
-        <div class="icon-box c1">🧠</div>
-        <div class="game-info">
-          <span class="game-number">Game 1</span>
-          <div class="game-name">Mind Clear</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-      <a href="ch-9-game-2-our-father.html" class="game-card">
-        <div class="icon-box c2">🙏</div>
-        <div class="game-info">
-          <span class="game-number">Game 2</span>
-          <div class="game-name">Our Father</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-      <a href="ch-9-game-3-lectio-divina-journey.html" class="game-card">
-        <div class="icon-box c3">🕊️</div>
-        <div class="game-info">
-          <span class="game-number">Game 3</span>
-          <div class="game-name">Lectio Divina Journey</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-      <a href="ch-9-game-4-interactive-bible.html" class="game-card">
-        <div class="icon-box c4">📜</div>
-        <div class="game-info">
-          <span class="game-number">Game 4</span>
-          <div class="game-name">Interactive Bible</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-      <a href="ch-9-game-5-holy_spirit_gifts-fruits.html" class="game-card">
-        <div class="icon-box c5">🔥</div>
-        <div class="game-info">
-          <span class="game-number">Game 5</span>
-          <div class="game-name">Holy Spirit Gifts &amp; Fruits</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-      <a href="ch-9-game-6-vocabulary-flash.html" class="game-card">
-        <div class="icon-box c6">⚡</div>
-        <div class="game-info">
-          <span class="game-number">Game 6</span>
-          <div class="game-name">Vocabulary Flash</div>
-        </div>
-        <div class="play-arrow">▶</div>
-      </a>
-
-    </div>
-<!-- Bottom Teacher & Parent Card -->
 <section style="max-width: 760px; margin: 2.5rem auto 1rem auto; padding: 1.5rem; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(253, 224, 71, 0.3); border-radius: 14px; text-align: center; backdrop-filter: blur(6px);">
   <h2 style="margin: 0 0 0.5rem 0; font-size: 1.2rem; color: #fde047; font-weight: 600;">Teacher &amp; Parent Study Resources</h2>
   <p style="color: #cbd5e1; font-size: 0.95rem; margin: 0 auto 1.25rem auto; max-width: 540px;">
