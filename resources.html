@@ -142,6 +142,7 @@
     
 
     <div class="book-grid">
+    </div>
 
       <!-- =========================================================
            BOOK CARD 1 (Copy from here to END BOOK CARD to add more)
@@ -288,6 +289,72 @@
       <a href="https://bookshop.org/a/131706/9780829446517" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
     </div>
 
+<!-- BOOK CARD 14 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Children's Daily Prayer</span>
+        <img src="https://images-us.bookshop.org/ingram/9780829415094.jpg?v=enc-v1&width=600" alt="Loyola Kids Book of Everyday Prayers cover" class="book-cover">
+        <h3>Loyola Kids Book of Everyday Prayers</h3>
+        <p>Nine chapters of heartfelt Catholic prayers for every occasion and season—from the Hail Mary to prayers for family and daily life.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9780829415094" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 15 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Scripture &amp; Liturgical Year</span>
+        <img src="https://images-us.bookshop.org/ingram/9780829445398.jpg?v=enc-v1&width=600" alt="Loyola Kids Book of Bible Stories cover" class="book-cover">
+        <h3>Loyola Kids Book of Bible Stories</h3>
+        <p>Sixty illustrated Old and New Testament stories arranged by the Catholic liturgical calendar—Advent, Christmas, Lent, Easter, and Ordinary Time.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9780829445398" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 16 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Church Calendar &amp; Feasts</span>
+        <img src="https://images-us.bookshop.org/ingram/9780829454871.jpg?v=enc-v1&width=600" alt="Loyola Kids Book of Seasons, Feasts, and Celebrations cover" class="book-cover">
+        <h3>Loyola Kids Book of Seasons, Feasts, and Celebrations</h3>
+        <p>A vibrant, multicultural guide helping children and families experience the seasons, holy days, and traditions of the Catholic Church year.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9780829454871" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 17 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Saint Stories &amp; Virtue</span>
+        <img src="https://images-us.bookshop.org/ingram/9781996863275.jpg?v=enc-v1&width=600" alt="Inspiring Catholic Saints for Kids cover" class="book-cover">
+        <h3>Inspiring Catholic Saints for Kids</h3>
+        <p>Thirty engaging, family-friendly saint stories with daily character challenges, short prayers, and dinner-table conversation starters.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9781996863275" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 18 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Catholic Apologetics &amp; Q&amp;A</span>
+        <img src="https://images-us.bookshop.org/ingram/9781996863510.jpg?v=enc-v1&width=600" alt="Hard Questions, Solid Answers cover" class="book-cover">
+        <h3>Hard Questions, Solid Answers</h3>
+        <p>101 bite-sized, evidence-backed answers on God, science, history, and the Bible—equipping kids and tweens to defend their faith confidently.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9781996863510" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 19 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">First Communion &amp; Youth Catechism</span>
+        <img src="https://images-us.bookshop.org/ingram/9781996863817.jpg?v=enc-v1&width=600" alt="The Kid-Friendly Catechism cover" class="book-cover">
+        <h3>The Kid-Friendly Catechism</h3>
+        <p>Forty 5-minute lessons explaining the Mass, Eucharist, Confession, Mary, and prayer using clear analogies and Scripture spotlights for ages 7+.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9781996863817" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+      
   </main>
   
 <p style="margin-top: 2rem; font-size: 0.8rem; color: #64748b; text-align: center;">
@@ -300,7 +367,7 @@
       const grid = document.querySelector('.book-grid');
       if (!grid) return;
       const cards = Array.from(grid.querySelectorAll('.book-card'));
-      const perPage = 3; // Shows 3 books per page (1 full row on desktop)
+      const perPage = 9; // Shows 9 books per page (3 full rows of 3 on desktop)
       const totalPages = Math.ceil(cards.length / perPage);
       if (totalPages <= 1) return;
 
