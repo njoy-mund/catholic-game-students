@@ -236,6 +236,12 @@ Amen.</p>
         <p>O my God, I am heartily sorry for having offended you, and I detest all my sins because of your just punishments, but most of all because they offend you, my God, who are all good and deserving of all my love. I firmly resolve, with the help of your grace, to sin no more and to avoid the near occasions of sin. Amen.</p>
       </article>
 
+<article class="card" data-cat="devotions" onclick="openPrayerSheet()" style="cursor: pointer; border-color: rgba(110, 231, 183, 0.65);">
+        <h2>⚔️ Prayer to St. Michael (Long) ↗</h2>
+        <p>Pope Leo XIII's full traditional prayer to St. Michael the Archangel for spiritual defense and protection of the Church.</p>
+        <span style="display: inline-block; margin-top: 12px; background: #10b981; color: #022c22; font-weight: 700; font-size: 0.85rem; padding: 6px 14px; border-radius: 999px;">Read Full Prayer</span>
+      </article>
+      
       <article class="card" data-cat="essential">
         <h2>📜 Apostles' Creed</h2>
         <p>I believe in God,
@@ -266,13 +272,7 @@ Amen.</p>
   <span style="display: inline-block; margin-top: 12px; background: #10b981; color: #022c22; font-weight: 700; font-size: 0.85rem; padding: 6px 14px; border-radius: 999px;">Pray the Rosary ↗</span>
 </a>
 
-      <article class="card" data-cat="devotions">
-        <h2>⚔️ Prayer to St. Michael (Long Version)</h2>
-        <p>O Glorious Prince of the heavenly host, St. Michael the Archangel, defend us in the battle and in the terrible warfare that we are waging against the principalities and powers, against the rulers of this world of darkness, against the evil spirits. Come to the aid of man, whom Almighty God created immortal, made in His own image and likeness, and redeemed at a great price from the tyranny of Satan.</p>
-        <p style="margin-top: 8px;">Fight this day the battle of the Lord, together with the holy angels, as already thou hast fought the leader of the proud angels, Lucifer, and his apostate host, who were powerless to resist thee, nor was there place for them any longer in Heaven. That cruel, ancient serpent, who is called the devil or Satan, who seduces the whole world, was cast into the abyss with his angels. Behold, this primeval enemy and slayer of men has taken courage. Transformed into an angel of light, he wanders about with all the multitude of wicked spirits, invading the earth in order to blot out the name of God and of His Christ, to seize upon, slay and cast into eternal perdition souls destined for the crown of eternal glory.</p>
-        <p style="margin-top: 8px;">This wicked dragon pours out, as a most impure flood, the venom of his malice on men of depraved mind and corrupt heart, the spirit of lying, of impiety, of blasphemy, and the pestilent breath of impurity, and of every vice and iniquity. These most crafty enemies have filled and inebriated with gall and bitterness the Church, the spouse of the immaculate Lamb, and have laid impious hands on her most sacred possessions. In the Holy Place itself, where the See of Holy Peter and the Chair of Truth has been set up as the light of the world, they have raised the throne of their abominable impiety, with the iniquitous design that when the Pastor has been struck, the sheep may be scattered.</p>
-        <p style="margin-top: 8px;">Arise then, O invincible Prince, bring help against the attacks of the lost spirits to the people of God, and give them the victory. They venerate thee as their protector and patron; in thee holy Church glories as her defense against the malicious power of hell; to thee has God entrusted the souls of men to be established in heavenly beatitude. Oh, pray to the God of peace that He may put Satan under our feet, so far conquered that he may no longer be able to hold men in captivity and harm the Church. Offer our prayers in the sight of the Most High, so that they may quickly find mercy in the sight of the Lord; and vanquishing the dragon, the ancient serpent, who is the devil and Satan, do thou again make him captive in the abyss, that he may no longer seduce the nations. Amen.</p>
-      </article>
+      
 
       <article class="card" data-cat="devotions">
         <h2>❤️‍🔥 Divine Mercy Chaplet</h2>
@@ -365,6 +365,30 @@ Amen.</p>
       requestAnimationFrame(animateLeaves);
     }
     animateLeaves();
+  </script>
+  <!-- Enlarged Prayer Sheet (Tap outside to close) -->
+  <div id="prayer-modal" onclick="closePrayerSheet(event)" style="display: none; position: fixed; inset: 0; background: rgba(2, 24, 18, 0.78); backdrop-filter: blur(6px); z-index: 200; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #064e3b; border: 1.5px solid #6ee7b7; border-radius: 20px; max-width: 640px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 26px; color: #ecfdf5; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); position: relative;">
+      <button type="button" onclick="document.getElementById('prayer-modal').style.display='none'" aria-label="Close prayer sheet" style="position: sticky; top: 0; float: right; background: #10b981; color: #022c22; border: none; border-radius: 999px; font-weight: 800; font-size: 0.85rem; padding: 5px 12px; cursor: pointer;">✕ Close</button>
+      <h2 style="color: #6ee7b7; font-size: 1.35rem; margin-bottom: 14px; clear: both;">⚔️ Prayer to St. Michael the Archangel (Long Version)</h2>
+      <div style="font-size: 0.98rem; line-height: 1.72; display: flex; flex-direction: column; gap: 12px;">
+        <p>O Glorious Prince of the heavenly host, St. Michael the Archangel, defend us in the battle and in the terrible warfare that we are waging against the principalities and powers, against the rulers of this world of darkness, against the evil spirits. Come to the aid of man, whom Almighty God created immortal, made in His own image and likeness, and redeemed at a great price from the tyranny of Satan.</p>
+        <p>Fight this day the battle of the Lord, together with the holy angels, as already thou hast fought the leader of the proud angels, Lucifer, and his apostate host, who were powerless to resist thee, nor was there place for them any longer in Heaven. That cruel, ancient serpent, who is called the devil or Satan, who seduces the whole world, was cast into the abyss with his angels. Behold, this primeval enemy and slayer of men has taken courage. Transformed into an angel of light, he wanders about with all the multitude of wicked spirits, invading the earth in order to blot out the name of God and of His Christ, to seize upon, slay and cast into eternal perdition souls destined for the crown of eternal glory.</p>
+        <p>This wicked dragon pours out, as a most impure flood, the venom of his malice on men of depraved mind and corrupt heart, the spirit of lying, of impiety, of blasphemy, and the pestilent breath of impurity, and of every vice and iniquity. These most crafty enemies have filled and inebriated with gall and bitterness the Church, the spouse of the immaculate Lamb, and have laid impious hands on her most sacred possessions. In the Holy Place itself, where the See of Holy Peter and the Chair of Truth has been set up as the light of the world, they have raised the throne of their abominable impiety, with the iniquitous design that when the Pastor has been struck, the sheep may be scattered.</p>
+        <p>Arise then, O invincible Prince, bring help against the attacks of the lost spirits to the people of God, and give them the victory. They venerate thee as their protector and patron; in thee holy Church glories as her defense against the malicious power of hell; to thee has God entrusted the souls of men to be established in heavenly beatitude. Oh, pray to the God of peace that He may put Satan under our feet, so far conquered that he may no longer be able to hold men in captivity and harm the Church. Offer our prayers in the sight of the Most High, so that they may quickly find mercy in the sight of the Lord; and vanquishing the dragon, the ancient serpent, who is the devil and Satan, do thou again make him captive in the abyss, that he may no longer seduce the nations. Amen.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openPrayerSheet() {
+      document.getElementById('prayer-modal').style.display = 'flex';
+    }
+    function closePrayerSheet(e) {
+      if (e.target.id === 'prayer-modal') {
+        document.getElementById('prayer-modal').style.display = 'none';
+      }
+    }
   </script>
   <script src="nav.js"></script>
 </body>
