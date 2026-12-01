@@ -93,6 +93,35 @@
     .buy-btn:hover {
       background: #1e40af;
     }
+    /* Book Shelf Pagination & Swipe Controls */
+    .shelf-wrapper { position: relative; }
+    .book-grid.page-turn { animation: pageFade 0.28s ease; }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .shelf-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.75rem; margin-top: 1.5rem; padding: 0.85rem 1.1rem;
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .shelf-arrow {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: #1e3a8a; color: #ffffff; border: none;
+      padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; transition: all 0.2s ease;
+    }
+    .shelf-arrow:hover:not(:disabled) { background: #1d4ed8; transform: translateX(2px); }
+    .shelf-arrow.prev:hover:not(:disabled) { transform: translateX(-2px); }
+    .shelf-arrow:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .shelf-dots { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+    .shelf-dot {
+      width: 10px; height: 10px; border-radius: 999px; border: none;
+      background: #cbd5e1; cursor: pointer; padding: 0; transition: all 0.2s ease;
+    }
+    .shelf-dot.active { width: 26px; background: #1e3a8a; }
+    .shelf-status { font-size: 0.85rem; color: #475569; font-weight: 600; text-align: center; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
@@ -226,7 +255,38 @@
       <a href="https://bookshop.org/a/131706/9781420969283" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
     </div>
 
-  </div>
+  <!-- BOOK CARD 11 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Younger Students &amp; Family Faith</span>
+        <img src="https://images-us.bookshop.org/ingram/9781621642022.jpg?v=enc-v1&width=600" alt="Youcat for Kids cover" class="book-cover">
+        <h3>Youcat for Kids</h3>
+        <p>Child-friendly Q&amp;A exploring the Creed, Sacraments, Ten Commandments, and Prayer—with helpful talking points for parents and teachers.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9781621642022" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 12 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Catholic Heroes &amp; Saints</span>
+        <img src="https://images-us.bookshop.org/ingram/9780829415841.jpg?v=enc-v1&width=600" alt="Loyola Kids Book of Heroes cover" class="book-cover">
+        <h3>Loyola Kids Book of Heroes</h3>
+        <p>Thirty-six inspiring stories of Catholic saints and everyday heroes—from St. Patrick and Mother Teresa to St. Albert the Great—who lived their faith with courage.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9780829415841" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
+
+    <!-- BOOK CARD 13 -->
+    <div class="book-card">
+      <div>
+        <span class="chapter-tag">Catholic Signs &amp; Symbols</span>
+        <img src="https://images-us.bookshop.org/ingram/9780829446517.jpg?v=enc-v1&width=600" alt="Loyola Kids Book of Catholic Signs & Symbols cover" class="book-cover">
+        <h3>Loyola Kids Book of Catholic Signs &amp; Symbols</h3>
+        <p>An illustrated guide explaining the history and meaning behind Catholic symbols, gestures, liturgical seasons, and sacraments for kids and families.</p>
+      </div>
+      <a href="https://bookshop.org/a/131706/9780829446517" target="_blank" rel="noopener noreferrer" class="buy-btn">View Study Guide →</a>
+    </div>
 
   </main>
   
@@ -235,5 +295,97 @@
     </p>
   <!-- Connects to your existing repository navigation script -->
   <script src="nav.js"></script>
+<script>
+    (function () {
+      const grid = document.querySelector('.book-grid');
+      if (!grid) return;
+      const cards = Array.from(grid.querySelectorAll('.book-card'));
+      const perPage = 3; // Shows 3 books per page (1 full row on desktop)
+      const totalPages = Math.ceil(cards.length / perPage);
+      if (totalPages <= 1) return;
+
+      let currentPage = 0;
+
+      // Build navigation bar with Previous/Next buttons + progress dots
+      const nav = document.createElement('div');
+      nav.className = 'shelf-nav';
+      nav.innerHTML = `
+        <button type="button" class="shelf-arrow prev" aria-label="Previous page">← Previous</button>
+        <div class="shelf-dots" role="tablist" aria-label="Book pages"></div>
+        <button type="button" class="shelf-arrow next" aria-label="Next page">Next Page →</button>
+      `;
+
+      const status = document.createElement('div');
+      status.className = 'shelf-status';
+
+      grid.parentNode.insertBefore(nav, grid.nextSibling);
+      nav.parentNode.insertBefore(status, nav.nextSibling);
+
+      const prevBtn = nav.querySelector('.prev');
+      const nextBtn = nav.querySelector('.next');
+      const dotsWrap = nav.querySelector('.shelf-dots');
+
+      for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'shelf-dot';
+        dot.setAttribute('aria-label', `Go to page ${i + 1}`);
+        dot.addEventListener('click', () => showPage(i));
+        dotsWrap.appendChild(dot);
+      }
+
+      function showPage(pageIndex, shouldScroll) {
+        currentPage = Math.max(0, Math.min(totalPages - 1, pageIndex));
+        const start = currentPage * perPage;
+        const end = start + perPage;
+
+        cards.forEach((card, idx) => {
+          card.style.display = (idx >= start && idx < end) ? 'flex' : 'none';
+        });
+
+        grid.classList.remove('page-turn');
+        void grid.offsetWidth; // restart animation
+        grid.classList.add('page-turn');
+
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === totalPages - 1;
+        nextBtn.innerHTML = currentPage < totalPages - 1
+          ? `Next Page (${currentPage + 2}/${totalPages}) →`
+          : `End of Shelf ✓`;
+
+        Array.from(dotsWrap.children).forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentPage);
+        });
+
+        const remaining = cards.length - Math.min(end, cards.length);
+        status.textContent = remaining > 0
+          ? `Page ${currentPage + 1} of ${totalPages} • Swipe or click Next Page to see ${remaining} more book${remaining === 1 ? '' : 's'}`
+          : `Page ${currentPage + 1} of ${totalPages} • Showing all ${cards.length} books`;
+
+        if (shouldScroll) {
+          grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      prevBtn.addEventListener('click', () => showPage(currentPage - 1, true));
+      nextBtn.addEventListener('click', () => showPage(currentPage + 1, true));
+
+      // Touch swipe support (left = next page, right = previous page)
+      let touchStartX = 0;
+      grid.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      grid.addEventListener('touchend', (e) => {
+        const deltaX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(deltaX) > 45) {
+          if (deltaX < 0 && currentPage < totalPages - 1) showPage(currentPage + 1, false);
+          if (deltaX > 0 && currentPage > 0) showPage(currentPage - 1, false);
+        }
+      }, { passive: true });
+
+      showPage(0, false);
+    })();
+  </script>
 </body>
 </html>
