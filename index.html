@@ -339,6 +339,186 @@
       color: #fde047;
       border-color: rgba(253, 224, 71, 0.4);
     }
+
+/* Excel-Style Foldable Left Sheet Tabs + Responsive Mobile Bottom Bar */
+    .sheet-tabs-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 90;
+    }
+    .sheet-tab-btn {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 14px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: background 0.2s ease, padding 0.2s ease;
+    }
+    .sheet-tab-btn:hover,
+    .sheet-tab-btn.active {
+      background: #fde047;
+      color: #1a103c;
+      padding-left: 12px;
+    }
+
+    /* Slide-Out Drawer Panel */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 95;
+      display: none;
+    }
+    .sheet-backdrop.open { display: block; }
+
+    .sheet-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: min(440px, 92vw);
+      background: linear-gradient(180deg, #131836 0%, #0d1229 100%);
+      border-right: 2px solid rgba(253, 224, 71, 0.45);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      transform: translateX(-105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      color: #f8fafc;
+    }
+    .sheet-drawer.open { transform: translateX(0); }
+
+    .sheet-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .sheet-header h2 {
+      font-size: 1.15rem;
+      color: #fde047;
+      margin: 0;
+    }
+    .sheet-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sheet-body {
+      padding: 16px 18px 80px;
+      overflow-y: auto;
+      flex: 1;
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+    .sheet-panel { display: none; }
+    .sheet-panel.active { display: block; }
+
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .subtab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: rgba(253, 224, 71, 0.2);
+      border-color: #fde047;
+      color: #fde047;
+    }
+    .guide-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .guide-card summary {
+      font-weight: 700;
+      color: #fde047;
+      cursor: pointer;
+    }
+    .guide-card p {
+      margin-top: 8px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+    }
+    .full-win-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #1a103c;
+      font-weight: 800;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* Mobile Phone Adaptation: Dock tabs neatly at the bottom */
+    @media (max-width: 768px) {
+      body { padding-bottom: 78px; }
+      .sheet-tabs-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(13, 18, 41, 0.96);
+        border-top: 1px solid rgba(253, 224, 71, 0.4);
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .sheet-tab-btn {
+        writing-mode: horizontal-tb;
+        transform: none;
+        flex: 1;
+        text-align: center;
+        border: 1px solid rgba(253, 224, 71, 0.35);
+        border-radius: 10px;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+      }
+      .sheet-tab-btn:hover,
+      .sheet-tab-btn.active { padding-left: 6px; }
+    }
     
   </style>
 </head>
@@ -715,5 +895,212 @@
   });
 
 </script>
+
+<!-- Excel-Style Foldable Left Sheet Tabs -->
+  <nav class="sheet-tabs-rail" aria-label="Catholic Faith Reference Tabs">
+    <button class="sheet-tab-btn" data-sheet="prayers">🙏 Prayers</button>
+    <button class="sheet-tab-btn" data-sheet="adoration">🕯️ Live Adoration</button>
+    <button class="sheet-tab-btn" data-sheet="help">✝️ Catholic Help</button>
+    <!-- Future tabs ready to uncomment anytime:
+    <button class="sheet-tab-btn" data-sheet="marian">🌹 Marian Apparitions</button>
+    <button class="sheet-tab-btn" data-sheet="miracles">🍞 Eucharistic Miracles</button>
+    -->
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <aside class="sheet-drawer" id="sheetDrawer" aria-hidden="true">
+    <div class="sheet-header">
+      <h2 id="sheetTitle">🙏 Catholic Prayers</h2>
+      <button class="sheet-close-btn" id="sheetCloseBtn">✕ Fold</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- SHEET 1: PRAYERS -->
+      <div class="sheet-panel active" id="panel-prayers">
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-sub="essential">Essential Prayers</button>
+          <button class="subtab-btn" data-sub="devotions">Core Devotions</button>
+          <button class="subtab-btn" data-sub="daily">Daily &amp; Meal</button>
+        </div>
+
+        <div class="subpanel" id="sub-essential">
+          <details class="guide-card" open>
+            <summary>✝️ Sign of the Cross</summary>
+            <p>Begin and end every prayer by tracing a cross from forehead to chest, and left shoulder to right shoulder, invoking the Father, the Son, and the Holy Spirit.</p>
+          </details>
+          <details class="guide-card">
+            <summary>🙏 The Lord's Prayer (Our Father)</summary>
+            <p>The prayer Jesus taught His disciples (Matthew 6:9–13), praising God's holy name and asking for His Kingdom, daily bread, forgiveness, and protection from evil.</p>
+          </details>
+          <details class="guide-card">
+            <summary>🌹 Hail Mary</summary>
+            <p>Combines the Archangel Gabriel's greeting (Luke 1:28) and St. Elizabeth's blessing (Luke 1:42), asking Mary, Mother of God, to pray for us now and at the hour of death.</p>
+          </details>
+          <details class="guide-card">
+            <summary>✨ Glory Be (Doxology)</summary>
+            <p>A brief hymn of praise giving glory to the Most Holy Trinity—Father, Son, and Holy Spirit—as it was in the beginning, is now, and ever shall be.</p>
+          </details>
+          <details class="guide-card">
+            <summary>🕊️ Act of Contrition</summary>
+            <p>A heartfelt prayer expressing sorrow for sins because they offend God, asking for His mercy, and resolving with His grace to avoid sin and amend our lives.</p>
+          </details>
+          <details class="guide-card">
+            <summary>📜 Apostles' Creed</summary>
+            <p>The ancient summary of Christian faith professing belief in God the Father Almighty, Jesus Christ His only Son, the Holy Spirit, the Catholic Church, and eternal life.</p>
+          </details>
+        </div>
+
+        <div class="subpanel" id="sub-devotions" style="display:none;">
+          <details class="guide-card" open>
+            <summary>📿 How to Pray the Holy Rosary</summary>
+            <p>Meditate on the Joyful, Sorrowful, Glorious, or Luminous Mysteries of Christ's life while praying one Our Father, ten Hail Marys, and one Glory Be on each decade.</p>
+          </details>
+          <details class="guide-card">
+            <summary>❤️ Divine Mercy Chaplet</summary>
+            <p>Prayed on standard Rosary beads—especially at 3:00 PM, the Hour of Great Mercy—offering the Body, Blood, Soul, and Divinity of Jesus for mercy on the whole world.</p>
+          </details>
+        </div>
+
+        <div class="subpanel" id="sub-daily" style="display:none;">
+          <details class="guide-card" open>
+            <summary>🌅 Morning Offering</summary>
+            <p>Offer all your prayers, works, joys, and sufferings of the day to the Sacred Heart of Jesus in union with the Holy Sacrifice of the Mass throughout the world.</p>
+          </details>
+          <details class="guide-card">
+            <summary>🍞 Grace Before &amp; After Meals</summary>
+            <p>Pause before eating to thank God for His gifts and food, and remember those in need; thank Him afterward for nourishing body and soul.</p>
+          </details>
+          <details class="guide-card">
+            <summary>👼 Guardian Angel Prayer</summary>
+            <p>Ask the guardian angel appointed by God to light, guard, rule, and guide you throughout the day and night.</p>
+          </details>
+        </div>
+      </div>
+
+      <!-- SHEET 2: LIVE ADORATION -->
+      <div class="sheet-panel" id="panel-adoration">
+        <p style="color:#cbd5e1; margin-bottom:12px;">
+          Spend quiet time with Jesus in the Blessed Sacrament from anywhere. Tap below to open a live Perpetual Eucharistic Adoration stream in a full browser window:
+        </p>
+
+        <div class="guide-card">
+          <strong style="color:#fde047;">🕯️ EWTN Perpetual Eucharistic Adoration</strong>
+          <p>Live 24/7 chapel stream from Irondale, Alabama with peaceful sacred silence.</p>
+          <a href="https://www.youtube.com/results?search_query=EWTN+Live+Perpetual+Eucharistic+Adoration" target="_blank" rel="noopener noreferrer" class="full-win-btn">
+            Watch Full Window ↗
+          </a>
+        </div>
+
+        <div class="guide-card">
+          <strong style="color:#fde047;">🕯️ Tyburn Convent — 24/7 Adoration (London)</strong>
+          <p>Continuous Eucharistic Adoration from the Benedictine Sisters of Tyburn Convent.</p>
+          <a href="https://www.youtube.com/results?search_query=Tyburn+Convent+Live+Adoration" target="_blank" rel="noopener noreferrer" class="full-win-btn">
+            Watch Full Window ↗
+          </a>
+        </div>
+
+        <div class="guide-card">
+          <strong style="color:#fde047;">🕯️ St. Benedict's Live Eucharistic Adoration</strong>
+          <p>24-hour livestreamed monstrance with scripture reflections and quiet prayer.</p>
+          <a href="https://www.youtube.com/results?search_query=24+7+Live+Catholic+Eucharistic+Adoration" target="_blank" rel="noopener noreferrer" class="full-win-btn">
+            Watch Full Window ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- SHEET 3: CATHOLIC HELP -->
+      <div class="sheet-panel" id="panel-help">
+        <details class="guide-card" open>
+          <summary>🕊️ Step-by-Step Confession Guide</summary>
+          <p>
+            <strong>1. Prepare:</strong> Pray to the Holy Spirit and examine your conscience.<br/>
+            <strong>2. Greet the Priest:</strong> Say, <em>"Bless me, Father, for I have sinned. It has been [time] since my last confession."</em><br/>
+            <strong>3. Confess Sins:</strong> Share your sins honestly and simply.<br/>
+            <strong>4. Listen &amp; Penance:</strong> Accept the priest's advice and penance.<br/>
+            <strong>5. Act of Contrition &amp; Absolution:</strong> Pray the Act of Contrition, receive God's forgiveness, and complete your penance.
+          </p>
+        </details>
+
+        <details class="guide-card">
+          <summary>⛪ Essential Mass Responses</summary>
+          <p>
+            • Priest: <em>"The Lord be with you."</em> → <strong>"And with your spirit."</strong><br/>
+            • Priest: <em>"Lift up your hearts."</em> → <strong>"We lift them up to the Lord."</strong><br/>
+            • Priest: <em>"Let us give thanks to the Lord our God."</em> → <strong>"It is right and just."</strong>
+          </p>
+        </details>
+
+        <details class="guide-card">
+          <summary>📜 The Seven Sacraments</summary>
+          <p>
+            <strong>Initiation:</strong> Baptism, Confirmation, Eucharist.<br/>
+            <strong>Healing:</strong> Penance (Reconciliation), Anointing of the Sick.<br/>
+            <strong>Service:</strong> Holy Orders, Matrimony.
+          </p>
+        </details>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const drawer = document.getElementById('sheetDrawer');
+      const backdrop = document.getElementById('sheetBackdrop');
+      const closeBtn = document.getElementById('sheetCloseBtn');
+      const titleEl = document.getElementById('sheetTitle');
+      const tabBtns = document.querySelectorAll('.sheet-tab-btn');
+      const panels = document.querySelectorAll('.sheet-panel');
+
+      const titles = {
+        prayers: '🙏 Catholic Prayers',
+        adoration: '🕯️ 24/7 Live Adoration',
+        help: '✝️ Catholic Help & Guides'
+      };
+
+      let activeSheet = null;
+
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        activeSheet = null;
+      }
+
+      function openSheet(key) {
+        if (activeSheet === key) {
+          closeDrawer();
+          return;
+        }
+        activeSheet = key;
+        titleEl.textContent = titles[key] || 'Catholic Guide';
+        tabBtns.forEach(b => b.classList.toggle('active', b.dataset.sheet === key));
+        panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + key));
+        drawer.classList.add('open');
+        backdrop.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => openSheet(btn.dataset.sheet));
+      });
+      closeBtn.addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+
+      // Sub-tabs inside Prayers
+      document.querySelectorAll('.subtab-btn').forEach(subBtn => {
+        subBtn.addEventListener('click', () => {
+          document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+          subBtn.classList.add('active');
+          const target = subBtn.dataset.sub;
+          document.querySelectorAll('.subpanel').forEach(sp => {
+            sp.style.display = sp.id === 'sub-' + target ? 'block' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+  
 </body>
 </html>
