@@ -2,10 +2,11 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Heavenly Breaker: Divine Light</title>
+ <link rel="stylesheet" href="../nav.css" />
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;height:100%;background:#04050d;color:#fff;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;user-select:none;-webkit-user-select:none}
-body{display:flex;align-items:center;justify-content:center}
+body { display: flex; align-items: center; justify-content: center; padding-top: 56px; }
 #wrap{width:min(800px,100vw)}
 #hud{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;background:linear-gradient(#1a2048,#10163a);border:2px solid #ffd23f;border-bottom:0;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;flex-wrap:wrap}
 #hud span{color:#ffd23f}#snd{cursor:pointer;color:#a8c0ff}
@@ -266,7 +267,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagNam
 document.addEventListener('keyup',e=>{if(e.key==='ArrowRight')rk=false;if(e.key==='ArrowLeft')lk=false;});
 loop();
 </script>
- <link rel="stylesheet" href="../nav.css">
+
 <script src="../nav.js"></script>
 </body></html>
 </body></html>
