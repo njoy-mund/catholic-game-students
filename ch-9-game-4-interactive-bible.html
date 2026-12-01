@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Voices of the Psalms - Forms of Prayer</title>
+  <link rel="stylesheet" href="nav.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background: linear-gradient(135deg, #7c2d12 0%, #9a3412 45%, #431407 100%);
       display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; padding: 24px; color: #fffbeb;
+      min-height: 100vh; padding: 64px 20px 24px; color: #fffbeb;
     }
     .header { text-align: center; margin-bottom: 16px; max-width: 820px; animation: fadeDown 0.7s ease; }
     .header h1 {
@@ -103,6 +104,9 @@
     @keyframes fadeDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUpFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+ @media (max-width: 768px) {
+  .header h1 { font-size: 1.65rem; }
+}
   </style>
 </head>
 <body>
@@ -328,7 +332,7 @@
 
     window.addEventListener('load', startGame);
  </script>
-  <link rel="stylesheet" href="nav.css">
+  
   <script src="nav.js"></script>
 </body>
 </html>
