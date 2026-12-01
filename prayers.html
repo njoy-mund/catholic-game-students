@@ -1,1 +1,286 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catholic Prayers — Catholic Student Games</title>
+  <link rel="stylesheet" href="nav.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #07261a;
+      --bg-mid: #0d3b28;
+      --bg-bot: #061c13;
+      --card-bg: rgba(13, 48, 33, 0.78);
+      --card-border: rgba(110, 231, 183, 0.24);
+      --accent: #34d399;
+      --accent-soft: #a7f3d0;
+      --gold: #fcd34d;
+      --text-main: #ecfdf5;
+      --text-muted: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 20% 15%, #134e36 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
+      padding: 72px 20px 60px 62px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Drifting Leaves Canvas */
+    #leavesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Left Connected Navigation Rail */
+    .side-nav-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 900;
+    }
+
+    .side-nav-link {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.95));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      padding: 14px 9px;
+      border-radius: 12px 0 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-left: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .side-nav-link:hover {
+      transform: rotate(180deg) translateX(-4px);
+      background: linear-gradient(180deg, #34d399, #059669);
+      box-shadow: 0 8px 22px rgba(52, 211, 153, 0.35);
+    }
+
+    .side-nav-link.games-tab {
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.95), rgba(29, 78, 216, 0.98));
+    }
+
+    .side-nav-link.adoration-tab {
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(226, 232, 240, 0.98));
+      color: #1e293b;
+    }
+
+    .side-nav-link.help-tab {
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.95), rgba(146, 64, 14, 0.98));
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--accent-soft);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 620px;
+      margin: 0 auto 20px;
+      line-height: 1.5;
+    }
+
+    /* Top Quick Switch Bar */
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .quick-pill {
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .quick-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .pill-games {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .pill-adoration {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .pill-help {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    /* Category Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .filter-btn {
+      background: rgba(6, 78, 59, 0.65);
+      color: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(52, 211, 153, 0.35);
+    }
+
+    /* Prayer Cards Grid */
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .prayer-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .prayer-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .prayer-card.hidden {
+      display: none;
+    }
+
+    .prayer-card h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prayer-note {
+      font-size: 0.84rem;
+      color: var(--accent-soft);
+      margin-bottom: 12px;
+      font-style: italic;
+      line-height: 1.45;
+    }
+
+    .prayer-text {
+      font-size: 0.97rem;
+      line-height: 1.68;
+      color: #f0fdf4;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 68px 14px 84px 14px;
+      }
+
+      .side-nav-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(6, 28, 19, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 8px 6px;
+        border-top: 1px solid var(--card-border);
+        gap: 6px;
+      }
+
+      .side-nav-link
