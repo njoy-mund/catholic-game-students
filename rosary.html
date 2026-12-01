@@ -328,7 +328,7 @@
       <span class="prayer-step-label">Step 2 • Profession of Faith</span>
       <h2>📜 The Apostles' Creed &amp; Opening Beads</h2>
       <p>Pray the <strong>Apostles' Creed</strong> while holding the Crucifix, followed by <strong>1 Our Father</strong> on the first large bead, <strong>3 Hail Marys</strong> (for an increase of Faith, Hope, and Charity) on the three small beads, and <strong>1 Glory Be</strong>.</p>
-      <p><em>(Paste your full Apostles' Creed, Our Father, Hail Mary, and Glory Be texts here if desired.)</em></p>
+      
     </section>
 
     <!-- 3. Select Which Mysteries to Pray (Shown One Set at a Time) -->
@@ -381,32 +381,34 @@
   <script>
     const MYSTERIES = {
       joyful: [
-        { num: "1st Joyful Mystery", title: "The Annunciation", fruit: "Fruit of the Mystery: Humility", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "2nd Joyful Mystery", title: "The Visitation", fruit: "Fruit of the Mystery: Love of Neighbor", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "3rd Joyful Mystery", title: "The Nativity of Jesus", fruit: "Fruit of the Mystery: Poverty of Spirit", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "4th Joyful Mystery", title: "The Presentation in the Temple", fruit: "Fruit of the Mystery: Obedience", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "5th Joyful Mystery", title: "Finding Jesus in the Temple", fruit: "Fruit of the Mystery: Joy in Finding Jesus", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+        { num: "1st Joyful Mystery", title: "The Annunciation", fruit: "Fruit of the Mystery: Humility", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." 
+        <p>em Go back to find prayers em</p>
+        },
+        { num: "2nd Joyful Mystery", title: "The Visitation", fruit: "Fruit of the Mystery: Love of Neighbor", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Joyful Mystery", title: "The Nativity of Jesus", fruit: "Fruit of the Mystery: Poverty of Spirit", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Joyful Mystery", title: "The Presentation in the Temple", fruit: "Fruit of the Mystery: Obedience", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Joyful Mystery", title: "Finding Jesus in the Temple", fruit: "Fruit of the Mystery: Joy in Finding Jesus", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
       ],
       luminous: [
         { num: "1st Luminous Mystery", title: "The Baptism of Jesus in the Jordan", fruit: "Fruit of the Mystery: Openness to the Holy Spirit", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "2nd Luminous Mystery", title: "The Wedding Feast at Cana", fruit: "Fruit of the Mystery: To Jesus through Mary", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "3rd Luminous Mystery", title: "Proclamation of the Kingdom of God", fruit: "Fruit of the Mystery: Repentance & Trust in God", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "4th Luminous Mystery", title: "The Transfiguration", fruit: "Fruit of the Mystery: Desire for Holiness", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "5th Luminous Mystery", title: "Institution of the Eucharist", fruit: "Fruit of the Mystery: Adoration of the Blessed Sacrament", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+        { num: "2nd Luminous Mystery", title: "The Wedding Feast at Cana", fruit: "Fruit of the Mystery: To Jesus through Mary", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Luminous Mystery", title: "Proclamation of the Kingdom of God", fruit: "Fruit of the Mystery: Repentance & Trust in God", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Luminous Mystery", title: "The Transfiguration", fruit: "Fruit of the Mystery: Desire for Holiness", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Luminous Mystery", title: "Institution of the Eucharist", fruit: "Fruit of the Mystery: Adoration of the Blessed Sacrament", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
       ],
       sorrowful: [
         { num: "1st Sorrowful Mystery", title: "The Agony in the Garden", fruit: "Fruit of the Mystery: Sorrow for Sin", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "2nd Sorrowful Mystery", title: "The Scourging at the Pillar", fruit: "Fruit of the Mystery: Purity", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "3rd Sorrowful Mystery", title: "The Crowning with Thorns", fruit: "Fruit of the Mystery: Courage", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "4th Sorrowful Mystery", title: "The Carrying of the Cross", fruit: "Fruit of the Mystery: Patience", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "5th Sorrowful Mystery", title: "The Crucifixion and Death of Jesus", fruit: "Fruit of the Mystery: Perseverance", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+        { num: "2nd Sorrowful Mystery", title: "The Scourging at the Pillar", fruit: "Fruit of the Mystery: Purity", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Sorrowful Mystery", title: "The Crowning with Thorns", fruit: "Fruit of the Mystery: Courage", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Sorrowful Mystery", title: "The Carrying of the Cross", fruit: "Fruit of the Mystery: Patience", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Sorrowful Mystery", title: "The Crucifixion and Death of Jesus", fruit: "Fruit of the Mystery: Perseverance", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
       ],
       glorious: [
         { num: "1st Glorious Mystery", title: "The Resurrection", fruit: "Fruit of the Mystery: Faith", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "2nd Glorious Mystery", title: "The Ascension", fruit: "Fruit of the Mystery: Hope", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "3rd Glorious Mystery", title: "The Descent of the Holy Spirit", fruit: "Fruit of the Mystery: Wisdom & Love of God", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "4th Glorious Mystery", title: "The Assumption of Mary", fruit: "Fruit of the Mystery: Grace of a Happy Death", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
-        { num: "5th Glorious Mystery", title: "The Coronation of Mary", fruit: "Fruit of the Mystery: Trust in Mary's Intercession", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+        { num: "2nd Glorious Mystery", title: "The Ascension", fruit: "Fruit of the Mystery: Hope", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Glorious Mystery", title: "The Descent of the Holy Spirit", fruit: "Fruit of the Mystery: Wisdom & Love of God", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Glorious Mystery", title: "The Assumption of Mary", fruit: "Fruit of the Mystery: Grace of a Happy Death", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Glorious Mystery", title: "The Coronation of Mary", fruit: "Fruit of the Mystery: Trust in Mary's Intercession", note: "Pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
       ]
     };
 
