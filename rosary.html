@@ -1,1 +1,527 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Holy Rosary — Catholic Student Games</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      /* Deep Blue Night Sky Gradient */
+      background: radial-gradient(circle at 82% 14%, #1e3a8a 0%, #0f172a 48%, #020617 100%);
+      padding: 68px 20px 100px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Full Moon in Upper Right Night Sky */
+    .full-moon {
+      position: fixed;
+      top: 48px;
+      right: 7%;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fef9c3 55%, #fde047 100%);
+      box-shadow:
+        0 0 35px rgba(254, 249, 195, 0.65),
+        0 0 85px rgba(147, 197, 253, 0.35);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .full-moon::after {
+      content: '';
+      position: absolute;
+      top: 22px;
+      left: 24px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(202, 138, 4, 0.12);
+      box-shadow: 28px 14px 0 4px rgba(202, 138, 4, 0.1), 12px 34px 0 -2px rgba(202, 138, 4, 0.12);
+    }
+
+    /* Stars & Moving Fireflies Canvas */
+    #night-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(191, 219, 254, 0.4);
+      color: #e0f2fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 2.15rem;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #bae6fd;
+      font-size: 1rem;
+    }
+
+    /* Special White Frosted-Glassy Boxes (High Contrast & Clear From Night Sky) */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow:
+        0 12px 32px rgba(2, 6, 23, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      color: #0f172a;
+    }
+    .glass-card h2 {
+      font-size: 1.2rem;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .glass-card p {
+      font-size: 0.96rem;
+      line-height: 1.68;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    .glass-card p:last-child { margin-bottom: 0; }
+
+    .prayer-step-label {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    /* Mystery Selector Panel (Right After Creed) */
+    .mystery-selector-box {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #93c5fd;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.5);
+    }
+    .mystery-selector-box h2 {
+      font-size: 1.25rem;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .mystery-selector-box p {
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+    .mystery-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mystery-btn {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mystery-btn small {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .mystery-btn:hover, .mystery-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Interactive 10-Bead Counter per Decade */
+    .bead-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .bead {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #2563eb;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bead.prayed {
+      background: #2563eb;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.5);
+      transform: scale(1.08);
+    }
+    .bead-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e40af;
+      margin-left: auto;
+    }
+
+    /* Collapsible Litany Section */
+    details.litany-details summary {
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.litany-details summary::-webkit-details-marker { display: none; }
+    details.litany-details[open] summary {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Left-Edge Page Connector Rail */
+    .page-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+    .rail-link {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid #93c5fd;
+      border-left: none;
+      padding: 14px 9px;
+      border-radius: 0 12px 12px 0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 2px 4px 14px rgba(2, 6, 23, 0.35);
+      transition: all 0.2s ease;
+    }
+    .rail-link:hover {
+      background: #2563eb;
+      color: #ffffff;
+      padding-left: 13px;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 1.65rem; }
+      .full-moon { width: 64px; height: 64px; top: 56px; right: 5%; }
+      .page-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(15, 23, 42, 0.96);
+        border-top: 1px solid rgba(147, 197, 253, 0.35);
+        padding: 8px 6px;
+        gap: 6px;
+      }
+      .rail-link {
+        writing-mode: horizontal-tb;
+        transform: none;
+        border-radius: 10px;
+        border: 1px solid #93c5fd;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="full-moon" aria-hidden="true"></div>
+  <canvas id="night-canvas" aria-hidden="true"></canvas>
+
+  <!-- Connected Navigation Icons for Other Pages -->
+  <nav class="page-rail" aria-label="Switch Section">
+    <a href="index.html" class="rail-link">🎮 Games</a>
+    <a href="prayers.html" class="rail-link">🙏 Prayers</a>
+    <a href="adoration.html" class="rail-link">🕯️ Adoration</a>
+    <a href="catholic-help.html" class="rail-link">✝️ Help</a>
+  </nav>
+
+  <main class="container">
+    <header>
+      <div class="badge">🌙 Contemplative Marian Devotion</div>
+      <h1>📿 The Holy Rosary</h1>
+      <p class="subtitle">Pray step by step under the peace of Christ and the Blessed Virgin Mary</p>
+    </header>
+
+    <!-- 1. Begins with Sign of the Cross -->
+    <section class="glass-card">
+      <span class="prayer-step-label">Step 1 • Opening</span>
+      <h2>✝️ Sign of the Cross</h2>
+      <p>Begin on the Crucifix: <strong>In the name of the Father, and of the Son, and of the Holy Spirit. Amen.</strong></p>
+    </section>
+
+    <!-- 2. Apostles' Creed & Intro Beads -->
+    <section class="glass-card">
+      <span class="prayer-step-label">Step 2 • Profession of Faith</span>
+      <h2>📜 The Apostles' Creed &amp; Opening Beads</h2>
+      <p>Pray the <strong>Apostles' Creed</strong> while holding the Crucifix, followed by <strong>1 Our Father</strong> on the first large bead, <strong>3 Hail Marys</strong> (for an increase of Faith, Hope, and Charity) on the three small beads, and <strong>1 Glory Be</strong>.</p>
+      <p><em>(Paste your full Apostles' Creed, Our Father, Hail Mary, and Glory Be texts here if desired.)</em></p>
+    </section>
+
+    <!-- 3. Select Which Mysteries to Pray (Shown One Set at a Time) -->
+    <section class="mystery-selector-box" aria-label="Choose Mysteries of the Rosary">
+      <span class="prayer-step-label">Step 3 • Choose Today's Mysteries</span>
+      <h2>Select a Set of Mysteries</h2>
+      <p>Tap a set below so only those 5 decades appear while you pray:</p>
+      <div class="mystery-tabs">
+        <button class="mystery-btn" data-set="joyful" onclick="selectMystery('joyful', this)">
+          🌟 Joyful Mysteries
+          <small>Monday &amp; Saturday</small>
+        </button>
+        <button class="mystery-btn" data-set="luminous" onclick="selectMystery('luminous', this)">
+          ☀️ Luminous Mysteries
+          <small>Thursday</small>
+        </button>
+        <button class="mystery-btn" data-set="sorrowful" onclick="selectMystery('sorrowful', this)">
+          ✝️ Sorrowful Mysteries
+          <small>Tuesday &amp; Friday</small>
+        </button>
+        <button class="mystery-btn" data-set="glorious" onclick="selectMystery('glorious', this)">
+          👑 Glorious Mysteries
+          <small>Wednesday &amp; Sunday</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Dynamic 5 Decades Container -->
+    <section id="decades-container" aria-live="polite"></section>
+
+    <!-- 4. Closing Prayers & Litany -->
+    <section class="glass-card">
+      <span class="prayer-step-label">Step 4 • Closing Prayers</span>
+      <h2>🌹 Hail, Holy Queen &amp; Closing Rosary Prayer</h2>
+      <p>After the fifth decade, pray the <strong>Hail, Holy Queen (Salve Regina)</strong>, the verse and response (<em>"Pray for us, O holy Mother of God..."</em>), and the concluding Rosary collect asking God to grant that, meditating upon these mysteries, we may imitate what they contain and obtain what they promise.</p>
+    </section>
+
+    <section class="glass-card">
+      <details class="litany-details">
+        <summary>
+          <span>🕊️ Litany of the Blessed Virgin Mary (Litany of Loreto)</span>
+          <span style="font-size: 0.85rem; color: #2563eb;">Tap to Open ▾</span>
+        </summary>
+        <p>Traditional Marian invocations praying <em>"Lord, have mercy"</em>, <em>"Christ, have mercy"</em>, <em>"Holy Mary, pray for us"</em>, through Mary's titles as Mother of Christ, Mother of Divine Grace, Ark of the Covenant, Queen of Peace, and Lamb of God.</p>
+        <p><em>(Paste the complete Litany of Loreto invocations here so they stay neatly tucked inside this expandable white glass card.)</em></p>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const MYSTERIES = {
+      joyful: [
+        { num: "1st Joyful Mystery", title: "The Annunciation", fruit: "Fruit of the Mystery: Humility", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "2nd Joyful Mystery", title: "The Visitation", fruit: "Fruit of the Mystery: Love of Neighbor", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Joyful Mystery", title: "The Nativity of Jesus", fruit: "Fruit of the Mystery: Poverty of Spirit", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Joyful Mystery", title: "The Presentation in the Temple", fruit: "Fruit of the Mystery: Obedience", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Joyful Mystery", title: "Finding Jesus in the Temple", fruit: "Fruit of the Mystery: Joy in Finding Jesus", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+      ],
+      luminous: [
+        { num: "1st Luminous Mystery", title: "The Baptism of Jesus in the Jordan", fruit: "Fruit of the Mystery: Openness to the Holy Spirit", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "2nd Luminous Mystery", title: "The Wedding Feast at Cana", fruit: "Fruit of the Mystery: To Jesus through Mary", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Luminous Mystery", title: "Proclamation of the Kingdom of God", fruit: "Fruit of the Mystery: Repentance & Trust in God", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Luminous Mystery", title: "The Transfiguration", fruit: "Fruit of the Mystery: Desire for Holiness", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Luminous Mystery", title: "Institution of the Eucharist", fruit: "Fruit of the Mystery: Adoration of the Blessed Sacrament", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+      ],
+      sorrowful: [
+        { num: "1st Sorrowful Mystery", title: "The Agony in the Garden", fruit: "Fruit of the Mystery: Sorrow for Sin", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "2nd Sorrowful Mystery", title: "The Scourging at the Pillar", fruit: "Fruit of the Mystery: Purity", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Sorrowful Mystery", title: "The Crowning with Thorns", fruit: "Fruit of the Mystery: Courage", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Sorrowful Mystery", title: "The Carrying of the Cross", fruit: "Fruit of the Mystery: Patience", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Sorrowful Mystery", title: "The Crucifixion and Death of Jesus", fruit: "Fruit of the Mystery: Perseverance", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+      ],
+      glorious: [
+        { num: "1st Glorious Mystery", title: "The Resurrection", fruit: "Fruit of the Mystery: Faith", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "2nd Glorious Mystery", title: "The Ascension", fruit: "Fruit of the Mystery: Hope", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "3rd Glorious Mystery", title: "The Descent of the Holy Spirit", fruit: "Fruit of the Mystery: Wisdom & Love of God", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "4th Glorious Mystery", title: "The Assumption of Mary", fruit: "Fruit of the Mystery: Grace of a Happy Death", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." },
+        { num: "5th Glorious Mystery", title: "The Coronation of Mary", fruit: "Fruit of the Mystery: Trust in Mary's Intercession", note: "Announce the mystery, pray 1 Our Father, 10 Hail Marys, 1 Glory Be, and the Fatima Prayer." }
+      ]
+    };
+
+    function selectMystery(setKey, btnEl) {
+      document.querySelectorAll('.mystery-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const container = document.getElementById('decades-container');
+      const list = MYSTERIES[setKey] || MYSTERIES.joyful;
+
+      container.innerHTML = list.map((m, idx) => {
+        const beads = Array.from({ length: 10 }, (_, b) =>
+          `<button type="button" class="bead" aria-label="Hail Mary bead ${b + 1}" onclick="toggleBead(this)"></button>`
+        ).join('');
+        return `
+          <article class="glass-card">
+            <span class="prayer-step-label">${m.num}</span>
+            <h2>${idx + 1}. ${m.title}</h2>
+            <p><strong>${m.fruit}</strong></p>
+            <p>${m.note}</p>
+            <div class="bead-row">
+              ${beads}
+              <span class="bead-count">0 / 10 Hail Marys</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleBead(beadBtn) {
+      beadBtn.classList.toggle('prayed');
+      const row = beadBtn.parentElement;
+      const prayedCount = row.querySelectorAll('.bead.prayed').length;
+      row.querySelector('.bead-count').textContent = `${prayedCount} / 10 Hail Marys`;
+    }
+
+    // Automatically select today's traditional Mystery set
+    const dayMap = ['glorious', 'joyful', 'sorrowful', 'glorious', 'luminous', 'sorrowful', 'joyful'];
+    const todaySet = dayMap[new Date().getDay()];
+    const defaultBtn = document.querySelector(`.mystery-btn[data-set="${todaySet}"]`);
+    selectMystery(todaySet, defaultBtn);
+
+    // Night Sky Twinkling Stars + Moving Glowing Fireflies
+    const canvas = document.getElementById('night-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let fireflies = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 85; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.85,
+        r: 0.6 + Math.random() * 1.4,
+        twinkle: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025
+      });
+    }
+
+    for (let i = 0; i < 34; i++) {
+      fireflies.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.65,
+        vy: (Math.random() - 0.5) * 0.55,
+        glowPhase: Math.random() * Math.PI * 2,
+        glowSpeed: 0.03 + Math.random() * 0.03
+      });
+    }
+
+    function animateNight() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Twinkling stars
+      for (const s of stars) {
+        s.twinkle += s.speed;
+        const alpha = 0.35 + Math.sin(s.twinkle) * 0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+        ctx.fill();
+      }
+
+      // Drifting glowing fireflies
+      for (const f of fireflies) {
+        f.x += f.vx + Math.sin(f.glowPhase * 0.7) * 0.25;
+        f.y += f.vy + Math.cos(f.glowPhase * 0.6) * 0.2;
+        f.glowPhase += f.glowSpeed;
+
+        if (f.x < -20) f.x = canvas.width + 20;
+        if (f.x > canvas.width + 20) f.x = -20;
+        if (f.y < -20) f.y = canvas.height + 20;
+        if (f.y > canvas.height + 20) f.y = -20;
+
+        const glow = 0.35 + (Math.sin(f.glowPhase) + 1) * 0.32;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(253, 224, 71, ${glow + 0.2})`;
+        ctx.shadowColor = `rgba(190, 242, 100, ${glow})`;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(animateNight);
+    }
+    animateNight();
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
