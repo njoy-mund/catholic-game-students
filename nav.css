@@ -22,3 +22,51 @@
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(255, 215, 0, 0.25);
 }
+/* =========================================================
+   CENTRAL MOBILE & RESPONSIVE CONTROL (All Pages & Games)
+   ========================================================= */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 820px) {
+  /* Prevent horizontal overflow & give breathing room below top nav */
+  body {
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Make buttons, inputs, and selects comfortable to tap on phones */
+  button, select, input[type="text"], textarea {
+    font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
+    min-height: 40px;
+  }
+
+  /* Crown of Light (Chess) Mobile Board & Single-Column Stack */
+  .arena {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .board {
+    grid-template-columns: repeat(8, min(54px, 11.3vw)) !important;
+    grid-template-rows: repeat(8, min(54px, 11.3vw)) !important;
+  }
+  .piece-icon { font-size: 1.55rem !important; }
+  .piece-lbl { font-size: 0.52rem !important; }
+  .setup-grid { grid-template-columns: 1fr !important; }
+  .endgame-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  .endgame-item .btn { width: 100% !important; }
+
+  /* Prayer Racing Mobile Console Stack */
+  .top-bar, .setup-bar, .typing-console {
+    padding: 12px 14px !important;
+  }
+  .brand h1 { font-size: 1.05rem !important; }
+}
