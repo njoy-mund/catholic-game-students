@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clearing the Pond - Focused Prayer Challenge</title>
+  <link rel="stylesheet" href="nav.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body {
       background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
       display: flex; flex-direction: column; align-items: center;
-      justify-content: center; min-height: 100vh; padding: 20px; color: #004d40;
+      justify-content: center; min-height: 100vh; padding: 64px 20px 20px; color: #004d40;
     }
     .header { text-align: center; margin-bottom: 12px; max-width: 850px; }
     .header h1 { font-size: 2rem; color: #00695c; margin-bottom: 4px; }
@@ -125,6 +126,11 @@
       position: absolute; width: 55px; height: 45px; background: #43a047;
       border-radius: 50% 50% 50% 0; opacity: 0.55; z-index: 2; pointer-events: none;
     }
+    @media (max-width: 768px) {
+  .main-layout { flex-direction: column; }
+  .checklist-panel { width: 100%; }
+  .pond-container { height: 380px; }
+}
   </style>
 </head>
 <body>
@@ -322,7 +328,7 @@
 
     window.addEventListener('load', initGame);
  </script>
-  <link rel="stylesheet" href="nav.css">
+
   <script src="nav.js"></script>
 </body>
 </html>
