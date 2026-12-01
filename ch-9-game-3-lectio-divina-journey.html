@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Lectio Divina Journey - Sacred Reading</title>
+  <link rel="stylesheet" href="nav.css">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #1e3a8a 100%);
       display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; padding: 24px; color: #f8fafc;
+      min-height: 100vh;padding: 64px 20px 24px; color: #f8fafc;
     }
     .header { text-align: center; margin-bottom: 16px; max-width: 820px; animation: fadeDown 0.7s ease; }
     .header h1 {
@@ -109,7 +110,10 @@
     @keyframes breathePulse { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.16); } }
     @keyframes fadeDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 650px) { .stepper-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+  .header h1 { font-size: 1.65rem; }
+  .stepper-bar { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
+}
   </style>
 </head>
 <body>
