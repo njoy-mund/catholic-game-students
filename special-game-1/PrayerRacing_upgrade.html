@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrayerRace | Catholic Prayer Racing</title>
-
+<link rel="stylesheet" href="../nav.css" />
+  
 <style>
 :root{
   --bg-dark:#0b0e1a;--panel-bg:#13182e;--panel-border:#263056;
@@ -16,7 +17,7 @@
 body{
   background:radial-gradient(circle at top,#171e3a 0%,var(--bg-dark) 80%);
   color:var(--text-main);min-height:100vh;display:flex;
-  flex-direction:column;align-items:center;padding:18px;
+  flex-direction:column;align-items:center;padding: 64px 18px 18px;
 }
 .game-wrapper{
   width:100%;max-width:1060px;display:flex;flex-direction:column;gap:14px
@@ -1242,7 +1243,7 @@ document.getElementById("nextPrayerBtn").addEventListener("click", () => {
 document.getElementById("gracePointsDisplay").textContent = gracePoints;
 populatePrayers();
 </script>
-  <link rel="stylesheet" href="../nav.css">
+ 
 <script src="../nav.js"></script>
 </body>
 </html>
