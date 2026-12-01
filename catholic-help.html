@@ -1,1 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catholic Help &amp; Guides — Catholic Student Games</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fef3c7;
+      background: radial-gradient(circle at 25% 15%, #7f1d1d 0%, #450a0a 50%, #1c0505 100%);
+      padding: 68px 20px 90px;
+      overflow-x: hidden;
+      position: relative;
+    }
 
+    /* Rising Golden Embers Layer */
+    #ember-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 2.1rem;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #fde68a;
+      font-size: 1rem;
+    }
+
+    /* Section Filter Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      background: rgba(69, 10, 10, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: #f59e0b;
+      color: #270707;
+      border-color: #fde68a;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+    }
+
+    /* Guide Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(69, 10, 10, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+    .card p, .card li {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #fef3c7;
+    }
+    .card ol, .card ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+    .card li { margin-bottom: 4px; }
+
+    /* Left-Edge Page Connector Rail */
+    .page-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+    .rail-link {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: rgba(45, 7, 7, 0.94);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-left: none;
+      padding: 14px 9px;
+      border-radius: 0 12px 12px 0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
+    }
+    .rail-link:hover {
+      background: #f59e0b;
+      color: #270707;
+      padding-left: 13px;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 1.65rem; }
+      .page-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(28, 5, 5, 0.96);
+        border-top: 1px solid rgba(251, 191, 36, 0.35);
+        padding: 8px 6px;
+        gap: 6px;
+      }
+      .rail-link {
+        writing-mode: horizontal-tb;
+        transform: none;
+        border-radius: 10px;
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+
+  <!-- Connected Navigation Icons for Other Pages -->
+  <nav class="page-rail" aria-label="Switch Section">
+    <a href="index.html" class="rail-link">🎮 Games</a>
+    <a href="prayers.html" class="rail-link">🙏 Prayers</a>
+    <a href="adoration.html" class="rail-link">🕯️ Live Adoration</a>
+  </nav>
+
+  <main class="container">
+    <header>
+      <div class="badge">✨ Sacraments &amp; Parish Quick Guide</div>
+      <h1>✝️ Catholic Help</h1>
+      <p class="subtitle">Step-by-step Confession guide, essential Mass responses, and the Seven Sacraments</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="filterGuides('all', this)">All Guides</button>
+      <button class="tab-btn" onclick="filterGuides('confession', this)">Confession Guide</button>
+      <button class="tab-btn" onclick="filterGuides('mass', this)">Mass Responses</button>
+      <button class="tab-btn" onclick="filterGuides('sacraments', this)">7 Sacraments</button>
+    </div>
+
+    <section class="cards-grid" id="guide-cards">
+      <article class="card" data-cat="confession">
+        <h2>🕊️ 5 Steps to a Good Confession</h2>
+        <ol>
+          <li><strong>Examine your conscience</strong> quietly with the Holy Spirit.</li>
+          <li><strong>Be truly sorry</strong> for offending God and hurting others.</li>
+          <li><strong>Resolve firmly</strong> to avoid sin and near occasions of sin.</li>
+          <li><strong>Confess your sins</strong> clearly and honestly to the priest.</li>
+          <li><strong>Complete your penance</strong> and thank God for His mercy.</li>
+        </ol>
+      </article>
+
+      <article class="card" data-cat="confession">
+        <h2>🗣️ Inside the Confessional</h2>
+        <p>Begin with the Sign of the Cross and say: <em>"Bless me, Father, for I have sinned. It has been [time] since my last confession."</em> After sharing your sins and listening to the priest's counsel and penance, pray the <strong>Act of Contrition</strong> and receive absolution.</p>
+      </article>
+
+      <article class="card" data-cat="mass">
+        <h2>⛪ Essential Mass Responses</h2>
+        <ul>
+          <li><strong>"The Lord be with you."</strong> → <em>"And with your spirit."</em></li>
+          <li><strong>"Lift up your hearts."</strong> → <em>"We lift them up to the Lord."</em></li>
+          <li><strong>"A reading from the holy Gospel..."</strong> → <em>"Glory to you, O Lord."</em></li>
+          <li><strong>"The Body of Christ."</strong> → <em>"Amen."</em></li>
+        </ul>
+      </article>
+
+      <article class="card" data-cat="mass">
+        <h2>📖 Structure of the Holy Mass</h2>
+        <p>Every Mass unites two great parts: the <strong>Liturgy of the Word</strong> (Scripture readings, Psalm, Gospel, Homily, Creed, and Prayers of the Faithful) and the <strong>Liturgy of the Eucharist</strong> (Preparation of the Gifts, Eucharistic Prayer, and Holy Communion).</p>
+      </article>
+
+      <article class="card" data-cat="sacraments">
+        <h2>🕯️ Sacraments of Initiation</h2>
+        <ul>
+          <li><strong>Baptism:</strong> Cleanses original sin and welcomes us into God's family.</li>
+          <li><strong>Confirmation:</strong> Seals us with the Gifts of the Holy Spirit.</li>
+          <li><strong>Eucharist:</strong> Nourishes our souls with Jesus' true Body and Blood.</li>
+        </ul>
+      </article>
+
+      <article class="card" data-cat="sacraments">
+        <h2>🌿 Sacraments of Healing &amp; Service</h2>
+        <ul>
+          <li><strong>Reconciliation &amp; Anointing of the Sick:</strong> Restore grace, peace, and spiritual strength.</li>
+          <li><strong>Holy Orders &amp; Matrimony:</strong> Consecrate lives to serving God's Church and building faithful families.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    function filterGuides(category, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#guide-cards .card').forEach(card => {
+        card.style.display = (category === 'all' || card.dataset.cat === category) ? 'block' : 'none';
+      });
+    }
+
+    // Softly Rising Golden Embers Animation
+    const canvas = document.getElementById('ember-canvas');
+    const ctx = canvas.getContext('2d');
+    let embers = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 45; i++) {
+      embers.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.8,
+        speedY: 0.35 + Math.random() * 0.75,
+        sway: 0.4 + Math.random() * 0.8,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.5
+      });
+    }
+
+    function animateEmbers() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const e of embers) {
+        e.y -= e.speedY;
+        e.phase += 0.02;
+        e.x += Math.sin(e.phase) * e.sway;
+
+        if (e.y < -10) {
+          e.y = canvas.height + 10;
+          e.x = Math.random() * canvas.width;
+        }
+
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(251, 191, 36, ${e.alpha})`;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.7)';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateEmbers);
+    }
+    animateEmbers();
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
