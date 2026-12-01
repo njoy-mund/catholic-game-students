@@ -1,1 +1,293 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Eucharistic Adoration — Catholic Student Games</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+      background: radial-gradient(circle at 50% 15%, #ffffff 0%, #f8fafc 48%, #e2e8f0 100%);
+      padding: 68px 20px 90px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Gentle Snowfall Layer */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #b45309;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 2.1rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #475569;
+      font-size: 1rem;
+    }
+
+    /* Adoration Stream & Chapel Card */
+    .chapel-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .chapel-card h2 {
+      font-size: 1.2rem;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+    .chapel-card p {
+      color: #334155;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .stream-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .stream-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stream-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.38);
+    }
+
+    /* Reflection Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .card h3 {
+      font-size: 1.1rem;
+      color: #b45309;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    /* Left-Edge Page Connector Rail */
+    .page-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+    .rail-link {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: rgba(255, 255, 255, 0.96);
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-left: none;
+      padding: 14px 9px;
+      border-radius: 0 12px 12px 0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 2px 4px 12px rgba(15, 23, 42, 0.12);
+      transition: all 0.2s ease;
+    }
+    .rail-link:hover {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #d97706;
+      padding-left: 13px;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 1.65rem; }
+      .page-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(248, 250, 252, 0.97);
+        border-top: 1px solid #cbd5e1;
+        padding: 8px 6px;
+        gap: 6px;
+      }
+      .rail-link {
+        writing-mode: horizontal-tb;
+        transform: none;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Connected Navigation Icons for Other Pages -->
+  <nav class="page-rail" aria-label="Switch Section">
+    <a href="index.html" class="rail-link">🎮 Games</a>
+    <a href="prayers.html" class="rail-link">🙏 Prayers</a>
+    <a href="catholic-help.html" class="rail-link">✝️ Catholic Help</a>
+  </nav>
+
+  <main class="container">
+    <header>
+      <div class="badge">❄️ Peaceful Silence Before the Lord</div>
+      <h1>🕯️ Live Eucharistic Adoration</h1>
+      <p class="subtitle">Spend a quiet moment with Jesus truly present in the Most Blessed Sacrament</p>
+    </header>
+
+    <section class="chapel-card">
+      <h2>24/7 Perpetual Adoration Chapels</h2>
+      <p>Join faithful around the world in silent prayer before the Blessed Sacrament through live Catholic adoration streams.</p>
+      <div class="stream-links">
+        <a href="https://www.ewtn.com/catholicism/adoration" target="_blank" rel="noopener noreferrer" class="stream-btn">🕯️ EWTN Perpetual Adoration ↗</a>
+        <a href="https://www.youtube.com/results?search_query=live+perpetual+eucharistic+adoration+catholic" target="_blank" rel="noopener noreferrer" class="stream-btn">📺 Live Adoration Streams ↗</a>
+      </div>
+    </section>
+
+    <section class="cards-grid">
+      <article class="card">
+        <h3>🍞 Spiritual Communion</h3>
+        <p>When unable to receive Holy Communion sacramentally, invite Jesus spiritually into your heart, uniting yourself wholly to Him in love and gratitude.</p>
+      </article>
+
+      <article class="card">
+        <h3>🕊️ How to Spend 10 Minutes</h3>
+        <p>Pause in silence for 2 minutes, thank God for 3 blessings today, read a short Gospel verse, and entrust your family, school, and friends to Jesus.</p>
+      </article>
+
+      <article class="card">
+        <h3>✨ Divine Praises</h3>
+        <p>Traditional benediction acclamations blessing God, His Holy Name, Jesus Christ true God and true Man, His Sacred Heart, and His Real Presence in the Eucharist.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // Gentle Snowfall Animation
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.8 + Math.random() * 3.4,
+        speedY: 0.45 + Math.random() * 0.9,
+        drift: (Math.random() - 0.5) * 0.45,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.y += f.speedY;
+        f.phase += 0.015;
+        f.x += f.drift + Math.sin(f.phase) * 0.35;
+
+        if (f.y > canvas.height + 8) {
+          f.y = -8;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 8) f.x = -8;
+        if (f.x < -8) f.x = canvas.width + 8;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.shadowColor = 'rgba(148, 163, 184, 0.45)';
+        ctx.shadowBlur = 4;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
