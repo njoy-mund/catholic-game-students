@@ -336,7 +336,7 @@
       <div class="carlo-quote">“The Eucharist is my highway to Heaven.” — St. Carlo Acutis</div>
    
      
-</div>
+
     </header>
 
     <section class="controls" aria-label="Search and Filter Miracles">
@@ -425,18 +425,15 @@
         <div class="science-box">
           <strong>🔬 Church &amp; Scientific Findings:</strong><br>${m.scientificNote}
         </div>
-       
-       <a href="${m.officialLink}" target="_blank" rel="noopener noreferrer" class="archive-btn">
-  View St. Carlo Acutis Official Exhibition Panel ↗
-</a>
-<p style="font-size: 0.8rem; color: #78716c; margin-top: 8px; text-align: center;">
-  Opens in a new tab — close or switch tabs anytime to return here.
-</p>
-
-    function closeMiracleModal(e) {
-      if (e.target.id === 'miracle-modal') {
-        document.getElementById('miracle-modal').style.display = 'none';
-      }
+        <a href="${m.officialLink}" target="_blank" rel="noopener noreferrer" class="archive-btn">
+          View St. Carlo Acutis Official Exhibition Panel ↗
+        </a>
+        <p style="font-size: 0.8rem; color: #78716c; margin-top: 8px; text-align: center;">
+          Opens in a new tab — close or switch tabs anytime to return here.
+        </p>
+      `;
+      document.getElementById('miracle-modal').style.display = 'flex';
+    }
     }
 
     initFilters();
