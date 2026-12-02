@@ -215,12 +215,57 @@
       <p class="subtitle">Spend a quiet moment with Jesus truly present in the Most Blessed Sacrament</p>
     </header>
 
-    <section class="chapel-card">
+    <section class="chapel-card" id="adoration-chapel">
       <h2>24/7 Perpetual Adoration Chapels</h2>
-      <p>Join faithful around the world in silent prayer before the Blessed Sacrament through live Catholic adoration streams.</p>
-      <div class="stream-links">
-        <a href="https://www.ewtn.com/catholicism/adoration" target="_blank" rel="noopener noreferrer" class="stream-btn">🕯️ EWTN Perpetual Adoration ↗</a>
-        <a href="https://www.youtube.com/results?search_query=live+perpetual+eucharistic+adoration+catholic" target="_blank" rel="noopener noreferrer" class="stream-btn">📺 Live Adoration Streams ↗</a>
+      <p>Choose a live chapel stream below to pray silently right here, expand to full size, or open in a new tab if a stream is offline.</p>
+
+      <!-- Switch Between Multiple Live Adoration Chapels -->
+      <div class="stream-links" id="stream-launch-bar" style="flex-wrap: wrap; gap: 10px; justify-content: center;">
+        <button type="button" class="stream-btn" onclick="switchChapel('EWTN Perpetual Adoration', 'https://www.youtube.com/embed/live_stream?channel=UCij32i729f_2i8P7u0uB2mA&autoplay=1')">
+          🕯️ Chapel 1: EWTN Live
+        </button>
+        <button type="button" class="stream-btn" onclick="switchChapel('Shalom World Perpetual Adoration', 'https://www.youtube.com/embed/live_stream?channel=UC1y357gQ0c7F3e9b6B6mQ0A&autoplay=1')" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+          ✝️ Chapel 2: Shalom World
+        </button>
+        <button type="button" class="stream-btn" onclick="switchChapel('Tyburn Convent Perpetual Adoration', 'https://www.youtube.com/embed/live_stream?channel=UCt1H5g2v3a_9c6B8n5M4k2Q&autoplay=1')" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">
+          🕊️ Chapel 3: Tyburn Convent
+        </button>
+      </div>
+
+      <!-- Direct External Backup Links (In case browser/school network blocks embedded YouTube) -->
+      <div style="margin-top: 10px; font-size: 0.85rem; color: #475569; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;">
+        <span>External backup links:</span>
+        <a href="https://www.ewtn.com/catholicism/adoration" target="_blank" rel="noopener noreferrer" style="color: #b45309; font-weight: 700;">EWTN Official Page ↗</a>
+        <a href="https://www.youtube.com/results?search_query=live+perpetual+eucharistic+adoration+catholic" target="_blank" rel="noopener noreferrer" style="color: #b45309; font-weight: 700;">More Live Chapels on YouTube ↗</a>
+      </div>
+
+      <!-- Centered Live Video Box (Can be Full-Sized or Closed) -->
+      <div id="live-video-box" style="display: block; margin-top: 18px; position: relative; max-width: 740px; margin-left: auto; margin-right: auto; background: #0f172a; border-radius: 16px; overflow: hidden; border: 2px solid rgba(217, 119, 6, 0.55); box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22);">
+        
+        <!-- Top Control Bar: Active Chapel Name + Full Size & Close -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: rgba(15, 23, 42, 0.95); color: #f8fafc; font-size: 0.84rem; font-weight: 700; gap: 8px;">
+          <span id="active-chapel-label">🔴 LIVE • EWTN Perpetual Adoration</span>
+          <div style="display: flex; gap: 8px; flex-shrink: 0;">
+            <button type="button" onclick="toggleFullVideo()" id="fullsize-btn" style="background: #d97706; color: #ffffff; border: none; border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+              ⛶ Full Size
+            </button>
+            <button type="button" onclick="closeLiveVideo()" style="background: #dc2626; color: #ffffff; border: none; border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+              ✕ Close
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive 16:9 Live Video Frame -->
+        <div id="video-aspect-wrap" style="position: relative; width: 100%; padding-top: 56.25%; background: #000000;">
+          <iframe
+            id="adoration-iframe"
+            src="https://www.youtube.com/embed/live_stream?channel=UCij32i729f_2i8P7u0uB2mA&rel=0"
+            title="Live Perpetual Eucharistic Adoration"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;">
+          </iframe>
+        </div>
       </div>
     </section>
 
@@ -408,6 +453,60 @@
       requestAnimationFrame(animateSnow);
     }
     animateSnow();
+  </script>
+  <script>
+    let isVideoFull = false;
+function switchChapel(name, url) {
+      document.getElementById('active-chapel-label').textContent = '🔴 LIVE • ' + name;
+      openLiveVideo(url);
+    }
+    function openLiveVideo(url) {
+      const box = document.getElementById('live-video-box');
+      const frame = document.getElementById('adoration-iframe');
+      box.style.display = 'block';
+      if (url && frame.src !== url) frame.src = url;
+    }
+
+    function closeLiveVideo() {
+      const box = document.getElementById('live-video-box');
+      const frame = document.getElementById('adoration-iframe');
+      if (isVideoFull) toggleFullVideo();
+      box.style.display = 'none';
+      // Pause stream when closed so audio stops cleanly
+      const currentSrc = frame.src;
+      frame.src = '';
+      frame.dataset.lastSrc = currentSrc;
+    }
+
+    function toggleFullVideo() {
+      const box = document.getElementById('live-video-box');
+      const btn = document.getElementById('fullsize-btn');
+      const wrap = document.getElementById('video-aspect-wrap');
+      isVideoFull = !isVideoFull;
+
+      if (isVideoFull) {
+        box.style.position = 'fixed';
+        box.style.inset = '16px';
+        box.style.maxWidth = 'none';
+        box.style.margin = '0';
+        box.style.zIndex = '300';
+        box.style.display = 'flex';
+        box.style.flexDirection = 'column';
+        wrap.style.paddingTop = '0';
+        wrap.style.flex = '1';
+        btn.textContent = '🗗 Exit Full Size';
+      } else {
+        box.style.position = 'relative';
+        box.style.inset = 'auto';
+        box.style.maxWidth = '740px';
+        box.style.margin = '18px auto 0';
+        box.style.zIndex = '2';
+        box.style.display = 'block';
+        wrap.style.paddingTop = '56.25%';
+        wrap.style.flex = 'none';
+        btn.textContent = '⛶ Full Size';
+      }
+    }
   </script>
   <script src="nav.js"></script>
 </body>
