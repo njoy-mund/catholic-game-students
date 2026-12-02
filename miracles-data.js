@@ -1,14 +1,5 @@
 const EUCHARISTIC_MIRACLES = [
-  {
-    id: "lanciano-750",
-    title: "Miracle of Lanciano",
-    city: "Lanciano",
-    country: "Italy",
-    year: "750 AD",
-    summary: "During Holy Mass, a Basilian monk who doubted the Real Presence saw the consecrated Host visibly transform into living Flesh and the wine into real Blood.",
-    scientificNote: "WHO and Prof. Odoardo Linoli's 1971 studies confirmed human cardiac muscle tissue (myocardium) and Type AB blood with no preservatives.",
-    officialLink: "https://www.miracolieucaristici.org/en/Liste/scheda.html?nat=Italia&wh=Lanciano&ct=Lanciano%2c%20750%20d.C."
-  },
+  
   {
     id: "buenos-aires-1996",
     title: "Miracle of Buenos Aires",
@@ -897,109 +888,7 @@ const EUCHARISTIC_MIRACLES = [
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=venezuela&wh=betania&ct=Betania,%201991"
   },
   
-  // --- ADDITIONAL NOTABLE MIRACLES ---
-  {
-    id: "alatri-1228",
-    city: "Alatri",
-    country: "Italy",
-    year: "1228",
-    title: "Miracle of Alatri",
-    summary: "A young woman hid a consecrated Host in a cloth; three days later, she found the Host transformed into fragrant living Flesh.",
-    scientificNote: "Authenticated by Pope Gregory IX in his bull Fraternitatis Tuae (1228); preserved in St. Paul's Cathedral, Alatri.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=alatri&ct=Alatri,%201228"
-  },
-  {
-    id: "assisi-1240",
-    city: "Assisi",
-    country: "Italy",
-    year: "1240",
-    title: "Miracle of St. Clare of Assisi",
-    summary: "When invading soldiers scaled the walls of San Damiano Convent, an ill St. Clare carried a silver pyx with the Blessed Sacrament to the window, causing the attackers to flee in terror.",
-    scientificNote: "Documented in the canonical process for St. Clare's canonization (1253) by eyewitness nuns.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=assisi&ct=Saint%20Clare%20of%20Assisi,%201240"
-  },
-  {
-    id: "offida-1273",
-    city: "Offida",
-    country: "Italy",
-    year: "1273–1280",
-    title: "Miracle of Offida",
-    summary: "A woman placed a consecrated Host on a hot tile over coals; the Host transformed into bleeding Flesh and could not be burned.",
-    scientificNote: "Verified by multiple bishops and popes; the relic is housed in a silver cross reliquary in Offida.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=offida&ct=Offida,%201273-1280"
-  },
-  {
-    id: "cascia-1330",
-    city: "Cascia",
-    country: "Italy",
-    year: "1330",
-    title: "Miracle of Cascia",
-    summary: "A priest carrying a consecrated Host inside his breviary to a sick farmer opened the book to find the Host transformed into a clot of fresh Blood staining both pages.",
-    scientificNote: "The blood-stained breviary page shows the profile of a human face and is kept in the Basilica of St. Rita in Cascia.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=cascia&ct=Cascia,%201330"
-  },
-  {
-    id: "macerata-1356",
-    city: "Macerata",
-    country: "Italy",
-    year: "1356",
-    title: "Miracle of Macerata",
-    summary: "During Mass, a priest who doubted the Real Presence broke the Host and witnessed Blood gush forth onto the corporal and into the chalice.",
-    scientificNote: "Canonical investigation opened immediately by Bishop Nicolò da San Martino; preserved in Macerata Cathedral.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=macerata&ct=Macerata,%201356"
-  },
-  {
-    id: "blanot-1331",
-    city: "Blanot",
-    country: "France",
-    year: "1331",
-    title: "Miracle of Blanot",
-    summary: "On Easter Sunday, a particle of a consecrated Host fell onto the altar cloth and turned into a drop of fresh Blood that stained the linen.",
-    scientificNote: "Investigated by the Bishop of Autun in 1331; the blood-stained cloth is still venerated in Blanot.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=blanot&ct=Blanot,%201331"
-  },
-  {
-    id: "faverney-1608",
-    city: "Faverney",
-    country: "France",
-    year: "1608",
-    title: "Miracle of Faverney",
-    summary: "A fire destroyed the wooden Pentecost repository in Faverney Abbey, but the monstrance containing two consecrated Hosts hovered suspended in mid-air above the ashes for 33 hours.",
-    scientificNote: "Verified by 54 sworn eyewitnesses and approved by Archbishop Ferdinand de Rye.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=faverney&ct=Faverney,%201608"
-  },
-  {
-    id: "walldurn-1330",
-    city: "Walldürn",
-    country: "Germany",
-    year: "1330",
-    title: "Miracle of Walldürn",
-    summary: "Spilled consecrated wine turned into Blood on the altar corporal, forming the distinct image of Christ Crucified surrounded by eleven smaller heads of Christ.",
-    scientificNote: "Authenticated by Pope Eugene IV in 1445; preserved in St. George's Basilica, Walldürn.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=walldurn&ct=Walld%C3%BCrn,%201330"
-  },
-  {
-    id: "amsterdam-1345",
-    city: "Amsterdam",
-    country: "Netherlands",
-    year: "1345",
-    title: "Miracle of Amsterdam",
-    summary: "A consecrated Host placed into a hearth fire hovered unscathed amid the flames and remained cool to the touch.",
-    scientificNote: "Authenticated by the Bishop of Utrecht in 1346; commemorated annually by the silent Stille Omgang procession.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=olanda&wh=amsterdam&ct=Amsterdam,%201345"
-  },
-  {
-    id: "ivorra-1010",
-    city: "Ivorra",
-    country: "Spain",
-    year: "1010",
-    title: "Miracle of Ivorra",
-    summary: "While Fr. Bernat Oliver doubted the Real Presence during Mass, the consecrated wine turned into living Blood and overflowed the chalice onto the altar.",
-    scientificNote: "Authenticated by Pope Sergius IV in 1011.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=ivorra&ct=Ivorra,%201010"
-  }
-]
-
+  
 
 
 
