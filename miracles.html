@@ -264,6 +264,7 @@
       flex-direction: column;
       gap: 8px;
       z-index: 50;
+      
     }
     .rail-link {
       writing-mode: vertical-rl;
@@ -316,6 +317,11 @@
 </head>
 <body>
   <nav class="page-rail" aria-label="Switch Section">
+    <a href="index.html"
+   onclick="if (document.referrer && document.referrer.includes(window.location.host)) { history.back(); return false; }"
+   class="rail-link">
+  ← Back
+</a>
     <a href="index.html" class="rail-link">🎮 Games</a>
     <a href="prayers.html" class="rail-link">🙏 Prayers</a>
     <a href="rosary.html" class="rail-link">📿 Rosary</a>
@@ -329,12 +335,7 @@
       <p class="subtitle">Explore Church-approved Eucharistic miracles cataloged by St. Carlo Acutis to inspire deeper faith in Jesus truly present in the Blessed Sacrament.</p>
       <div class="carlo-quote">“The Eucharist is my highway to Heaven.” — St. Carlo Acutis</div>
    
-      <div style="max-width: 1100px; margin: 0 auto 16px auto; text-align: left;">
-  <a href="index.html" 
-     onclick="if (document.referrer && document.referrer.includes(window.location.host)) { history.back(); return false; }"
-     style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255, 255, 255, 0.15); color: #fef3c7; text-decoration: none; border-radius: 999px; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(253, 230, 138, 0.3);">
-    ← Back to Previous Page
-  </a>
+     
 </div>
     </header>
 
