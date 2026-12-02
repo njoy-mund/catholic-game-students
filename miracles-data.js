@@ -1,38 +1,6 @@
 const EUCHARISTIC_MIRACLES = [
   
   {
-    id: "bolsena-orvieto-1263",
-    title: "Miracle of Bolsena-Orvieto",
-    city: "Bolsena",
-    country: "Italy",
-    year: "1263",
-    summary: "A German priest celebrating Mass at St. Christina's Church saw Blood drip from the consecrated Host onto the altar corporal, inspiring Pope Urban IV to institute the Feast of Corpus Christi.",
-    scientificNote: "The blood-stained corporal is still venerated today in the Cathedral of Orvieto, Italy.",
-    officialLink: "https://www.miracolieucaristici.org/en/Liste/scheda.html?nat=Italia&wh=Bolsena&ct=Bolsena%2c%201263"
-  },
- 
-  {
-    id: "blancs-manteaux-1290",
-    title: "Miracle of Paris (Billettes)",
-    city: "Paris",
-    country: "France",
-    year: "1290",
-    summary: "A consecrated Host pierced with a knife and thrown into boiling water bled continuously and rose unscathed above the pot.",
-    scientificNote: "Pope Boniface VIII approved the devotion, and a chapel was built on the site in Paris.",
-    officialLink: "https://www.miracolieucaristici.org/en/Liste/scheda.html?nat=Francia&wh=Parigi&ct=Parigi%2c%201290"
-  },
-  {
-    id: "daroca-1239",
-    title: "Miracle of Daroca",
-    city: "Daroca",
-    country: "Spain",
-    year: "1239",
-    summary: "Six consecrated Hosts hidden in a corporal before a battle were found soaked in living Blood upon the troops' victorious return.",
-    scientificNote: "The blood-stained Sacred Corporals are preserved in the Collegiate Basilica of St. Mary in Daroca.",
-    officialLink: "https://www.miracolieucaristici.org/en/Liste/scheda.html?nat=Spagna&wh=Daroca&ct=Daroca%2c%201239"
-  },
-
-  {
     id: "lanciano-750",
     city: "Lanciano",
     country: "Italy",
@@ -808,6 +776,230 @@ const EUCHARISTIC_MIRACLES = [
     scientificNote: "Bishop Pio Bello Ricardo declared the miracle authentic after medical tests confirmed fresh human blood of type AB.",
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=venezuela&wh=betania&ct=Betania,%201991"
   },
+
+  // --- CANADA ---
+  {
+    id: "saint-andre-kamouraska-1783",
+    city: "Saint-André-de-Kamouraska",
+    country: "Canada",
+    year: "1783",
+    title: "Miracle of Saint-André-de-Kamouraska",
+    summary: "When a fire completely destroyed the parish church, the consecrated Hosts inside the tabernacle were recovered completely intact and uncharred from the ashes.",
+    scientificNote: "Documented in the diocesan archives of Quebec and venerated in the rebuilt parish church.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=canada&wh=saintandre&ct=Saint-Andr%C3%A9-de-Kamouraska,%201783"
+  },
+
+  // --- ADDITIONAL ITALY ---
+  {
+    id: "salzano-1517",
+    city: "Salzano",
+    country: "Italy",
+    year: "1517",
+    title: "Miracle of Salzano",
+    summary: "While bringing Viaticum to a sick parishioner, a priest's horse knelt down in adoration on the road; days later, donkeys grazing near a ditch knelt before a consecrated Host that had accidentally fallen there.",
+    scientificNote: "Verified by the Bishop of Treviso; commemorated annually in Salzano.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=salzano&ct=Salzano,%201517"
+  },
+  {
+    id: "rosano-1948",
+    city: "Rosano",
+    country: "Italy",
+    year: "1948",
+    title: "Miracle of Rosano",
+    summary: "At the Benedictine Abbey of Santa Maria di Rosano, a statue of the Immaculate Heart wept tears, and the consecrated Host in the tabernacle was observed pulsing with living Blood.",
+    scientificNote: "Investigated by the Diocese of Fiesole.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=rosano&ct=Rosano,%201948"
+  },
+
+  // --- ADDITIONAL FRANCE ---
+  {
+    id: "neuvy-saint-sepulcre-1257",
+    city: "Neuvy-Saint-Sépulcre",
+    country: "France",
+    year: "1257",
+    title: "Relic of the Precious Blood (Neuvy)",
+    summary: "Drops of Christ's Precious Blood brought from Jerusalem by Cardinal Eudes de Châteauroux were venerated for centuries with numerous authenticated healings.",
+    scientificNote: "Confirmed by Pope Urban IV and preserved in the Basilica of St. James in Neuvy-Saint-Sépulcre.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=neuvy&ct=Neuvy-Saint-S%C3%A9pulcre,%201257"
+  },
+  {
+    id: "pressac-1643",
+    city: "Pressac",
+    country: "France",
+    year: "1643",
+    title: "Miracle of Pressac",
+    summary: "During a fire in the parish church of Pressac, the consecrated Host melted onto the altar cloth into a distinct red cross of fresh Blood without burning.",
+    scientificNote: "Authenticated by the Bishop of Poitiers in 1644.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=pressac&ct=Pressac,%201643"
+  },
+
+  // --- ADDITIONAL GERMANY ---
+  {
+    id: "weingarten-1094",
+    city: "Weingarten",
+    country: "Germany",
+    year: "1094",
+    title: "Relic of the Holy Blood (Weingarten)",
+    summary: "A relic of Christ's Precious Blood preserved at Weingarten Abbey became the center of one of Europe's oldest continuous Eucharistic processions (the Blutritt).",
+    scientificNote: "Venerated at Weingarten Basilica since 1094 with papal approval.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=weingarten&ct=Weingarten,%201094"
+  },
+  {
+    id: "benningen-1216",
+    city: "Benningen",
+    country: "Germany",
+    year: "1216",
+    title: "Miracle of Benningen",
+    summary: "Following a dispute between two villagers, a consecrated Host stolen from the church began bleeding profusely until it was returned to the altar.",
+    scientificNote: "Approved by the Bishop of Augsburg; commemorated at the Riedkapelle in Benningen.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=benningen&ct=Benningen,%201216"
+  },
+  {
+    id: "regensburg-1255",
+    city: "Regensburg",
+    country: "Germany",
+    year: "1255",
+    title: "Miracle of Regensburg",
+    summary: "A priest celebrating Mass doubted the Real Presence when dropping a consecrated Host; the wooden floor beam where it landed split open and bore the Host's imprint.",
+    scientificNote: "A chapel was built on the site by Bishop Albert I of Regensburg.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=ratisbona&ct=Regensburg,%201255"
+  },
+  {
+    id: "erding-1417",
+    city: "Erding",
+    country: "Germany",
+    year: "1417",
+    title: "Miracle of Erding",
+    summary: "A poor farmer stole a consecrated Host hoping it would bring prosperity to his crops; as he walked home, the Host flew out of his pocket and hovered glowing in the air.",
+    scientificNote: "Confirmed by the Bishop of Freising; the Church of the Holy Blood was built on the spot.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=erding&ct=Erding,%201417"
+  },
+
+  // --- ADDITIONAL NETHERLANDS ---
+  {
+    id: "breda-niervaart-1300",
+    city: "Breda-Niervaart",
+    country: "Netherlands",
+    year: "1300",
+    title: "Miracle of Breda-Niervaart",
+    summary: "A consecrated Host found buried in a peat bog was completely intact and bled when tested by church investigators.",
+    scientificNote: "Venerated for centuries in the Grote Kerk of Breda.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=olanda&wh=breda&ct=Breda-Niervaart,%201300"
+  },
+  {
+    id: "stiphout-1342",
+    city: "Stiphout",
+    country: "Netherlands",
+    year: "1342",
+    title: "Miracle of Stiphout",
+    summary: "When lightning struck and burned the parish church of Stiphout, a villager rescued the consecrated Hosts completely unharmed from the flames.",
+    scientificNote: "Approved by the Bishop of Liège; preserved in Stiphout.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=olanda&wh=stiphout&ct=Stiphout,%201342"
+  },
+  {
+    id: "boxtel-hoogstraten-1380",
+    city: "Boxtel-Hoogstraten",
+    country: "Netherlands",
+    year: "1380",
+    title: "Miracle of Boxtel-Hoogstraten",
+    summary: "While celebrating Mass, Fr. Eligius van den Aker accidentally knocked over the chalice of consecrated white wine, which turned into red Blood and permanently stained the altar cloths.",
+    scientificNote: "Authenticated by Cardinal Pileo di Prata in 1380.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=olanda&wh=boxtel&ct=Boxtel-Hoogstraten,%201380"
+  },
+  {
+    id: "boxmeer-1400",
+    city: "Boxmeer",
+    country: "Netherlands",
+    year: "1400",
+    title: "Miracle of Boxmeer",
+    summary: "During Mass, a priest who doubted the Real Presence saw the consecrated wine boil over as living Blood and coagulate into a solid mass on the corporal.",
+    scientificNote: "The relic of the Blood and corporal are venerated annually in Boxmeer.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=olanda&wh=boxmeer&ct=Boxmeer,%201400"
+  },
+
+  // --- ADDITIONAL POLAND ---
+  {
+    id: "glotowo-1290",
+    city: "Głotowo",
+    country: "Poland",
+    year: "1290",
+    title: "Miracle of Głotowo",
+    summary: "During an invasion, a priest buried a ciborium in a field; years later, plowing oxen knelt down and refused to move until the radiant, uncorrupted Host was uncovered.",
+    scientificNote: "Approved by the Bishop of Warmia; a pilgrimage church was built on the site.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=polonia&wh=glotowo&ct=Glotowo,%201290"
+  },
+  {
+    id: "bisztynek-1400",
+    city: "Bisztynek",
+    country: "Poland",
+    year: "1400",
+    title: "Miracle of Bisztynek",
+    summary: "During the consecration of a newly built church in Bisztynek, drops of living Blood fell from the consecrated Host onto the altar corporal in full view of the bishop and congregation.",
+    scientificNote: "Documented in the diocesan chronicles of Warmia.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=polonia&wh=bisztynek&ct=Bisztynek,%201400"
+  },
+
+  // --- ADDITIONAL SPAIN ---
+  {
+    id: "san-juan-de-las-abadesas-1251",
+    city: "San Juan de las Abadesas",
+    country: "Spain",
+    year: "1251",
+    title: "Miracle of San Juan de las Abadesas",
+    summary: "A consecrated Host placed inside a wooden carving of Christ's forehead was discovered centuries later completely fresh, white, and uncorrupted.",
+    scientificNote: "Verified by diocesan commissions and venerated in Catalonia.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=sanjuan&ct=San%20Juan%20de%20las%20Abadesas,%201251"
+  },
+  {
+    id: "moncada-1392",
+    city: "Moncada",
+    country: "Spain",
+    year: "1392",
+    title: "Miracle of Moncada",
+    summary: "A young girl named Inés refused to approach a priest whose ordination she doubted until a miraculous Host flew from the altar and verified a valid Mass.",
+    scientificNote: "Commemorated in Moncada, Valencia since 1392.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=moncada&ct=Moncada,%201392"
+  },
+  {
+    id: "guadalupe-1420",
+    city: "Guadalupe",
+    country: "Spain",
+    year: "1420",
+    title: "Miracle of Guadalupe (Spain)",
+    summary: "While celebrating Mass at the Monastery of Guadalupe, Fr. Pedro de Cabañuelas doubted the Real Presence; a drop of living Blood fell from the Host onto the corporal.",
+    scientificNote: "The blood-stained corporal is preserved in the Royal Monastery of Santa María de Guadalupe.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=guadalupe&ct=Guadalupe,%201420"
+  },
+  {
+    id: "ponferrada-1533",
+    city: "Ponferrada",
+    country: "Spain",
+    year: "1533",
+    title: "Miracle of Ponferrada",
+    summary: "Consecrated Hosts stolen from a church and hidden inside a bramble bush emitted beams of light and remained completely intact despite rain and snow.",
+    scientificNote: "Approved by the Bishop of Astorga.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=ponferrada&ct=Ponferrada,%201533"
+  },
+  {
+    id: "alcoy-1568",
+    city: "Alcoy",
+    country: "Spain",
+    year: "1568",
+    title: "Miracle of Alcoy",
+    summary: "Stolen consecrated Hosts buried in a stable were miraculously found after the image of the Infant Jesus appeared over the hiding spot.",
+    scientificNote: "Authenticated by St. John of Ribera, Archbishop of Valencia.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=alcoy&ct=Alcoy,%201568"
+  },
+  {
+    id: "silla-1907",
+    city: "Silla",
+    country: "Spain",
+    year: "1907",
+    title: "Miracle of Silla",
+    summary: "Consecrated Hosts stolen from the parish church of Silla were recovered in a garden two days later completely fresh and uncorrupted, and remain intact to this day.",
+    scientificNote: "Verified by Archbishop Victoriano Guisasola of Valencia in 1907.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=silla&ct=Silla,%201907"
+  }
   ];
   
 
