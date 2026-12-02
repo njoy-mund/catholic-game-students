@@ -999,6 +999,129 @@ const EUCHARISTIC_MIRACLES = [
     summary: "Consecrated Hosts stolen from the parish church of Silla were recovered in a garden two days later completely fresh and uncorrupted, and remain intact to this day.",
     scientificNote: "Verified by Archbishop Victoriano Guisasola of Valencia in 1907.",
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=silla&ct=Silla,%201907"
+  },
+  // --- ADDITIONAL REGIONAL MIRACLES FROM ST. CARLO ACUTIS'S EXHIBITION ---
+  {
+    id: "kranenburg-1280",
+    city: "Kranenburg",
+    country: "Germany",
+    year: "1280",
+    title: "Miracle of Kranenburg",
+    summary: "A shepherd unable to swallow a consecrated Host placed it inside a hollow beech tree; when the tree was later cut down, a radiant image of Christ Crucified was found formed inside the wood.",
+    scientificNote: "Approved by the Archbishop of Cologne; venerated at the Pilgrimage Church of Saints Peter and Paul in Kranenburg.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=kranenburg&ct=Kranenburg,%201280"
+  },
+  {
+    id: "andechs-1128",
+    city: "Andechs",
+    country: "Germany",
+    year: "1128 & 1388",
+    title: "The Three Sacred Hosts of Andechs",
+    summary: "Three miraculous Hosts—including one from the Mass of Pope St. Gregory the Great and another from Pope Leo IX—were rediscovered intact in 1388 inside a hidden altar cavity at Andechs Monastery.",
+    scientificNote: "Authenticated by Pope Nicholas V in 1451 and preserved at Andechs Abbey in Bavaria.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=germania&wh=andechs&ct=Andechs,%201128-1388"
+  },
+  {
+    id: "la-rochelle-1461",
+    city: "La Rochelle",
+    country: "France",
+    year: "1461",
+    title: "Miracle of La Rochelle",
+    summary: "A seven-year-old boy who had been born deaf and mute was instantly healed upon receiving his First Holy Communion on Easter Sunday at St. Bartholomew's Church.",
+    scientificNote: "Documented by contemporaneous civic and diocesan records in La Rochelle.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=larochelle&ct=La%20Rochelle,%201461"
+  },
+  {
+    id: "marseille-1404",
+    city: "Marseille-en-Beauvais",
+    country: "France",
+    year: "1533",
+    title: "Miracle of Marseille-en-Beauvais",
+    summary: "A consecrated Host stolen from the parish church and buried under snow in winter melted a circular patch of ground and remained completely white and intact.",
+    scientificNote: "Verified by the Bishop of Beauvais; a pilgrimage chapel was built on the site.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=francia&wh=marseille&ct=Marseille-en-Beauvais,%201533"
+  },
+  {
+    id: "liege-1374",
+    city: "Liège (St. Juliana)",
+    country: "Belgium",
+    year: "1209–1246",
+    title: "Visions of St. Juliana of Cornillon",
+    summary: "Christ appeared in repeated Eucharistic visions to St. Juliana of Cornillon showing the Church as a full moon with one dark spot—signifying the missing Feast of Corpus Christi.",
+    scientificNote: "Led directly to Bishop Robert of Thourotte establishing Corpus Christi in Liège (1246) and Pope Urban IV extending it universally (1264).",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=belgio&wh=liegi&ct=Li%C3%A8ge,%201374"
+  },
+  {
+    id: "valencia-holy-chalice",
+    city: "Valencia",
+    country: "Spain",
+    year: "1st–15th Cent.",
+    title: "The Holy Chalice of Valencia",
+    summary: "Preserved in Valencia Cathedral, the agate cup venerated as the Chalice of the Last Supper was safeguarded through centuries of persecution and miraculous preservations.",
+    scientificNote: "Archaeological studies confirm the upper agate bowl dates to 1st-century Judea/Antioch; used at Mass by Pope St. John Paul II and Pope Benedict XVI.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=valencia&ct=Valencia"
+  },
+  {
+    id: "bologna-1333",
+    city: "Bologna",
+    country: "Italy",
+    year: "1333",
+    title: "Miracle of Imelda Lambertini (Bologna)",
+    summary: "Eleven-year-old Blessed Imelda Lambertini longed to receive Jesus in the Eucharist; while praying before the tabernacle, a consecrated Host rose into the air and hovered glowing above her head until the priest gave her First Communion.",
+    scientificNote: "Beatified by Pope Leo XII in 1826 and named Patroness of First Communicants by Pope St. Pius X; her incorrupt body rests in Bologna.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=italia&wh=bologna&ct=Blessed%20Imelda%20Lambertini"
+  },
+  {
+    id: "jordan-desert-500",
+    city: "Jordan Desert",
+    country: "Egypt",
+    year: "5th Cent.",
+    title: "Miracle of St. Mary of Egypt",
+    summary: "After living 47 years in solitude in the desert beyond the Jordan, St. Mary of Egypt walked dry-shod across the Jordan River to receive Holy Communion from Abbot Zosimas before her death.",
+    scientificNote: "Recorded by St. Sophronius, Patriarch of Jerusalem, and included in St. Carlo Acutis's Miraculous Communions panels.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=egitto&wh=mariadegitto&ct=Saint%20Mary%20of%20Egypt"
+  },
+
+  // --- EUCHARISTIC SAINTS & MYSTICS (ST. CARLO ACUTIS EXHIBITION) ---
+  {
+    id: "siena-st-catherine-1370",
+    city: "Siena (St. Catherine)",
+    country: "Saints & Mystics",
+    year: "1370–1380",
+    title: "Miraculous Communions of St. Catherine of Siena",
+    summary: "During Mass celebrated by her confessor Blessed Raymond of Capua, a particle of the consecrated Host flew miraculously from the altar directly onto St. Catherine's tongue, while she lived solely on the Eucharist for years.",
+    scientificNote: "Documented under oath by Blessed Raymond of Capua in the Legenda Maior for St. Catherine's canonization (1461).",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=santi&wh=caterina&ct=Saint%20Catherine%20of%20Siena"
+  },
+  {
+    id: "florence-st-juliana-1341",
+    city: "Florence (St. Juliana)",
+    country: "Saints & Mystics",
+    year: "1341",
+    title: "Miracle of St. Juliana Falconieri",
+    summary: "On her deathbed, unable to swallow Viaticum due to illness, St. Juliana asked for a corporal with the consecrated Host to be placed over her chest; the Host vanished into her heart, leaving the imprint of Christ Crucified on her skin.",
+    scientificNote: "Canonized by Pope Clement XII in 1737; attested by the Servite Sisters who prepared her body.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=santi&wh=giuliana&ct=Saint%20Juliana%20Falconieri"
+  },
+  {
+    id: "vienna-st-stanislaus-1567",
+    city: "Vienna (St. Stanislaus)",
+    country: "Saints & Mystics",
+    year: "1567",
+    title: "Angelic Communion of St. Stanislaus Kostka",
+    summary: "Gravely ill in a Protestant household in Vienna where no priest was permitted to enter, 17-year-old St. Stanislaus Kostka prayed to St. Barbara and received Holy Communion from the hands of two angels.",
+    scientificNote: "Verified by sworn witness depositions in the canonization process (1726); patron of youth and novices.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=santi&wh=stanislao&ct=Saint%20Stanislaus%20Kostka"
+  },
+  {
+    id: "krakow-st-faustina-1936",
+    city: "Kraków (St. Faustina)",
+    country: "Saints & Mystics",
+    year: "1936–1937",
+    title: "Miraculous Communions of St. Faustina",
+    summary: "While confined to the infirmary in Kraków, St. Faustina Kowalska recorded in her Diary receiving Holy Communion directly from a Seraph on several occasions when she could not attend Mass.",
+    scientificNote: "Recorded in St. Faustina's Diary (entries 1676–1677) and examined during her beatification and canonization processes.",
+    officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=santi&wh=faustina&ct=Saint%20Faustina%20Kowalska"
   }
   ];
   
