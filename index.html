@@ -539,7 +539,51 @@
         padding-left: 6px;
       }
     }
-    
+
+    .section-hub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px auto 24px;
+  max-width: 820px;
+}
+
+.hub-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 1.02rem;
+  font-weight: 800;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.hub-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hub-card:hover {
+  transform: translateY(-3px);
+  background: #fffbeb;
+  border-color: #f59e0b;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+}
+
+.hub-card-highlight {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: #d97706;
+  color: #451a03;
+}
   </style>
 </head>
 <body>
@@ -921,13 +965,25 @@
 
 </script>
 
-<!-- Left Faith Reference Page Links -->
-  <nav class="sheet-tabs-rail" aria-label="Catholic Faith Reference Pages">
-    <a href="prayers.html" class="sheet-tab-btn" style="text-decoration:none;">🙏 Prayers</a>
-    <a href="adoration.html" class="sheet-tab-btn" style="text-decoration:none;">🕯️ Live Adoration</a>
-    <a href="catholic-help.html" class="sheet-tab-btn" style="text-decoration:none;">✝️ Catholic Help</a>
-    <a href="miracles.html" class="rail-link">✨ Miracles</a>
-  </nav>
+<!-- Quick Navigation Section on index.html -->
+<nav class="section-hub" aria-label="Catholic Devotions and Miracles">
+  <a href="prayers.html" class="hub-card">
+    <span class="hub-icon">🙏</span>
+    <span class="hub-title">Prayers</span>
+  </a>
+  <a href="rosary.html" class="hub-card">
+    <span class="hub-icon">📿</span>
+    <span class="hub-title">Rosary</span>
+  </a>
+  <a href="adoration.html" class="hub-card">
+    <span class="hub-icon">🕯️</span>
+    <span class="hub-title">Live Adoration</span>
+  </a>
+  <a href="miracles.html" class="hub-card hub-card-highlight">
+    <span class="hub-icon">🍞</span>
+    <span class="hub-title">Miracles</span>
+  </a>
+</nav>
   
 </body>
 </html>
