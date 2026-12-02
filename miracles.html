@@ -431,13 +431,19 @@
         <p style="font-size: 0.8rem; color: #78716c; margin-top: 8px; text-align: center;">
           Opens in a new tab — close or switch tabs anytime to return here.
         </p>
-      `;
-      document.getElementById('miracle-modal').style.display = 'flex';
+     document.getElementById('miracle-modal').style.display = 'flex';
     }
+
+    function closeMiracleModal(e) {
+      if (e.target.id === 'miracle-modal') {
+        document.getElementById('miracle-modal').style.display = 'none';
+      }
     }
 
     initFilters();
     renderMiracles();
+    
+
   </script>
   <script src="nav.js"></script>
 </body>
