@@ -127,7 +127,26 @@
       color: #1c1917;
       border-color: #f59e0b;
     }
-
+.filter-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fcd34d;
+      margin: 10px 0 6px;
+      display: block;
+    }
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      background: rgba(255, 255, 255, 0.95);
+      color: #1c1917;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    
     /* Miracles Grid */
     .grid {
       display: grid;
@@ -339,11 +358,21 @@
 
     </header>
 
-    <section class="controls" aria-label="Search and Filter Miracles">
+ <section class="controls" aria-label="Search and Filter Miracles">
       <div class="search-row">
         <input type="search" id="search-input" class="search-input" placeholder="Search by city, country, year, or keyword (e.g. Lanciano, 1996, heart)..." oninput="renderMiracles()" />
+        <select id="sort-select" class="sort-select" onchange="renderMiracles()" aria-label="Sort miracles">
+          <option value="default">Sort: Featured Order</option>
+          <option value="oldest">Timeline: Oldest → Newest</option>
+          <option value="newest">Timeline: Newest → Oldest</option>
+        </select>
         <span class="count-pill" id="result-count">Showing 136 Miracles</span>
       </div>
+
+      <span class="filter-label">🕰️ Filter by Historical Timeline</span>
+      <div class="filter-pills" id="era-pills"></div>
+
+      <span class="filter-label">🌍 Filter by Country</span>
       <div class="filter-pills" id="country-pills"></div>
     </section>
 
