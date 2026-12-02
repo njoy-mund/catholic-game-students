@@ -1427,14 +1427,14 @@ const EUCHARISTIC_MIRACLES = [
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=madonna&wh=madonna&ct=Our%20Lady%20and%20the%20Eucharist"
   },
   {
-    id: "vilakkannur-2013-2025",
+   id: "vilakkannur-2013-2025",
     city: "Vilakkannur (Kerala)",
     country: "India",
     year: "2013 (Approved 2025)",
     title: "Miracle of Vilakkannur",
-    summary: "During Holy Mass at Christ the King Church in Vilakkannur on November 13, 2013, the luminous face of Jesus appeared visibly on the consecrated Host in the hands of the celebrant.",
-    scientificNote: "Following a 12-year canonical and scientific examination, the Vatican's Dicastery for the Doctrine of the Faith granted approval in 2025 for public veneration.",
-    officialLink: "https://www.miracolieucaristici.org/en/liste/list.html"
+    summary: "During morning Holy Mass at Christ the King Church in Vilakkannur on November 15, 2013, Fr. Thomas Pathickal elevated the large consecrated Host and witnessed the distinct, luminous face of Jesus crowned with thorns appear on the Host.",
+    scientificNote: "Laboratory analyses (FTIR, HPLC, and Mass Spectrometry) confirmed no artificial pigments, dyes, or tampering; following Vatican Dicastery for the Doctrine of the Faith clearance, Apostolic Nuncio Archbishop Leopoldo Girelli formally proclaimed its recognition on May 31, 2025.",
+    officialLink: "https://www.holyfacevilakkannur.com/"
   }
   ];
   
