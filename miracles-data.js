@@ -118,11 +118,8 @@ const EUCHARISTIC_MIRACLES = [
     summary: "Six consecrated Hosts hidden in a corporal before a battle were found soaked in living Blood upon the troops' victorious return.",
     scientificNote: "The blood-stained Sacred Corporals are preserved in the Collegiate Basilica of St. Mary in Daroca.",
     officialLink: "https://www.miracolieucaristici.org/en/Liste/scheda.html?nat=Spagna&wh=Daroca&ct=Daroca%2c%201239"
-  }
-];
+  },
 
-const EUCHARISTIC_MIRACLES = [
-  // --- ITALY (32 in Official Exhibition) ---
   {
     id: "lanciano-750",
     city: "Lanciano",
@@ -1001,4 +998,10 @@ const EUCHARISTIC_MIRACLES = [
     scientificNote: "Authenticated by Pope Sergius IV in 1011.",
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=spagna&wh=ivorra&ct=Ivorra,%201010"
   }
-];
+]
+
+
+
+
+
+
