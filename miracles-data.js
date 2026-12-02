@@ -887,7 +887,7 @@ const EUCHARISTIC_MIRACLES = [
     scientificNote: "Bishop Pio Bello Ricardo declared the miracle authentic after medical tests confirmed fresh human blood of type AB.",
     officialLink: "https://www.miracolieucaristici.org/en/liste/scheda.html?nat=venezuela&wh=betania&ct=Betania,%201991"
   },
-  
+  ];
   
 
 
