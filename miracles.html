@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eucharistic Miracles Exhibition — St. Carlo Acutis</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at top, #78350f 0%, #451a03 45%, #1c1917 100%);
+      padding: 68px 20px 100px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 2.15rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+    .subtitle {
+      color: #fef3c7;
+      font-size: 1rem;
+      max-width: 680px;
+      margin: 0 auto 14px;
+      line-height: 1.55;
+    }
+    .carlo-quote {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      color: #fef9c3;
+      font-style: italic;
+    }
+
+    /* Search & Country Filter Bar */
+    .controls {
+      background: rgba(28, 25, 23, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(10px);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      background: rgba(255, 255, 255, 0.95);
+      color: #1c1917;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      color: #fef3c7;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      background: #f59e0b;
+      color: #1c1917;
+      border-color: #f59e0b;
+    }
+
+    /* Miracles Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .miracle-card {
+      background: rgba(255, 255, 255, 0.95);
+      color: #1c1917;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1.5px solid #fcd34d;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .miracle-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(245, 158, 11, 0.32);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .country-tag {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .year-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .miracle-card h2 {
+      font-size: 1.18rem;
+      color: #451a03;
+      margin-bottom: 8px;
+    }
+    .miracle-card p {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #292524;
+      margin-bottom: 14px;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #fde68a;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #b45309;
+    }
+
+    /* Enlarged Miracle Detail Sheet (Tap outside to close) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 10, 9, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-sheet {
+      background: #fffbeb;
+      color: #1c1917;
+      border: 2px solid #f59e0b;
+      border-radius: 22px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+    .close-btn {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+    .science-box {
+      background: #fef3c7;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: #451a03;
+    }
+    .archive-btn {
+      display: inline-block;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+    }
+
+    /* Left-Edge Page Connector Rail */
+    .page-rail {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+    .rail-link {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: rgba(255, 255, 255, 0.94);
+      color: #451a03;
+      border: 1px solid #f59e0b;
+      border-left: none;
+      padding: 14px 9px;
+      border-radius: 0 12px 12px 0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 2px 4px 14px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s ease;
+    }
+    .rail-link:hover {
+      background: #d97706;
+      color: #ffffff;
+      padding-left: 13px;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 1.65rem; }
+      .page-rail {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        transform: none;
+        flex-direction: row;
+        justify-content: space-around;
+        background: rgba(28, 25, 23, 0.96);
+        border-top: 1px solid rgba(251, 191, 36, 0.35);
+        padding: 8px 6px;
+        gap: 6px;
+      }
+      .rail-link {
+        writing-mode: horizontal-tb;
+        transform: none;
+        border-radius: 10px;
+        border: 1px solid #f59e0b;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="page-rail" aria-label="Switch Section">
+    <a href="index.html" class="rail-link">🎮 Games</a>
+    <a href="prayers.html" class="rail-link">🙏 Prayers</a>
+    <a href="rosary.html" class="rail-link">📿 Rosary</a>
+    <a href="adoration.html" class="rail-link">🕯️ Adoration</a>
+  </nav>
+
+  <main class="container">
+    <header>
+      <div class="badge">✨ International Exhibition • St. Carlo Acutis</div>
+      <h1>🍞 Eucharistic Miracles of the World</h1>
+      <p class="subtitle">Explore Church-approved Eucharistic miracles cataloged by St. Carlo Acutis to inspire deeper faith in Jesus truly present in the Blessed Sacrament.</p>
+      <div class="carlo-quote">“The Eucharist is my highway to Heaven.” — St. Carlo Acutis</div>
+    </header>
+
+    <section class="controls" aria-label="Search and Filter Miracles">
+      <div class="search-row">
+        <input type="search" id="search-input" class="search-input" placeholder="Search by city, country, year, or keyword (e.g. Lanciano, 1996, heart)..." oninput="renderMiracles()" />
+        <span class="count-pill" id="result-count">Showing 12 Miracles</span>
+      </div>
+      <div class="filter-pills" id="country-pills"></div>
+    </section>
+
+    <section class="grid" id="miracles-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Enlarged Miracle Detail Sheet (Tap outside to close) -->
+  <div id="miracle-modal" class="modal-backdrop" onclick="closeMiracleModal(event)">
+    <div class="modal-sheet">
+      <button type="button" class="close-btn" onclick="document.getElementById('miracle-modal').style.display='none'">✕ Close</button>
+      <div id="modal-body" style="clear: both;"></div>
+    </div>
+  </div>
+
+  <!-- Load your data file first, then render the page -->
+  <script src="miracles-data.js"></script>
+  <script>
+    let selectedCountry = 'All';
+
+    function initFilters() {
+      const countries = ['All', ...new Set(EUCHARISTIC_MIRACLES.map(m => m.country))];
+      const pillsEl = document.getElementById('country-pills');
+      pillsEl.innerHTML = countries.map(c =>
+        `<button type="button" class="pill-btn ${c === 'All' ? 'active' : ''}" onclick="setCountry('${c}', this)">${c}</button>`
+      ).join('');
+    }
+
+    function setCountry(country, btn) {
+      selectedCountry = country;
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderMiracles();
+    }
+
+    function renderMiracles() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = EUCHARISTIC_MIRACLES.filter(m => {
+        const matchesCountry = selectedCountry === 'All' || m.country === selectedCountry;
+        const haystack = `${m.title} ${m.city} ${m.country} ${m.year} ${m.summary} ${m.scientificNote}`.toLowerCase();
+        return matchesCountry && (!query || haystack.includes(query));
+      });
+
+      document.getElementById('result-count').textContent = `Showing ${filtered.length} Miracle${filtered.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('miracles-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 30px; background: rgba(255,255,255,0.1); border-radius: 16px; color: #fde68a;">No miracles matched your search. Try another city, country, or click "All".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <article class="miracle-card" onclick="openMiracleModal('${m.id}')">
+          <div>
+            <div class="meta-row">
+              <span class="country-tag">📍 ${m.city}, ${m.country}</span>
+              <span class="year-tag">${m.year}</span>
+            </div>
+            <h2>${m.title}</h2>
+            <p>${m.summary}</p>
+          </div>
+          <div class="card-footer">
+            <span>🔬 Scientific &amp; Historical Notes</span>
+            <span>Read More ↗</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openMiracleModal(id) {
+      const m = EUCHARISTIC_MIRACLES.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="meta-row" style="margin-bottom: 10px;">
+          <span class="country-tag">📍 ${m.city}, ${m.country}</span>
+          <span class="year-tag" style="font-size: 0.95rem;">Year: ${m.year}</span>
+        </div>
+        <h2 style="font-size: 1.5rem; color: #451a03; margin-bottom: 12px;">${m.title}</h2>
+        <p style="font-size: 1rem; line-height: 1.68; color: #292524;">${m.summary}</p>
+        <div class="science-box">
+          <strong>🔬 Church &amp; Scientific Findings:</strong><br>${m.scientificNote}
+        </div>
+        <a href="${m.officialLink}" target="_blank" rel="noopener noreferrer" class="archive-btn">
+          View St. Carlo Acutis Official Exhibition Panel ↗
+        </a>
+      `;
+      document.getElementById('miracle-modal').style.display = 'flex';
+    }
+
+    function closeMiracleModal(e) {
+      if (e.target.id === 'miracle-modal') {
+        document.getElementById('miracle-modal').style.display = 'none';
+      }
+    }
+
+    initFilters();
+    renderMiracles();
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
