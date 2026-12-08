@@ -221,6 +221,121 @@
         </ul>
       </article>
     </section>
+
+    <!-- Catholic AI Study Assistant Section -->
+<section id="ai-assistant-box" style="max-width: 720px; margin: 24px auto; padding: 20px; border-radius: 16px; background: #ffffff; box-shadow: 0 6px 24px rgba(0,0,0,0.08); font-family: system-ui, -apple-system, sans-serif; border: 1px solid #e5e7eb;">
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+    <span style="font-size: 26px;">🕊️</span>
+    <div>
+      <h2 style="margin: 0; font-size: 1.25rem; color: #1e3a8a;">Catholic AI Study Assistant</h2>
+      <p style="margin: 2px 0 0; font-size: 0.85rem; color: #6b7280;">Ask about Saints, Sacraments, Scripture, or Prayers</p>
+    </div>
+  </div>
+
+  <!-- Quick Starter Questions -->
+  <div id="ai-starters" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+    <button type="button" onclick="sendStarter('What are the 7 Sacraments?')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 0.8rem; cursor: pointer;">What are the 7 Sacraments?</button>
+    <button type="button" onclick="sendStarter('Tell me a short story about St. Francis of Assisi')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 0.8rem; cursor: pointer;">Story of St. Francis</button>
+    <button type="button" onclick="sendStarter('Explain the Parable of the Good Samaritan')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 0.8rem; cursor: pointer;">The Good Samaritan</button>
+  </div>
+
+  <!-- Chat Messages Window -->
+  <div id="ai-chat-log" style="height: 320px; overflow-y: auto; padding: 14px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;">
+    <div style="align-self: flex-start; background: #e0e7ff; color: #1e3a8a; padding: 10px 14px; border-radius: 14px 14px 14px 4px; max-width: 85%; font-size: 0.95rem; line-height: 1.45;">
+      Peace be with you! How can I help you learn about the Catholic faith today?
+    </div>
+  </div>
+
+  <!-- Input Form -->
+  <form id="ai-chat-form" style="display: flex; gap: 8px;">
+    <input
+      id="ai-user-input"
+      type="text"
+      placeholder="Type your question here..."
+      required
+      style="flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.95rem; outline: none;"
+    />
+    <button
+      id="ai-send-btn"
+      type="submit"
+      style="padding: 12px 20px; border-radius: 10px; border: none; background: #1d4ed8; color: #ffffff; font-weight: 600; font-size: 0.95rem; cursor: pointer;"
+    >
+      Ask
+    </button>
+  </form>
+</section>
+
+<script>
+  (function () {
+    const chatLog = document.getElementById("ai-chat-log");
+    const chatForm = document.getElementById("ai-chat-form");
+    const userInput = document.getElementById("ai-user-input");
+    const sendBtn = document.getElementById("ai-send-btn");
+
+    // Automatically route to Workers backend even if opened from GitHub Pages
+    const API_URL = window.location.hostname.includes("workers.dev")
+      ? "/api/ask-ai"
+      : "https://catholic-game-students.njoy-9a7.workers.dev/api/ask-ai";
+
+    function appendBubble(text, sender) {
+      const bubble = document.createElement("div");
+      const isUser = sender === "user";
+      bubble.style.alignSelf = isUser ? "flex-end" : "flex-start";
+      bubble.style.background = isUser ? "#1d4ed8" : "#e0e7ff";
+      bubble.style.color = isUser ? "#ffffff" : "#1e3a8a";
+      bubble.style.padding = "10px 14px";
+      bubble.style.borderRadius = isUser ? "14px 14px 4px 14px" : "14px 14px 14px 4px";
+      bubble.style.maxWidth = "85%";
+      bubble.style.fontSize = "0.95rem";
+      bubble.style.lineHeight = "1.45";
+      bubble.style.whiteSpace = "pre-wrap";
+      bubble.textContent = text;
+      chatLog.appendChild(bubble);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return bubble;
+    }
+
+    async function askAI(question) {
+      if (!question.trim()) return;
+      appendBubble(question, "user");
+      userInput.value = "";
+      sendBtn.disabled = true;
+      sendBtn.textContent = "...";
+
+      const thinkingBubble = appendBubble("Thinking...", "ai");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+
+        if (!res.ok) throw new Error("Server error: " + res.status);
+        const data = await res.json();
+
+        // Workers AI returns { response: "..." }
+        thinkingBubble.textContent = data.response || "Sorry, I couldn't generate an answer right now.";
+      } catch (err) {
+        thinkingBubble.textContent = "Could not reach the AI assistant. Please check your connection and try again.";
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Ask";
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+    }
+
+    window.sendStarter = function (text) {
+      askAI(text);
+    };
+
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      askAI(userInput.value);
+    });
+  })();
+</script>
+    
   </main>
 
   <script>
