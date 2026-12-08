@@ -19,6 +19,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Permission headers so both GitHub Pages and Workers.dev can call /api/
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
+
+    // Handle browser preflight permission checks
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
     // 1. Multiplayer WebSocket route: /api/room/ROOM-CODE
     if (url.pathname.startsWith("/api/room/")) {
       const roomCode = url.pathname.split("/").pop();
@@ -38,7 +50,7 @@ export default {
           { role: "user", content: question }
         ]
       });
-      return Response.json(reply);
+      return Response.json(reply, { headers: corsHeaders });
     }
 
     // 3. Serve your existing static games and pages
