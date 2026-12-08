@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v3';
+const CACHE_NAME = 'catholic-games-auto-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
+  if (event.request.url.includes('/api/')) return;
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
