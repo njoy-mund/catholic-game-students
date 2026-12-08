@@ -68,6 +68,90 @@
       100% { transform: translateY(-105vh) scale(0.4); opacity: 0; }
     }
 
+    /* Falling golden cross-stars with soft light beams */
+    .cross-star {
+      position: absolute;
+      top: -36px;
+      background: radial-gradient(
+        circle at 50% 38%,
+        rgba(255, 252, 220, 0.95) 0%,
+        rgba(255, 223, 107, 0.45) 20%,
+        rgba(255, 215, 0, 0.14) 40%,
+        rgba(255, 215, 0, 0) 68%
+      );
+      will-change: transform, opacity;
+      animation: starFall linear infinite;
+    }
+
+    .cross-star::before,
+    .cross-star::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+    }
+
+    /* Vertical light beam */
+    .cross-star::before {
+      left: 50%;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255, 223, 107, 0.85) 30%,
+        rgba(255, 252, 224, 1) 38%,
+        rgba(255, 223, 107, 0.85) 55%,
+        transparent 100%
+      );
+      box-shadow: 0 0 8px rgba(255, 223, 107, 0.7);
+    }
+
+    /* Horizontal light beam (positioned like a cross) */
+    .cross-star::after {
+      top: 38%;
+      left: 8%;
+      width: 84%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255, 223, 107, 0.85) 30%,
+        rgba(255, 252, 224, 1) 50%,
+        rgba(255, 223, 107, 0.85) 70%,
+        transparent 100%
+      );
+      box-shadow: 0 0 8px rgba(255, 223, 107, 0.7);
+    }
+
+    @keyframes starFall {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.65);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.78;
+      }
+      36% {
+        transform: translate3d(calc(var(--drift, 0px) * 0.35), 38vh, 0) scale(1.05);
+        opacity: 0.95;
+      }
+      54% {
+        transform: translate3d(calc(var(--drift, 0px) * 0.55), 58vh, 0) scale(0.82);
+        opacity: 0.42;
+      }
+      74% {
+        transform: translate3d(calc(var(--drift, 0px) * 0.78), 82vh, 0) scale(1);
+        opacity: 0.88;
+      }
+      100% {
+        transform: translate3d(var(--drift, 0px), 114vh, 0) scale(0.55);
+        opacity: 0;
+      }
+    }
+
     .container {
       max-width: 720px;
       margin: 0 auto;
@@ -864,6 +948,21 @@
       p.style.animationDuration = (Math.random() * 10 + 8) + 's';
       p.style.animationDelay = (Math.random() * 10) + 's';
       particleContainer.appendChild(p);
+    }
+
+    // Generate falling golden cross-stars with light beams
+    for (let i = 0; i < 14; i++) {
+      const star = document.createElement('div');
+      star.classList.add('cross-star');
+      const width = Math.random() * 14 + 14; // 14px to 28px
+      const duration = Math.random() * 10 + 12; // 12s to 22s slow fall
+      star.style.width = width + 'px';
+      star.style.height = Math.round(width * 1.3) + 'px';
+      star.style.left = Math.random() * 98 + 'vw';
+      star.style.setProperty('--drift', ((Math.random() - 0.5) * 36).toFixed(1) + 'px');
+      star.style.animationDuration = duration + 's';
+      star.style.animationDelay = (-Math.random() * duration).toFixed(2) + 's';
+      particleContainer.appendChild(star);
     }
     // Gentle background music: fades in after 6 seconds at low volume with mute toggle
     let audioCtx = null;
