@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catholic Help &amp; Guides — Catholic Student Games</title>
+  <title>Catholic Guide — Catholic Student Games</title>
   <link rel="stylesheet" href="nav.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,7 +12,7 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #fef3c7;
       background: radial-gradient(circle at 25% 15%, #7f1d1d 0%, #450a0a 50%, #1c0505 100%);
-      padding: 68px 20px 90px;
+      padding: 28px 20px 70px;
       overflow-x: hidden;
       position: relative;
     }
@@ -123,81 +123,45 @@
     }
     .card li { margin-bottom: 4px; }
 
-    /* Left-Edge Page Connector Rail */
-    .page-rail {
-      position: fixed;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 50;
-    }
-    .rail-link {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      background: rgba(45, 7, 7, 0.94);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-left: none;
-      padding: 14px 9px;
-      border-radius: 0 12px 12px 0;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.4);
-      transition: all 0.2s ease;
-    }
-    .rail-link:hover {
-      background: #f59e0b;
-      color: #270707;
-      padding-left: 13px;
-    }
-
     @media (max-width: 768px) {
       h1 { font-size: 1.65rem; }
-      .page-rail {
-        top: auto;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        transform: none;
-        flex-direction: row;
-        justify-content: space-around;
-        background: rgba(28, 5, 5, 0.96);
-        border-top: 1px solid rgba(251, 191, 36, 0.35);
-        padding: 8px 6px;
-        gap: 6px;
-      }
-      .rail-link {
-        writing-mode: horizontal-tb;
-        transform: none;
-        border-radius: 10px;
-        border: 1px solid rgba(251, 191, 36, 0.35);
-        padding: 8px 10px;
-        font-size: 0.8rem;
-        flex: 1;
-        text-align: center;
-      }
     }
   </style>
 </head>
 <body>
   <canvas id="ember-canvas" aria-hidden="true"></canvas>
 
-  <!-- Connected Navigation Icons for Other Pages -->
-  <nav class="page-rail" aria-label="Switch Section">
-    <a href="index.html" class="rail-link">🎮 Games</a>
-    <a href="prayers.html" class="rail-link">🙏 Prayers</a>
-    <a href="adoration.html" class="rail-link">🕯️ Live Adoration</a>
-  </nav>
-
   <main class="container">
+    <nav class="section-hub" aria-label="Catholic Sections">
+      <a href="index.html" class="hub-card">
+        <span class="hub-icon">🎮</span>
+        <span class="hub-title">Games</span>
+      </a>
+      <a href="prayers.html" class="hub-card">
+        <span class="hub-icon">🙏</span>
+        <span class="hub-title">Prayers</span>
+      </a>
+      <a href="rosary.html" class="hub-card">
+        <span class="hub-icon">📿</span>
+        <span class="hub-title">Rosary</span>
+      </a>
+      <a href="adoration.html" class="hub-card">
+        <span class="hub-icon">🕯️</span>
+        <span class="hub-title">Live Adoration</span>
+      </a>
+      <a href="miracles.html" class="hub-card hub-card-miracles">
+        <span class="hub-icon">🍞</span>
+        <span class="hub-title">Miracles</span>
+      </a>
+      <a href="catholic-help.html" class="hub-card hub-card-active" aria-current="page">
+        <span class="hub-icon">✝️</span>
+        <span class="hub-title">Catholic Guide</span>
+      </a>
+    </nav>
+
     <header>
       <div class="badge">✨ Sacraments &amp; Parish Quick Guide</div>
-      <h1>✝️ Catholic Help</h1>
+      <h1>✝️ Catholic Guide</h1>
       <p class="subtitle">Step-by-step Confession guide, essential Mass responses, and the Seven Sacraments</p>
     </header>
 
