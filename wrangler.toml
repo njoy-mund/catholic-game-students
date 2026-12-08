@@ -1,0 +1,27 @@
+name = "catholic-game-students"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+# Serves all your existing HTML, CSS, JS, and images
+[assets]
+directory = "."
+binding = "ASSETS"
+
+# 1. D1 Database (for custom vocabularies & student progress)
+[[d1_databases]]
+binding = "DB"
+database_name = "catholic-games-db"
+database_id = "32983dd9-1eb6-4782-9bd6-e619074f5d82"
+
+# 2. Workers AI (for your Catholic Study Assistant)
+[ai]
+binding = "AI"
+
+# 3. Durable Objects (for live Multiplayer rooms)
+[[durable_objects.bindings]]
+name = "GAME_ROOMS"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
