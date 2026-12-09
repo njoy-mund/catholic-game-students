@@ -19,14 +19,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Permission headers so both GitHub Pages and Workers.dev can call /api/
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    // Handle browser preflight permission checks
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
     }
@@ -40,17 +38,24 @@ export default {
 
     // 2. AI Assistant route: POST /api/ask-ai
     if (url.pathname === "/api/ask-ai" && request.method === "POST") {
-      const { question } = await request.json();
-      const reply = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-        messages: [
-          {
-            role: "system",
-            content: "You are a kind, faithful Catholic study assistant for students. Keep answers clear, accurate, and encouraging."
-          },
-          { role: "user", content: question }
-        ]
-      });
-      return Response.json(reply, { headers: corsHeaders });
+      try {
+        const { question } = await request.json();
+        const reply = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+          messages: [
+            {
+              role: "system",
+              content: "You are a kind, faithful Catholic study assistant for students. Keep answers clear, accurate, and encouraging."
+            },
+            { role: "user", content: question }
+          ]
+        });
+        return Response.json(reply, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json(
+          { response: "AI Error: " + err.message },
+          { status: 500, headers: corsHeaders }
+        );
+      }
     }
 
     // 3. Serve your existing static games and pages
