@@ -58,7 +58,63 @@ export default {
       }
     }
 
-    // 3. Serve your existing static games and pages
+    // 3A. Save Teacher Custom Vocabulary: POST /api/vocab
+    if (url.pathname === "/api/vocab" && request.method === "POST") {
+      try {
+        const { title, words } = await request.json();
+        if (!title || !Array.isArray(words) || words.length === 0) {
+          return Response.json({ error: "Title and at least one word are required." }, { status: 400, headers: corsHeaders });
+        }
+
+        // Generate a clean, easy-to-read classroom code (e.g., FAITH-492)
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let suffix = "";
+        for (let i = 0; i < 4; i++) {
+          suffix += chars[Math.floor(Math.random() * chars.length)];
+        }
+        const code = "VOCAB-" + suffix;
+
+        await env.DB.prepare(
+          "INSERT INTO vocab_lists (code, title, words_json) VALUES (?, ?, ?)"
+        )
+          .bind(code, title.trim(), JSON.stringify(words))
+          .run();
+
+        return Response.json({ success: true, code, title: title.trim() }, { headers: corsHeaders });
+      } catch (err) {
+        return Response.json({ error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // 3B. Load Vocabulary by Code: GET /api/vocab/VOCAB-XXXX
+    if (url.pathname.startsWith("/api/vocab/") && request.method === "GET") {
+      try {
+        const code = decodeURIComponent(url.pathname.replace("/api/vocab/", "")).trim().toUpperCase();
+        const row = await env.DB.prepare(
+          "SELECT code, title, words_json, created_at FROM vocab_lists WHERE code = ?"
+        )
+          .bind(code)
+          .first();
+
+        if (!row) {
+          return Response.json({ error: "Vocabulary code not found." }, { status: 404, headers: corsHeaders });
+        }
+
+        return Response.json(
+          {
+            code: row.code,
+            title: row.title,
+            words: JSON.parse(row.words_json),
+            created_at: row.created_at
+          },
+          { headers: corsHeaders }
+        );
+      } catch (err) {
+        return Response.json({ error: err.message }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // 4. Serve your existing static games and pages
     return env.ASSETS.fetch(request);
   }
 };
