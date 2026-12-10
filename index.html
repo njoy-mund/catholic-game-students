@@ -937,76 +937,34 @@
       star.style.animationDelay = (-Math.random() * duration).toFixed(2) + 's';
       particleContainer.appendChild(star);
     }
-    // Gentle background music: fades in after 6 seconds at low volume with mute toggle
-    let audioCtx = null;
-    let masterGain = null;
-    let isMuted = true;
-    let musicStarted = false;
-    const TARGET_VOLUME = 0.06; // Low background volume (6%)
+
+    // Background Audio Setup
+    const bgAudio = new Audio('https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/audio/Radiant%20Hope.mp3');
+    bgAudio.loop = true;
+    bgAudio.volume = 0.35;
+
     const musicBtn = document.getElementById('musicToggle');
+    let isPlaying = false;
 
-    function startGentleMusic() {
-      if (musicStarted) return;
-      musicStarted = true;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
-
-      // Smooth 3-second fade-in up to low background volume
-      if (!isMuted) {
-        masterGain.gain.exponentialRampToValueAtTime(TARGET_VOLUME, audioCtx.currentTime + 3);
-      }
-
-      // Peaceful ambient chord notes (C major 9th)
-      const notes = [261.63, 329.63, 392.00, 493.88, 587.33];
-      let step = 0;
-
-      setInterval(() => {
-        if (isMuted || !audioCtx || audioCtx.state !== 'running') return;
-        const osc = audioCtx.createOscillator();
-        const noteGain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-
-        noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        noteGain.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.8);
-        noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 3.2);
-
-        osc.connect(noteGain);
-        noteGain.connect(masterGain);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 3.3);
-        step++;
-      }, 2400);
-    }
-
-    // Start gently after 6 seconds
-    setTimeout(() => {
-      startGentleMusic();
-    }, 6000);
-
-    // Resume audio on first click/tap anywhere (required by modern browsers)
-    document.addEventListener('click', () => {
-      if (audioCtx && audioCtx.state === 'suspended' && !isMuted) {
-        audioCtx.resume();
-      }
-    }, { once: true });
-
-    // Mute / Unmute button toggle
-    musicBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!musicStarted) startGentleMusic();
-      isMuted = !isMuted;
-      if (isMuted) {
-        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    async function toggleMusic() {
+      if (isPlaying) {
+        bgAudio.pause();
+        isPlaying = false;
         musicBtn.textContent = '🔇 Music: Muted';
       } else {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        masterGain.gain.exponentialRampToValueAtTime(TARGET_VOLUME, audioCtx.currentTime + 1);
-        musicBtn.textContent = '🔊 Music: On';
+        try {
+          await bgAudio.play();
+          isPlaying = true;
+          musicBtn.textContent = '🔊 Music: Playing';
+        } catch (err) {
+          console.log('Audio autoplay blocked or failed:', err);
+        }
       }
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
     });
   </script>
 <script>

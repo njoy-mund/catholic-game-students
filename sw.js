@@ -19,6 +19,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.url.includes('/api/')) return;
+  // Do not block or cache-fail on cross-origin R2 audio requests
+  if (event.request.url.includes('pub-940e465cda6146d5a358441d551b89f8.r2.dev')) {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
