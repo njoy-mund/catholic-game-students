@@ -110,13 +110,53 @@
     @keyframes breathePulse { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.16); } }
     @keyframes fadeDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    /* Top Right Audio Controller */
+    .audio-control-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      color: #fde68a;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .audio-control-panel button {
+      background: none;
+      border: none;
+      color: #fde68a;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 4px;
+    }
+    .audio-control-panel input[type="range"] {
+      width: 75px;
+      accent-color: #fde68a;
+      cursor: pointer;
+    }
     @media (max-width: 768px) {
-  .header h1 { font-size: 1.65rem; }
-  .stepper-bar { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
-}
+      .audio-control-panel { top: 12px; right: 10px; padding: 6px 10px; font-size: 0.78rem; }
+      .audio-control-panel input[type="range"] { width: 55px; }
+    }
   </style>
 </head>
 <body>
+  <div class="audio-control-panel">
+    <button type="button" id="music-btn" aria-pressed="false">🎵 Play music</button>
+    <input type="range" id="music-vol" min="0" max="100" value="8" aria-label="Music volume">
+  </div>
+
   <div class="header">
     <h1>The Lectio Divina Journey</h1>
     <p>Experience the five Benedictine steps of <strong>Sacred Reading</strong> from Chapter 9.</p>
@@ -364,8 +404,86 @@
       `;
     }
 
-    window.addEventListener('load', renderSelectPassage);
- </script>
+    window.addEventListener('load', () => {
+      renderSelectPassage();
+    });
+
+    // Background Audio Setup for Lactio Dicina game with R2 MP3
+    const bgAudio = new Audio('https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/audio/Lactio%20D.mp3');
+    bgAudio.loop = true;
+    bgAudio.volume = 0.08; // 8% initial volume (mild, between 6-10%)
+
+    const musicBtn = document.getElementById('music-btn');
+    const musicVol = document.getElementById('music-vol');
+    let isPlaying = false;
+
+    async function startMusic() {
+      try {
+        bgAudio.volume = musicVol.value / 100;
+        await bgAudio.play();
+        isPlaying = true;
+        musicBtn.textContent = '⏸ Pause music';
+        musicBtn.setAttribute('aria-pressed', 'true');
+      } catch (err) {
+        console.log("Autoplay waiting for user gesture:", err);
+        isPlaying = false;
+        musicBtn.textContent = '🎵 Play music';
+        musicBtn.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    musicBtn.addEventListener('click', async () => {
+      if (isPlaying) {
+        bgAudio.pause();
+        isPlaying = false;
+        musicBtn.textContent = '🎵 Play music';
+        musicBtn.setAttribute('aria-pressed', 'false');
+      } else {
+        try {
+          bgAudio.volume = musicVol.value / 100;
+          await bgAudio.play();
+          isPlaying = true;
+          musicBtn.textContent = '⏸ Pause music';
+          musicBtn.setAttribute('aria-pressed', 'true');
+        } catch (err) {
+          console.log("Play failed:", err);
+        }
+      }
+    });
+
+    musicVol.addEventListener('input', () => {
+      bgAudio.volume = musicVol.value / 100;
+      if (musicVol.value == "0" && isPlaying) {
+        bgAudio.pause();
+        isPlaying = false;
+        musicBtn.textContent = '🎵 Play music';
+        musicBtn.setAttribute('aria-pressed', 'false');
+      } else if (musicVol.value > 0 && !isPlaying) {
+        bgAudio.play().then(() => {
+          isPlaying = true;
+          musicBtn.textContent = '⏸ Pause music';
+          musicBtn.setAttribute('aria-pressed', 'true');
+        }).catch(() => {});
+      }
+    });
+
+    // Auto-start upon entering the page
+    window.addEventListener('load', () => {
+      startMusic();
+    });
+
+    // Fallback interaction click listener to ensure music starts if autoplay is restricted
+    document.body.addEventListener('click', function initAudioOnce() {
+      if (!isPlaying && bgAudio.paused) {
+        bgAudio.play().then(() => {
+          isPlaying = true;
+          musicBtn.textContent = '⏸ Pause music';
+          musicBtn.setAttribute('aria-pressed', 'true');
+        }).catch(() => {});
+      }
+      document.body.removeEventListener('click', initAudioOnce);
+    }, { once: true });
+  </script>
   <link rel="stylesheet" href="nav.css">
   <script src="nav.js"></script>
 </body>
