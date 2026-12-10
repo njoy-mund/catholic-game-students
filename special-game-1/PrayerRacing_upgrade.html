@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="prayer-racing-3d.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrayerRace | Catholic Prayer Racing</title>
@@ -80,7 +82,18 @@ select,input,textarea{
 .prayer-title-display{font-weight:800;color:var(--gold)}
 .live-metrics{display:flex;gap:18px;font-weight:700;font-size:.92rem}
 .metric span{color:var(--accent-blue)}
-#pixiStage canvas{display:block;width:100%;height:auto}
+#pixiStage {
+  position: relative;
+  width: 100%;
+  height: 390px;
+}
+#pixiStage canvas,
+#pixiStage div,
+.track-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
 .countdown-banner{
   position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);
   background:rgba(11,14,26,.92);border:2px solid var(--gold);color:var(--gold);
@@ -489,8 +502,9 @@ function stopRacingMusic() {
 }
 
 const START_X = 75, FINISH_X = 890, TRACK_DIST = FINISH_X - START_X;
-const HAS_PIXI = typeof window.PIXI !== "undefined";
 const stageHost = document.getElementById("pixiStage");
+const HAS_3D = typeof window.PrayerRacing3D !== "undefined" && window.PrayerRacing3D && window.PrayerRacing3D.isAvailable();
+const HAS_PIXI = !HAS_3D && typeof window.PIXI !== "undefined";
 
 let app = null, fallbackCanvas = null, fctx = null, dynamicRoadGfx = null;
 
@@ -529,7 +543,7 @@ if (HAS_PIXI) {
     speedLinesLayer.addChild(line); window._pixiSpeedLines.push(line);
   }
   window._pixiCarsLayer = carsLayer;
-} else {
+} else if (!HAS_3D) {
   fallbackCanvas = document.createElement("canvas");
   fallbackCanvas.width = 1000; fallbackCanvas.height = 390;
   stageHost.appendChild(fallbackCanvas); fctx = fallbackCanvas.getContext("2d");
@@ -594,6 +608,15 @@ const botEntities = botSpecs.map((spec, idx) => ({
   x: START_X, vx: 0, baseY: LANE_YS.at(spec.lane) - 17, baseWpm: spec.baseWpm, phase: idx * 1.4, surgeTimer: 0,
   sprite: createCarVisual(spec.label, spec.css, spec.hex, "#ffffff", spec.stripe)
 }));
+
+if (HAS_3D) {
+  window.PrayerRacing3D.init(stageHost);
+  playerEntity.car3d = window.PrayerRacing3D.createCar("YOU", 0xf5b942, 0xffffff);
+  botEntities.forEach((b, i) => {
+    const spec = botSpecs.at(i);
+    b.car3d = window.PrayerRacing3D.createCar(spec.label, spec.hex, spec.stripe);
+  });
+}
 
 
 let currentPrayer = customPrayerActive || PRAYERS.at(0);
@@ -670,6 +693,7 @@ function resetRace() {
   countdownBanner.classList.remove("hidden");
   updateBoostUI();
   renderPrompt();
+  renderActiveEngine(0);
 }
 
 function startCountdown() {
@@ -946,6 +970,9 @@ function renderOfflineFrame() {
 
 function stepPhysics(dt) {
   const eq = CARS.find(c => c.id === equippedCarId) || CARS.at(0);
+  if (playerEntity.car3d) {
+    playerEntity.car3d.repaint(eq.hex, eq.stripeHex);
+  }
   playerEntity.sprite.repaint(eq.hex, eq.stripeHex, eq.color, "#ffffff");
 
   const springK = 14, damping = 0.82;
@@ -968,8 +995,9 @@ function stepPhysics(dt) {
 
     const isStudy = studyModeToggle.checked;
     botEntities.forEach((b, i) => {
+      if (b.car3d) b.car3d.group.visible = !isStudy;
       if (HAS_PIXI) b.sprite.root.visible = !isStudy;
-      else b.sprite.visible = !isStudy;
+      else if (!HAS_3D) b.sprite.visible = !isStudy;
 
       if (!isStudy && b.x < FINISH_X) {
         b.surgeTimer -= dt;
@@ -989,8 +1017,9 @@ function stepPhysics(dt) {
   } else {
     const vis = !studyModeToggle.checked;
     botEntities.forEach(b => {
+      if (b.car3d) b.car3d.group.visible = vis;
       if (HAS_PIXI) b.sprite.root.visible = vis;
-      else b.sprite.visible = vis;
+      else if (!HAS_3D) b.sprite.visible = vis;
     });
   }
 
@@ -1004,6 +1033,23 @@ function renderActiveEngine(dt) {
   const pWeave = raceState === "racing" ? Math.sin(playerEntity.phase) * 1.8 : 0;
   const pRot = Math.max(-0.04, Math.min(0.04, playerEntity.vx * 0.0012));
   const pFlame = superBoostTimer > 0 ? 2 : (boostTimer > 0 ? 1 : 0);
+
+  if (HAS_3D) {
+    const pData = {
+      x: playerEntity.x,
+      zLane: 0,
+      vx: playerEntity.vx,
+      car3d: playerEntity.car3d
+    };
+    const bDataList = botEntities.map(b => ({
+      x: b.x,
+      zLane: (b.baseY - 170) * 0.05,
+      car3d: b.car3d
+    }));
+    const speedVal = 210 + Math.abs(playerEntity.vx) * 6;
+    window.PrayerRacing3D.renderFrame(pData, bDataList, speedVal, pFlame);
+    return;
+  }
 
   if (HAS_PIXI) {
     dynamicRoadGfx.clear();

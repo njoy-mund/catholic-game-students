@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v4';
+const CACHE_NAME = 'catholic-games-auto-v6-3d-prayer-racing';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
