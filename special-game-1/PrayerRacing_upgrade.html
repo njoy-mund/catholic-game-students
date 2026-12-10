@@ -222,6 +222,9 @@ select,input,textarea{
   <section class="track-container">
     <div class="track-header">
       <div class="prayer-title-display" id="activePrayerTitle">Sign of the Cross</div>
+      <div class="top-controls" style="gap:6px;">
+        <button class="btn" id="cameraModeBtn">Camera: Broadcast</button>
+      </div>
       <div class="live-metrics">
         <div class="metric">SPEED: <span id="wpmDisplay">0</span> WPM</div>
         <div class="metric">ACCURACY: <span id="accDisplay">100%</span></div>
@@ -629,6 +632,16 @@ let raceState = "idle", startTime = 0, countdownTimer = null;
 let boostTimer = 0, superBoostTimer = 0, roadScroll = 0, finishOrder = Array.of();
 
 const classSelect = document.getElementById("classSelect");
+let currentCameraMode = "broadcast";
+
+const cameraModeBtn = document.getElementById("cameraModeBtn");
+if (cameraModeBtn) {
+  cameraModeBtn.addEventListener("click", () => {
+    currentCameraMode = currentCameraMode === "broadcast" ? "chase" : "broadcast";
+    cameraModeBtn.textContent = `Camera: ${currentCameraMode === "broadcast" ? "Broadcast" : "Chase"}`;
+    focusTypingTarget();
+  });
+}
 const prayerSelect = document.getElementById("prayerSelect");
 const studyModeToggle = document.getElementById("studyModeToggle");
 const promptBox = document.getElementById("promptBox");
@@ -768,6 +781,9 @@ function updateMetrics() {
 }
 
 function checkFinish() {
+  if (HAS_3D && window.PrayerRacing3D && window.PrayerRacing3D.triggerConfetti) {
+    window.PrayerRacing3D.triggerConfetti(FINISH_X);
+  }
   if (typedIndex < currentPrayer.text.length || raceState !== "racing") return;
   raceState = "finished";
   stopRacingMusic();
@@ -1047,7 +1063,8 @@ function renderActiveEngine(dt) {
       car3d: b.car3d
     }));
     const speedVal = 210 + Math.abs(playerEntity.vx) * 6;
-    window.PrayerRacing3D.renderFrame(pData, bDataList, speedVal, pFlame);
+    const streakActive = boostStreak >= BOOST_MAX;
+    window.PrayerRacing3D.renderFrame(pData, bDataList, speedVal, pFlame, streakActive, typeof currentCameraMode !== "undefined" ? currentCameraMode : "broadcast");
     return;
   }
 

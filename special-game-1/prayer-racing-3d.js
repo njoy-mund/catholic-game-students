@@ -68,6 +68,29 @@
         scene.add(p);
         speedParticles3D.push(p);
       }
+
+      // Sparkle & confetti particle system for 3D
+      window._sparkles3D = [];
+      const sparkGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+      for (let i = 0; i < 40; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? 0xf5b942 : 0x38bdf8, transparent: true, opacity: 0 });
+        const sp = new THREE.Mesh(sparkGeo, mat);
+        sp.visible = false;
+        scene.add(sp);
+        window._sparkles3D.push({ mesh: sp, vx: 0, vy: 0, vz: 0, life: 0 });
+      }
+
+      window._confetti3D = [];
+      const confGeo = new THREE.BoxGeometry(0.3, 0.15, 0.05);
+      const confColors = [0xf5b942, 0x38bdf8, 0x22c55e, 0xef4444, 0xa855f7, 0xffffff];
+      for (let i = 0; i < 60; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: confColors[i % confColors.length], transparent: true, opacity: 0 });
+        const cp = new THREE.Mesh(confGeo, mat);
+        cp.visible = false;
+        scene.add(cp);
+        window._confetti3D.push({ mesh: cp, vx: 0, vy: 0, vz: 0, life: 0, rx: Math.random() * 0.1, ry: Math.random() * 0.1 });
+      }
+
       return true;
     } catch (e) { return false; }
   }
@@ -110,9 +133,15 @@
     flame.visible = false;
     carGroup.add(flame);
 
+    const boostGlow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 2.2, 12), new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.9 }));
+    boostGlow.geometry.rotateX(-Math.PI / 2);
+    boostGlow.position.set(-2.4, 0.5, 0);
+    boostGlow.visible = false;
+    carGroup.add(boostGlow);
+
     scene.add(carGroup);
     return {
-      group: carGroup, wheels, flame,
+      group: carGroup, wheels, flame, boostGlow,
       repaint(bHex, sHex) {
         body.material.color.setHex(bHex);
         stripe.material.color.setHex(sHex);
@@ -124,7 +153,19 @@
     isAvailable() { return typeof THREE !== "undefined"; },
     init(host) { return init3D(host); },
     createCar(label, bHex, sHex) { return createCar3D(label, bHex, sHex); },
-    renderFrame(playerData, botsData, speedVal, flameMode) {
+    triggerConfetti(finishX) {
+      if (!window._confetti3D) return;
+      window._confetti3D.forEach(c => {
+        c.mesh.position.set(finishX - 7, 1 + Math.random() * 3, Math.random() * 8 - 4);
+        c.vx = (Math.random() - 0.5) * 6;
+        c.vy = 4 + Math.random() * 6;
+        c.vz = (Math.random() - 0.5) * 6;
+        c.life = 1.8;
+        c.mesh.visible = true;
+        c.mesh.material.opacity = 1;
+      });
+    },
+    renderFrame(playerData, botsData, speedVal, flameMode, streakActive, cameraMode = "broadcast") {
       if (!renderer || !scene || !camera) return;
       if (playerData && playerData.car3d) {
         const pCar = playerData.car3d;
@@ -139,10 +180,72 @@
         } else {
           pCar.flame.visible = false;
         }
-        camera.position.x = THREE.MathUtils.lerp(camera.position.x, pCar.group.position.x - 7, 0.1);
-        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 4.5 + Math.abs(playerData.vx) * 0.01, 0.1);
-        camera.position.z = THREE.MathUtils.lerp(camera.position.z, pCar.group.position.z + 8, 0.1);
-        camera.lookAt(pCar.group.position.x + 3, 0.5, pCar.group.position.z);
+
+        if (streakActive || flameMode > 0) {
+          pCar.boostGlow.visible = true;
+          pCar.boostGlow.scale.set(1 + Math.random() * 0.5, 1 + Math.random() * 0.5, 1);
+          if (window._sparkles3D && Math.random() > 0.4) {
+            const sp = window._sparkles3D.find(s => s.life <= 0);
+            if (sp) {
+              sp.mesh.position.copy(pCar.group.position);
+              sp.mesh.position.x -= 2 + Math.random();
+              sp.mesh.position.y += Math.random() * 1.2;
+              sp.mesh.position.z += (Math.random() - 0.5) * 1.5;
+              sp.vx = -2 - Math.random() * 3;
+              sp.vy = (Math.random() - 0.5) * 2;
+              sp.vz = (Math.random() - 0.5) * 2;
+              sp.life = 0.5;
+              sp.mesh.visible = true;
+              sp.mesh.material.opacity = 1;
+            }
+          }
+        } else {
+          pCar.boostGlow.visible = false;
+        }
+
+        if (window._sparkles3D) {
+          window._sparkles3D.forEach(sp => {
+            if (sp.life > 0) {
+              sp.life -= 0.03;
+              sp.mesh.position.x += sp.vx * 0.03;
+              sp.mesh.position.y += sp.vy * 0.03;
+              sp.mesh.position.z += sp.vz * 0.03;
+              sp.mesh.material.opacity = Math.max(0, sp.life * 2);
+              if (sp.life <= 0) sp.mesh.visible = false;
+            }
+          });
+        }
+
+        if (window._confetti3D) {
+          window._confetti3D.forEach(c => {
+            if (c.life > 0) {
+              c.life -= 0.016;
+              c.mesh.position.x += c.vx * 0.03;
+              c.mesh.position.y += c.vy * 0.03;
+              c.mesh.position.z += c.vz * 0.03;
+              c.vy -= 0.15;
+              c.mesh.rotation.x += c.rx;
+              c.mesh.rotation.y += c.ry;
+              c.mesh.material.opacity = Math.max(0, c.life / 1.8);
+              if (c.life <= 0) c.mesh.visible = false;
+            }
+          });
+        }
+
+        if (cameraMode === "chase") {
+          const targetCamX = pCar.group.position.x - 5.5;
+          const targetCamY = pCar.group.position.y + 2.4;
+          const targetCamZ = pCar.group.position.z;
+          camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.15);
+          camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.15);
+          camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.15);
+          camera.lookAt(pCar.group.position.x + 12, pCar.group.position.y + 0.5, pCar.group.position.z);
+        } else {
+          camera.position.x = THREE.MathUtils.lerp(camera.position.x, pCar.group.position.x - 7, 0.1);
+          camera.position.y = THREE.MathUtils.lerp(camera.position.y, 4.5 + Math.abs(playerData.vx) * 0.01, 0.1);
+          camera.position.z = THREE.MathUtils.lerp(camera.position.z, pCar.group.position.z + 8, 0.1);
+          camera.lookAt(pCar.group.position.x + 3, 0.5, pCar.group.position.z);
+        }
       }
       if (botsData) {
         botsData.forEach(b => {
