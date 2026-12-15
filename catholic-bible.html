@@ -17,9 +17,12 @@
     .chapter-btn:hover { background: #475569; border-color: #fde047; color: #fde047; }
     .verse-list { margin-top: 1rem; line-height: 1.6; }
     .verse-item { margin-bottom: 0.75rem; background: #1e293b; padding: 0.75rem 1rem; border-radius: 6px; border-left: 4px solid #fde047; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
     .filter-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(253, 224, 71, 0.2); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .filter-btn:hover, .filter-btn.active { background: #fde047; color: #0f172a; border-color: #fde047; }
+    .sub-filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; padding-left: 0.5rem; border-left: 3px solid rgba(253, 224, 71, 0.4); }
+    .sub-filter-btn { background: #1e293b; color: #94a3b8; border: 1px solid rgba(253, 224, 71, 0.15); padding: 0.3rem 0.7rem; border-radius: 16px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .sub-filter-btn:hover, .sub-filter-btn.active { background: rgba(253, 224, 71, 0.2); color: #fde047; border-color: #fde047; }
   </style>
 </head>
 <body>
@@ -29,22 +32,49 @@
   <script>
     let bibleData = [];
     let currentFilter = 'all';
+    let currentSubFilter = 'all';
 
     const groups = [
       { id: 'all', name: 'All 73', test: function() { return true; } },
-      { id: 'ot', name: 'Old Testament', test: function(i) { return i < 46; } },
-      { id: 'nt', name: 'New Testament', test: function(i) { return i >= 46; } },
-      { id: 'pentateuch', name: 'Pentateuch', test: function(i) { return i >= 0 && i <= 4; } },
-      { id: 'historical', name: 'Historical', test: function(i) { return (i >= 5 && i <= 20) || (i >= 42 && i <= 43); } },
-      { id: 'wisdom', name: 'Wisdom', test: function(i) { return i >= 21 && i <= 27; } },
-      { id: 'prophets', name: 'Prophets', test: function(i) { return i >= 28 && i <= 45; } },
-      { id: 'gospels', name: 'Gospels/Acts', test: function(i) { return i >= 46 && i <= 50; } },
-      { id: 'epistles', name: 'Epistles', test: function(i) { return i >= 51 && i <= 71; } },
-      { id: 'revelation', name: 'Revelation', test: function(i) { return i === 72; } }
+      { 
+        id: 'ot', 
+        name: 'Old Testament', 
+        test: function(i) { return i < 46; },
+        subgroups: [
+          { id: 'all_ot', name: 'All Old Testament', test: function(i) { return i < 46; } },
+          { id: 'pentateuch', name: 'Pentateuch', test: function(i) { return i >= 0 && i <= 4; } },
+          { id: 'historical', name: 'Historical', test: function(i) { return (i >= 5 && i <= 20) || (i >= 42 && i <= 43); } },
+          { id: 'wisdom', name: 'Wisdom', test: function(i) { return i >= 21 && i <= 27; } },
+          { id: 'prophets', name: 'Prophets', test: function(i) { return (i >= 28 && i <= 41) || (i >= 44 && i <= 45); } }
+        ]
+      },
+      { 
+        id: 'nt', 
+        name: 'New Testament', 
+        test: function(i) { return i >= 46; },
+        subgroups: [
+          { id: 'all_nt', name: 'All New Testament', test: function(i) { return i >= 46; } },
+          { id: 'gospels', name: 'Gospels/Acts', test: function(i) { return i >= 46 && i <= 50; } },
+          { id: 'epistles', name: 'Epistles', test: function(i) { return i >= 51 && i <= 71; } },
+          { id: 'revelation', name: 'Revelation', test: function(i) { return i === 72; } }
+        ]
+      }
     ];
 
     function setFilter(id) {
       currentFilter = id;
+      if (id === 'ot') {
+        currentSubFilter = 'all_ot';
+      } else if (id === 'nt') {
+        currentSubFilter = 'all_nt';
+      } else {
+        currentSubFilter = 'all';
+      }
+      renderBookList();
+    }
+
+    function setSubFilter(subId) {
+      currentSubFilter = subId;
       renderBookList();
     }
 
@@ -90,7 +120,7 @@
         var ac = groups[g].id === currentFilter ? " filter-btn active" : " filter-btn";
         html += "<button class='" + ac + "' onclick='setFilter(\"" + groups[g].id + "\")'>" + groups[g].name + "</button>";
       }
-      html += "</div><ul>";
+      html += "</div>";
 
       var groupObj = groups[0];
       for (var g = 0; g < groups.length; g++) {
@@ -100,8 +130,30 @@
         }
       }
 
+      if (groupObj.subgroups) {
+        html += "<div class='sub-filter-bar'>";
+        for (var s = 0; s < groupObj.subgroups.length; s++) {
+          var sub = groupObj.subgroups[s];
+          var sac = sub.id === currentSubFilter ? " sub-filter-btn active" : " sub-filter-btn";
+          html += "<button class='" + sac + "' onclick='setSubFilter(\"" + sub.id + "\")'>" + sub.name + "</button>";
+        }
+        html += "</div>";
+      }
+
+      html += "<ul>";
+
+      var testFunc = groupObj.test;
+      if (groupObj.subgroups) {
+        for (var s = 0; s < groupObj.subgroups.length; s++) {
+          if (groupObj.subgroups[s].id === currentSubFilter) {
+            testFunc = groupObj.subgroups[s].test;
+            break;
+          }
+        }
+      }
+
       for (var i = 0; i < bibleData.length; i++) {
-        if (groupObj.test(i)) {
+        if (testFunc(i)) {
           html += "<li onclick='renderChapterList(" + i + ")'><span>" + (i + 1) + ". " + bibleData[i].name + "</span><small style='opacity:0.7'>" + bibleData[i].chapters.length + " chapters →</small></li>";
         }
       }
