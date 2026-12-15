@@ -17,7 +17,9 @@
     .chapter-btn:hover { background: #475569; border-color: #fde047; color: #fde047; }
     .verse-list { margin-top: 1rem; line-height: 1.6; }
     .verse-item { margin-bottom: 0.75rem; background: #1e293b; padding: 0.75rem 1rem; border-radius: 6px; border-left: 4px solid #fde047; }
-    .verse-num { color: #fde047; font-weight: bold; margin-right: 0.5rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .filter-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(253, 224, 71, 0.2); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: #fde047; color: #0f172a; border-color: #fde047; }
   </style>
 </head>
 <body>
@@ -26,6 +28,25 @@
   <div id="content">Loading Bible database from Cloudflare R2...</div>
   <script>
     let bibleData = [];
+    let currentFilter = 'all';
+
+    const groups = [
+      { id: 'all', name: 'All 73', test: function() { return true; } },
+      { id: 'ot', name: 'Old Testament', test: function(i) { return i < 46; } },
+      { id: 'nt', name: 'New Testament', test: function(i) { return i >= 46; } },
+      { id: 'pentateuch', name: 'Pentateuch', test: function(i) { return i >= 0 && i <= 4; } },
+      { id: 'historical', name: 'Historical', test: function(i) { return (i >= 5 && i <= 20) || (i >= 42 && i <= 43); } },
+      { id: 'wisdom', name: 'Wisdom', test: function(i) { return i >= 21 && i <= 27; } },
+      { id: 'prophets', name: 'Prophets', test: function(i) { return i >= 28 && i <= 45; } },
+      { id: 'gospels', name: 'Gospels/Acts', test: function(i) { return i >= 46 && i <= 50; } },
+      { id: 'epistles', name: 'Epistles', test: function(i) { return i >= 51 && i <= 71; } },
+      { id: 'revelation', name: 'Revelation', test: function(i) { return i === 72; } }
+    ];
+
+    function setFilter(id) {
+      currentFilter = id;
+      renderBookList();
+    }
 
     // Fetch dra.json from Cloudflare R2 asset storage folder structure
     var r2Url = "https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json";
@@ -64,9 +85,25 @@
     }
 
     function renderBookList() {
-      var html = "<p style='color:#cbd5e1; margin-bottom:1rem;'>Select a book:</p><ul>";
+      var html = "<div class='filter-bar'>";
+      for (var g = 0; g < groups.length; g++) {
+        var ac = groups[g].id === currentFilter ? " filter-btn active" : " filter-btn";
+        html += "<button class='" + ac + "' onclick='setFilter(\"" + groups[g].id + "\")'>" + groups[g].name + "</button>";
+      }
+      html += "</div><ul>";
+
+      var groupObj = groups[0];
+      for (var g = 0; g < groups.length; g++) {
+        if (groups[g].id === currentFilter) {
+          groupObj = groups[g];
+          break;
+        }
+      }
+
       for (var i = 0; i < bibleData.length; i++) {
-        html += "<li onclick='renderChapterList(" + i + ")'><span>" + (i + 1) + ". " + bibleData[i].name + "</span><small style='opacity:0.7'>" + bibleData[i].chapters.length + " chapters →</small></li>";
+        if (groupObj.test(i)) {
+          html += "<li onclick='renderChapterList(" + i + ")'><span>" + (i + 1) + ". " + bibleData[i].name + "</span><small style='opacity:0.7'>" + bibleData[i].chapters.length + " chapters →</small></li>";
+        }
       }
       html += "</ul>";
       document.getElementById("content").innerHTML = html;
