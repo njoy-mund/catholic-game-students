@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Catholic Bible - 73 Books</title>
+  <style>
+    body { background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
+    h1 { color: #fde047; margin-bottom: 0.5rem; }
+    .back { color: #fde047; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { background: #1e293b; padding: 0.75rem 1rem; margin: 0.35rem 0; border-radius: 8px; border: 1px solid rgba(253, 224, 71, 0.2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+    li:hover { background: #334155; border-color: rgba(253, 224, 71, 0.6); }
+    .btn-back-list { background: #fde047; color: #0f172a; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; margin-bottom: 1rem; }
+    .btn-back-list:hover { background: #facc15; }
+    .chapter-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .chapter-btn { background: #334155; color: #f8fafc; border: 1px solid rgba(253, 224, 71, 0.3); padding: 0.5rem 0.75rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .chapter-btn:hover { background: #475569; border-color: #fde047; color: #fde047; }
+    .verse-list { margin-top: 1rem; line-height: 1.6; }
+    .verse-item { margin-bottom: 0.75rem; background: #1e293b; padding: 0.75rem 1rem; border-radius: 6px; border-left: 4px solid #fde047; }
+    .verse-num { color: #fde047; font-weight: bold; margin-right: 0.5rem; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back">← Back to Hub</a>
+  <h1>Catholic Bible (73 Books)</h1>
+  <div id="content">Loading Bible database from Cloudflare R2...</div>
+  <script>
+    let bibleData = [];
+
+    // Fetch dra.json from Cloudflare R2 asset storage folder structure
+    var r2Url = "https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json";
+    
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", r2Url, true);
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        try {
+          bibleData = JSON.parse(xhr.responseText);
+          renderBookList();
+        } catch(e) {
+          fallbackLocal();
+        }
+      } else {
+        fallbackLocal();
+      }
+    };
+    xhr.onerror = function() {
+      fallbackLocal();
+    };
+    xhr.send();
+
+    function fallbackLocal() {
+      var xhrLocal = new XMLHttpRequest();
+      xhrLocal.open("GET", "dra.json", true);
+      xhrLocal.onload = function() {
+        if (xhrLocal.status === 200) {
+          bibleData = JSON.parse(xhrLocal.responseText);
+          renderBookList();
+        } else {
+          document.getElementById("content").innerHTML = "<p style='color:#ef4444'>Failed to load Bible database from R2 and local backup.</p>";
+        }
+      };
+      xhrLocal.send();
+    }
+
+    function renderBookList() {
+      var html = "<p style='color:#cbd5e1; margin-bottom:1rem;'>Select a book:</p><ul>";
+      for (var i = 0; i < bibleData.length; i++) {
+        html += "<li onclick='renderChapterList(" + i + ")'><span>" + (i + 1) + ". " + bibleData[i].name + "</span><small style='opacity:0.7'>" + bibleData[i].chapters.length + " chapters →</small></li>";
+      }
+      html += "</ul>";
+      document.getElementById("content").innerHTML = html;
+    }
+
+    function renderChapterList(bookIndex) {
+      var book = bibleData[bookIndex];
+      var html = "<button class='btn-back-list' onclick='renderBookList()'>← Back to Books</button>";
+      html += "<h2>" + book.name + "</h2>";
+      html += "<p style='color:#cbd5e1;'>Select a chapter:</p>";
+      html += "<div class='chapter-grid'>";
+      for (var c = 0; c < book.chapters.length; c++) {
+        html += "<button class='chapter-btn' onclick='renderVerses(" + bookIndex + ", " + c + ")'>" + (c + 1) + "</button>";
+      }
+      html += "</div>";
+      document.getElementById("content").innerHTML = html;
+    }
+
+    function renderVerses(bookIndex, chapterIndex) {
+      var book = bibleData[bookIndex];
+      var chapter = book.chapters[chapterIndex];
+      var html = "<button class='btn-back-list' onclick='renderChapterList(" + bookIndex + ")'>← Back to " + book.name + " Chapters</button>";
+      html += "<h2>" + book.name + " — Chapter " + (chapterIndex + 1) + "</h2>";
+      html += "<div class='verse-list'>";
+      for (var v = 0; v < chapter.length; v++) {
+        html += "<div class='verse-item'><span class='verse-num'>" + (v + 1) + "</span>" + chapter[v] + "</div>";
+      }
+      html += "</div>";
+      document.getElementById("content").innerHTML = html;
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
+
+
