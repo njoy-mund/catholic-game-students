@@ -1117,8 +1117,18 @@
       }
     });
 
-    // Fetch dra.json from Cloudflare R2 with automatic local fallback
+    // Nudge mobile browsers/PWAs to pick up the latest service worker
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg) reg.update();
+      }).catch(() => {});
+    }
+
+    // Load Bible database: local/same-origin dra.json first, then R2, then GitHub Pages fallback
+    const localBibleUrl = new URL('dra.json', window.location.href).href;
     const r2Url = 'https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json';
+    const ghFallbackUrl = 'https://njoy-mund.github.io/catholic-game-students/dra.json';
+
     function onBibleLoaded(data) {
       bibleData = data;
       renderContinueBanner();
@@ -1126,24 +1136,54 @@
       renderBookList();
     }
 
-    fetch(r2Url)
-      .then((res) => {
-        if (!res.ok) throw new Error('R2 load failed');
-        return res.json();
-      })
-      .then(onBibleLoaded)
-      .catch(() => {
-        fetch('dra.json')
-          .then((res) => {
-            if (!res.ok) throw new Error('Local dra.json failed');
-            return res.json();
-          })
-          .then(onBibleLoaded)
-          .catch(() => {
-            document.getElementById('content').innerHTML =
-              '<div class="status-box" style="color:#fca5a5;">Failed to load Bible database from R2 and local backup.</div>';
-          });
-      });
+    function fetchJsonWithXhrFallback(url) {
+      return fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
+          return res.json();
+        })
+        .catch(() => new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          xhr.onload = () => {
+            if (xhr.status === 200 || (xhr.status === 0 && xhr.responseText)) {
+              try {
+                resolve(JSON.parse(xhr.responseText));
+              } catch (err) {
+                reject(err);
+              }
+            } else {
+              reject(new Error(`XHR ${xhr.status} from ${url}`));
+            }
+          };
+          xhr.onerror = () => reject(new Error(`Network error for ${url}`));
+          xhr.send();
+        }));
+    }
+
+    function loadBibleDatabase() {
+      const contentEl = document.getElementById('content');
+      contentEl.innerHTML = '<div class="status-box">Loading the 73-book Catholic Bible…</div>';
+      const sources = Array.from(new Set([localBibleUrl, r2Url, ghFallbackUrl]));
+
+      let chain = Promise.reject(new Error('No source tried'));
+      for (const src of sources) {
+        chain = chain.catch(() => fetchJsonWithXhrFallback(src));
+      }
+
+      chain
+        .then(onBibleLoaded)
+        .catch((err) => {
+          contentEl.innerHTML = `
+            <div class="status-box" style="color:#fca5a5;">
+              <p style="margin-bottom:12px;">Failed to load Bible database (${escapeHtml(err && err.message ? err.message : 'network error')}).</p>
+              <button type="button" class="primary-pill-btn" onclick="loadBibleDatabase()">Retry Loading Bible</button>
+            </div>
+          `;
+        });
+    }
+
+    loadBibleDatabase();
 
     // Lightweight Illuminated Sanctuary golden motes (respects reduced motion)
     (function initSanctuaryCanvas() {

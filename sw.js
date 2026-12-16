@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v9-bible-ui';
+const CACHE_NAME = 'catholic-games-auto-v10-bible-fix';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -19,9 +19,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.url.includes('/api/')) return;
-  // Do not block or cache-fail on cross-origin R2 audio requests
+  // Let browser fetch the 4.5 MB dra.json directly to avoid mobile SW clone/quota failures
+  if (event.request.url.includes('dra.json')) return;
+  // Do not block or cache-fail on cross-origin R2 requests
   if (event.request.url.includes('pub-940e465cda6146d5a358441d551b89f8.r2.dev')) {
-    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(event.request).then((c) => c || Response.error()))
+    );
     return;
   }
   event.respondWith(
@@ -30,15 +34,15 @@ self.addEventListener('fetch', (event) => {
         // Save a fresh copy of every page/game visited into cache automatically
         if (networkResponse && networkResponse.status === 200) {
           const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone))
+          );
         }
         return networkResponse;
       })
       .catch(() => {
         // If offline, serve the saved copy from cache
-        return caches.match(event.request);
+        return caches.match(event.request).then((cached) => cached || Response.error());
       })
   );
 });
