@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v8-shared-nav';
+const CACHE_NAME = 'catholic-games-auto-v9-bible-ui';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

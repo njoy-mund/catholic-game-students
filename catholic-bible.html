@@ -1,80 +1,866 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catholic Bible - 73 Books</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catholic Bible — 73 Books</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="nav.css" />
   <style>
-    * { box-sizing: border-box; }
-    body { background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 28px 20px 70px; margin: 0; }
-    .container { max-width: 820px; margin: 0 auto; }
-    h1 { color: #fde047; margin-bottom: 0.5rem; }
-    ul { list-style: none; padding: 0; }
-    li { background: #1e293b; padding: 0.75rem 1rem; margin: 0.35rem 0; border-radius: 8px; border: 1px solid rgba(253, 224, 71, 0.2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
-    li:hover { background: #334155; border-color: rgba(253, 224, 71, 0.6); }
-    .btn-back-list { background: #fde047; color: #0f172a; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; margin-bottom: 1rem; }
-    .btn-back-list:hover { background: #facc15; }
-    .chapter-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-    .chapter-btn { background: #334155; color: #f8fafc; border: 1px solid rgba(253, 224, 71, 0.3); padding: 0.5rem 0.75rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .chapter-btn:hover { background: #475569; border-color: #fde047; color: #fde047; }
-    .verse-list { margin-top: 1rem; line-height: 1.6; }
-    .verse-item { margin-bottom: 0.75rem; background: #1e293b; padding: 0.75rem 1rem; border-radius: 6px; border-left: 4px solid #fde047; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
-    .filter-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(253, 224, 71, 0.2); padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .filter-btn:hover, .filter-btn.active { background: #fde047; color: #0f172a; border-color: #fde047; }
-    .sub-filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; padding-left: 0.5rem; border-left: 3px solid rgba(253, 224, 71, 0.4); }
-    .sub-filter-btn { background: #1e293b; color: #94a3b8; border: 1px solid rgba(253, 224, 71, 0.15); padding: 0.3rem 0.7rem; border-radius: 16px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
-    .sub-filter-btn:hover, .sub-filter-btn.active { background: rgba(253, 224, 71, 0.2); color: #fde047; border-color: #fde047; }
+    :root {
+      --bg-page: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 44%),
+                 radial-gradient(circle at 15% 22%, #1e1b4b 0%, #0f172a 52%, #060a18 100%);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --gold: #fde047;
+      --gold-strong: #f59e0b;
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-hover: rgba(30, 41, 59, 0.92);
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(253, 224, 71, 0.2);
+      --border-strong: rgba(253, 224, 71, 0.55);
+      --toolbar-bg: rgba(11, 17, 36, 0.92);
+      --badge-bg: rgba(251, 191, 36, 0.14);
+      --badge-text: #fde68a;
+      --verse-highlight: rgba(253, 224, 71, 0.14);
+      --btn-text-on-gold: #1a103c;
+      --shadow-card: 0 10px 28px rgba(2, 6, 23, 0.38);
+    }
+
+    body.parchment {
+      --bg-page: radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
+                 linear-gradient(180deg, #fcf8ef 0%, #f4ead4 100%);
+      --text-main: #292018;
+      --text-muted: #6b5a48;
+      --gold: #92400e;
+      --gold-strong: #b45309;
+      --surface: rgba(255, 253, 247, 0.94);
+      --surface-hover: #ffffff;
+      --surface-soft: rgba(146, 64, 14, 0.07);
+      --border: rgba(180, 83, 9, 0.22);
+      --border-strong: rgba(180, 83, 9, 0.6);
+      --toolbar-bg: rgba(252, 248, 239, 0.95);
+      --badge-bg: rgba(180, 83, 9, 0.1);
+      --badge-text: #92400e;
+      --verse-highlight: rgba(245, 158, 11, 0.16);
+      --btn-text-on-gold: #ffffff;
+      --shadow-card: 0 8px 24px rgba(92, 64, 32, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-page);
+      background-attachment: fixed;
+      padding: 28px 20px 80px;
+      position: relative;
+      transition: background 0.3s ease, color 0.25s ease;
+    }
+
+    #sanctuary-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hero Header */
+    .bible-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--badge-text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    h1, h2, .book-card-title {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .bible-header h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.55rem);
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 18px rgba(251, 191, 36, 0.22);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--gold);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .theme-btn:hover { transform: translateY(-1px); background: var(--surface-hover); }
+    .theme-btn:active { transform: scale(0.97); }
+
+    /* Continue Reading + Quick Jump Passages */
+    .quick-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .continue-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .continue-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .continue-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .continue-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .primary-pill-btn {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a103c;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+    .primary-pill-btn:hover { transform: translateY(-1px); }
+    .primary-pill-btn:active { transform: scale(0.97); }
+
+    .featured-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .featured-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .passage-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .passage-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .passage-chip:active { transform: scale(0.97); }
+
+    /* Search & Filter Panel */
+    .browser-controls {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 0.95rem;
+      opacity: 0.75;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 40px 11px 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--text-muted); opacity: 0.8; }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.2);
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .search-clear:hover { color: var(--gold); }
+
+    .filter-bar, .sub-filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sub-filter-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-btn, .sub-filter-btn {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .sub-filter-btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    .filter-btn:hover, .sub-filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .filter-btn.active, .sub-filter-btn.active {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a103c;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    /* 3-col Desktop / 2-col Tablet / 1-col Narrow Mobile Book Grid */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 12px;
+      animation: fadeUp 0.28s ease-out;
+    }
+
+    .book-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 14px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .book-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--cat-color, #fde047);
+    }
+
+    .book-card:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+    }
+    .book-card:active { transform: scale(0.985); }
+
+    .cat-pentateuch { --cat-color: #f59e0b; }
+    .cat-historical { --cat-color: #10b981; }
+    .cat-wisdom { --cat-color: #a855f7; }
+    .cat-prophets { --cat-color: #ef4444; }
+    .cat-gospels { --cat-color: #38bdf8; }
+    .cat-epistles { --cat-color: #eab308; }
+    .cat-revelation { --cat-color: #ec4899; }
+
+    .book-card-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .book-card-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .book-card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapter-pill {
+      flex-shrink: 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Chapter Selection View */
+    .chapter-panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      animation: fadeUp 0.25s ease-out;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .ghost-btn:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .ghost-btn:active { transform: scale(0.97); }
+    .ghost-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .chapter-panel h2 {
+      font-size: 1.55rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .chapter-sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 9px;
+    }
+    .chapter-btn {
+      min-height: 46px;
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .chapter-btn:hover {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a103c;
+      border-color: transparent;
+      transform: translateY(-2px);
+    }
+    .chapter-btn:active { transform: scale(0.96); }
+
+    /* Desktop + Mobile Sticky Reader Shell */
+    .reader-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      animation: fadeUp 0.25s ease-out;
+    }
+
+    .reader-toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-select {
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 170px;
+    }
+    .toolbar-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    body.parchment .toolbar-select option {
+      background: #fcf8ef;
+      color: #292018;
+    }
+
+    .icon-tool-btn {
+      background: var(--surface-soft);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .icon-tool-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .icon-tool-btn:active { transform: scale(0.96); }
+    .icon-tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .reader-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 24px 28px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .reader-heading {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reader-heading h2 {
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .reader-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .verse-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: var(--verse-size, 1.08rem);
+      line-height: 1.78;
+    }
+
+    .verse-item {
+      position: relative;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .verse-item:hover {
+      background: var(--surface-soft);
+    }
+    .verse-item.selected {
+      background: var(--verse-highlight);
+      border-left-color: var(--gold-strong);
+    }
+
+    .verse-num {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.78em;
+      font-weight: 800;
+      color: var(--gold);
+      margin-right: 9px;
+      vertical-align: super;
+    }
+
+    .verse-copy-btn {
+      display: none;
+      margin-left: 10px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a103c;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .verse-item.selected .verse-copy-btn {
+      display: inline-block;
+    }
+
+    .reader-footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      body { padding: 18px 12px 72px; }
+      .browser-controls { padding: 12px; }
+      .filter-bar, .sub-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .filter-bar::-webkit-scrollbar,
+      .sub-filter-bar::-webkit-scrollbar { display: none; }
+      .reader-card { padding: 18px 14px 22px; border-radius: 16px; }
+      .reader-toolbar { top: 6px; padding: 8px 10px; }
+      .toolbar-select { max-width: 132px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .books-grid, .chapter-panel, .reader-shell { animation: none; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="sanctuary-canvas" aria-hidden="true"></canvas>
+
   <main class="container">
     <nav class="section-hub" aria-label="Catholic Sections"></nav>
-    <h1>Catholic Bible (73 Books)</h1>
-    <div id="content">Loading Bible database from Cloudflare R2...</div>
+
+    <header class="bible-header">
+      <div class="badge">📜 Sacred Scripture • Douay-Rheims</div>
+      <div class="title-row">
+        <h1>Catholic Bible</h1>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle Night or Parchment reading theme">
+          ☀️ Parchment
+        </button>
+      </div>
+      <p class="subtitle">Explore all 73 canonical books of the Old &amp; New Testament with quick search, chapter navigation, and verse highlighting</p>
+    </header>
+
+    <section class="quick-strip" aria-label="Quick Bible Access">
+      <div id="continue-slot"></div>
+      <div class="featured-row" id="featured-passages">
+        <span class="featured-label">Quick Passages:</span>
+      </div>
+    </section>
+
+    <div id="content">
+      <div class="status-box">Loading the 73-book Catholic Bible…</div>
+    </div>
   </main>
+
   <script>
+    const STORAGE_LAST_READ = 'catholic_bible_last_read';
+    const STORAGE_THEME = 'catholic_bible_theme';
+    const STORAGE_FONT = 'catholic_bible_font_rem';
+
     let bibleData = [];
     let currentFilter = 'all';
     let currentSubFilter = 'all';
+    let searchQuery = '';
+    let currentView = 'books'; // 'books' | 'chapters' | 'verses'
+    let activeBookIndex = 0;
+    let activeChapterIndex = 0;
+    let verseFontRem = parseFloat(localStorage.getItem(STORAGE_FONT)) || 1.08;
 
     const groups = [
-      { id: 'all', name: 'All 73', test: function() { return true; } },
-      { 
-        id: 'ot', 
-        name: 'Old Testament', 
-        test: function(i) { return i < 46; },
+      { id: 'all', name: 'All 73', test: () => true },
+      {
+        id: 'ot',
+        name: 'Old Testament (46)',
+        test: (i) => i < 46,
         subgroups: [
-          { id: 'all_ot', name: 'All Old Testament', test: function(i) { return i < 46; } },
-          { id: 'pentateuch', name: 'Pentateuch', test: function(i) { return i >= 0 && i <= 4; } },
-          { id: 'historical', name: 'Historical', test: function(i) { return (i >= 5 && i <= 20) || (i >= 42 && i <= 43); } },
-          { id: 'wisdom', name: 'Wisdom', test: function(i) { return i >= 21 && i <= 27; } },
-          { id: 'prophets', name: 'Prophets', test: function(i) { return (i >= 28 && i <= 41) || (i >= 44 && i <= 45); } }
+          { id: 'all_ot', name: 'All Old Testament', test: (i) => i < 46 },
+          { id: 'pentateuch', name: 'Pentateuch', test: (i) => i >= 0 && i <= 4 },
+          { id: 'historical', name: 'Historical', test: (i) => (i >= 5 && i <= 20) || (i >= 42 && i <= 43) },
+          { id: 'wisdom', name: 'Wisdom', test: (i) => i >= 21 && i <= 27 },
+          { id: 'prophets', name: 'Prophets', test: (i) => (i >= 28 && i <= 41) || (i >= 44 && i <= 45) }
         ]
       },
-      { 
-        id: 'nt', 
-        name: 'New Testament', 
-        test: function(i) { return i >= 46; },
+      {
+        id: 'nt',
+        name: 'New Testament (27)',
+        test: (i) => i >= 46,
         subgroups: [
-          { id: 'all_nt', name: 'All New Testament', test: function(i) { return i >= 46; } },
-          { id: 'gospels', name: 'Gospels/Acts', test: function(i) { return i >= 46 && i <= 50; } },
-          { id: 'epistles', name: 'Epistles', test: function(i) { return i >= 51 && i <= 71; } },
-          { id: 'revelation', name: 'Revelation', test: function(i) { return i === 72; } }
+          { id: 'all_nt', name: 'All New Testament', test: (i) => i >= 46 },
+          { id: 'gospels', name: 'Gospels & Acts', test: (i) => i >= 46 && i <= 50 },
+          { id: 'epistles', name: 'Epistles', test: (i) => i >= 51 && i <= 71 },
+          { id: 'revelation', name: 'Revelation', test: (i) => i === 72 }
         ]
       }
     ];
 
+    const FEATURED_PASSAGES = [
+      { label: 'Psalms 23', book: 'Psalms', chapter: 23 },
+      { label: 'Matthew 5', book: 'Matthew', chapter: 5 },
+      { label: 'John 3', book: 'John', chapter: 3 },
+      { label: '1 Cor 13', book: '1 Corinthians', chapter: 13 },
+      { label: 'Romans 8', book: 'Romans', chapter: 8 }
+    ];
+
+    function getBookCategory(index) {
+      if (index <= 4) return { label: 'Pentateuch', cls: 'cat-pentateuch' };
+      if ((index >= 5 && index <= 20) || (index >= 42 && index <= 43)) return { label: 'Historical', cls: 'cat-historical' };
+      if (index >= 21 && index <= 27) return { label: 'Wisdom', cls: 'cat-wisdom' };
+      if ((index >= 28 && index <= 41) || (index >= 44 && index <= 45)) return { label: 'Prophets', cls: 'cat-prophets' };
+      if (index >= 46 && index <= 50) return { label: 'Gospels & Acts', cls: 'cat-gospels' };
+      if (index >= 51 && index <= 71) return { label: 'Epistles', cls: 'cat-epistles' };
+      return { label: 'Revelation', cls: 'cat-revelation' };
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Theme management (Night Sanctuary vs Warm Parchment)
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    function applyTheme(theme) {
+      const isParchment = theme === 'parchment';
+      document.body.classList.toggle('parchment', isParchment);
+      themeToggleBtn.textContent = isParchment ? '🌙 Night' : '☀️ Parchment';
+      localStorage.setItem(STORAGE_THEME, isParchment ? 'parchment' : 'night');
+    }
+    applyTheme(localStorage.getItem(STORAGE_THEME) || 'night');
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(document.body.classList.contains('parchment') ? 'night' : 'parchment');
+    });
+
+    function applyVerseFont() {
+      document.documentElement.style.setProperty('--verse-size', verseFontRem.toFixed(2) + 'rem');
+      localStorage.setItem(STORAGE_FONT, verseFontRem.toFixed(2));
+    }
+    applyVerseFont();
+
+    function adjustFont(delta) {
+      verseFontRem = Math.min(1.5, Math.max(0.88, verseFontRem + delta));
+      applyVerseFont();
+    }
+
+    function saveLastRead(bookIndex, chapterIndex) {
+      try {
+        localStorage.setItem(STORAGE_LAST_READ, JSON.stringify({ bookIndex, chapterIndex }));
+        renderContinueBanner();
+      } catch (e) { /* ignore storage quota issues */ }
+    }
+
+    function renderContinueBanner() {
+      const slot = document.getElementById('continue-slot');
+      if (!bibleData.length) {
+        slot.innerHTML = '';
+        return;
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_LAST_READ) || 'null');
+        if (!saved || !bibleData[saved.bookIndex] || !bibleData[saved.bookIndex].chapters[saved.chapterIndex]) {
+          slot.innerHTML = '';
+          return;
+        }
+        const bookName = bibleData[saved.bookIndex].name;
+        const chNum = saved.chapterIndex + 1;
+        slot.innerHTML = `
+          <div class="continue-banner">
+            <div class="continue-meta">
+              <span class="continue-label">Continue Reading</span>
+              <span class="continue-title">${escapeHtml(bookName)} — Chapter ${chNum}</span>
+            </div>
+            <button type="button" class="primary-pill-btn" onclick="renderVerses(${saved.bookIndex}, ${saved.chapterIndex})">
+              Resume →
+            </button>
+          </div>
+        `;
+      } catch (e) {
+        slot.innerHTML = '';
+      }
+    }
+
+    function renderFeaturedPassages() {
+      const row = document.getElementById('featured-passages');
+      if (!bibleData.length) return;
+      row.innerHTML = '<span class="featured-label">Quick Passages:</span>';
+      FEATURED_PASSAGES.forEach((p) => {
+        const idx = bibleData.findIndex((b) => b.name === p.book);
+        if (idx === -1) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'passage-chip';
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => renderVerses(idx, p.chapter - 1));
+        row.appendChild(btn);
+      });
+    }
+
     function setFilter(id) {
       currentFilter = id;
-      if (id === 'ot') {
-        currentSubFilter = 'all_ot';
-      } else if (id === 'nt') {
-        currentSubFilter = 'all_nt';
-      } else {
-        currentSubFilter = 'all';
-      }
+      currentSubFilter = id === 'ot' ? 'all_ot' : id === 'nt' ? 'all_nt' : 'all';
       renderBookList();
     }
 
@@ -83,118 +869,334 @@
       renderBookList();
     }
 
-    // Fetch dra.json from Cloudflare R2 asset storage folder structure
-    var r2Url = "https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json";
-    
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", r2Url, true);
-    xhr.onload = function() {
-      if (xhr.status === 200) {
-        try {
-          bibleData = JSON.parse(xhr.responseText);
-          renderBookList();
-        } catch(e) {
-          fallbackLocal();
-        }
-      } else {
-        fallbackLocal();
-      }
-    };
-    xhr.onerror = function() {
-      fallbackLocal();
-    };
-    xhr.send();
+    function onSearchInput(val) {
+      searchQuery = val;
+      renderBookCardsOnly();
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.style.display = searchQuery ? 'block' : 'none';
+    }
 
-    function fallbackLocal() {
-      var xhrLocal = new XMLHttpRequest();
-      xhrLocal.open("GET", "dra.json", true);
-      xhrLocal.onload = function() {
-        if (xhrLocal.status === 200) {
-          bibleData = JSON.parse(xhrLocal.responseText);
-          renderBookList();
-        } else {
-          document.getElementById("content").innerHTML = "<p style='color:#ef4444'>Failed to load Bible database from R2 and local backup.</p>";
-        }
-      };
-      xhrLocal.send();
+    function clearSearch() {
+      searchQuery = '';
+      const input = document.getElementById('bible-search');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      onSearchInput('');
+    }
+
+    function getActiveTestFn() {
+      let groupObj = groups.find((g) => g.id === currentFilter) || groups[0];
+      let testFunc = groupObj.test;
+      if (groupObj.subgroups) {
+        const subObj = groupObj.subgroups.find((s) => s.id === currentSubFilter);
+        if (subObj) testFunc = subObj.test;
+      }
+      return { groupObj, testFunc };
+    }
+
+    function renderBookCardsOnly() {
+      const grid = document.getElementById('books-grid');
+      if (!grid) return;
+      const { testFunc } = getActiveTestFn();
+      const q = searchQuery.trim().toLowerCase();
+      let html = '';
+      let matches = 0;
+
+      for (let i = 0; i < bibleData.length; i++) {
+        if (!testFunc(i)) continue;
+        const book = bibleData[i];
+        if (q && !book.name.toLowerCase().includes(q)) continue;
+        matches++;
+        const cat = getBookCategory(i);
+        html += `
+          <button type="button" class="book-card ${cat.cls}" onclick="renderChapterList(${i})">
+            <span class="book-card-main">
+              <span class="book-card-meta">Book ${i + 1} • ${cat.label}</span>
+              <span class="book-card-title">${escapeHtml(book.name)}</span>
+            </span>
+            <span class="chapter-pill">${book.chapters.length} ch</span>
+          </button>
+        `;
+      }
+
+      if (!matches) {
+        grid.innerHTML = `<div class="status-box" style="grid-column: 1 / -1;">No books matched "${escapeHtml(searchQuery)}". Try another title or switch to All 73.</div>`;
+      } else {
+        grid.innerHTML = html;
+      }
     }
 
     function renderBookList() {
-      var html = "<div class='filter-bar'>";
-      for (var g = 0; g < groups.length; g++) {
-        var ac = groups[g].id === currentFilter ? " filter-btn active" : " filter-btn";
-        html += "<button class='" + ac + "' onclick='setFilter(\"" + groups[g].id + "\")'>" + groups[g].name + "</button>";
-      }
-      html += "</div>";
+      currentView = 'books';
+      const { groupObj } = getActiveTestFn();
 
-      var groupObj = groups[0];
-      for (var g = 0; g < groups.length; g++) {
-        if (groups[g].id === currentFilter) {
-          groupObj = groups[g];
-          break;
-        }
+      let controlsHtml = `
+        <div class="browser-controls">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="text"
+              id="bible-search"
+              class="search-input"
+              placeholder="Search 73 books (e.g. Genesis, Psalms, Luke)…"
+              value="${escapeHtml(searchQuery)}"
+              oninput="onSearchInput(this.value)"
+              aria-label="Search Bible books"
+            />
+            <button type="button" id="search-clear-btn" class="search-clear" onclick="clearSearch()" aria-label="Clear search" style="display: ${searchQuery ? 'block' : 'none'};">✕</button>
+          </div>
+          <div class="filter-bar">
+      `;
+
+      for (const g of groups) {
+        const cls = g.id === currentFilter ? 'filter-btn active' : 'filter-btn';
+        controlsHtml += `<button type="button" class="${cls}" onclick="setFilter('${g.id}')">${g.name}</button>`;
       }
+      controlsHtml += `</div>`;
 
       if (groupObj.subgroups) {
-        html += "<div class='sub-filter-bar'>";
-        for (var s = 0; s < groupObj.subgroups.length; s++) {
-          var sub = groupObj.subgroups[s];
-          var sac = sub.id === currentSubFilter ? " sub-filter-btn active" : " sub-filter-btn";
-          html += "<button class='" + sac + "' onclick='setSubFilter(\"" + sub.id + "\")'>" + sub.name + "</button>";
+        controlsHtml += `<div class="sub-filter-bar">`;
+        for (const sub of groupObj.subgroups) {
+          const sCls = sub.id === currentSubFilter ? 'sub-filter-btn active' : 'sub-filter-btn';
+          controlsHtml += `<button type="button" class="${sCls}" onclick="setSubFilter('${sub.id}')">${sub.name}</button>`;
         }
-        html += "</div>";
+        controlsHtml += `</div>`;
       }
 
-      html += "<ul>";
-
-      var testFunc = groupObj.test;
-      if (groupObj.subgroups) {
-        for (var s = 0; s < groupObj.subgroups.length; s++) {
-          if (groupObj.subgroups[s].id === currentSubFilter) {
-            testFunc = groupObj.subgroups[s].test;
-            break;
-          }
-        }
-      }
-
-      for (var i = 0; i < bibleData.length; i++) {
-        if (testFunc(i)) {
-          html += "<li onclick='renderChapterList(" + i + ")'><span>" + (i + 1) + ". " + bibleData[i].name + "</span><small style='opacity:0.7'>" + bibleData[i].chapters.length + " chapters →</small></li>";
-        }
-      }
-      html += "</ul>";
-      document.getElementById("content").innerHTML = html;
+      controlsHtml += `</div><div class="books-grid" id="books-grid"></div>`;
+      document.getElementById('content').innerHTML = controlsHtml;
+      renderBookCardsOnly();
     }
 
     function renderChapterList(bookIndex) {
-      var book = bibleData[bookIndex];
-      var html = "<button class='btn-back-list' onclick='renderBookList()'>← Back to Books</button>";
-      html += "<h2>" + book.name + "</h2>";
-      html += "<p style='color:#cbd5e1;'>Select a chapter:</p>";
-      html += "<div class='chapter-grid'>";
-      for (var c = 0; c < book.chapters.length; c++) {
-        html += "<button class='chapter-btn' onclick='renderVerses(" + bookIndex + ", " + c + ")'>" + (c + 1) + "</button>";
+      currentView = 'chapters';
+      activeBookIndex = bookIndex;
+      const book = bibleData[bookIndex];
+      const cat = getBookCategory(bookIndex);
+
+      let chHtml = '';
+      for (let c = 0; c < book.chapters.length; c++) {
+        chHtml += `<button type="button" class="chapter-btn" onclick="renderVerses(${bookIndex}, ${c})">${c + 1}</button>`;
       }
-      html += "</div>";
-      document.getElementById("content").innerHTML = html;
+
+      document.getElementById('content').innerHTML = `
+        <section class="chapter-panel">
+          <div class="panel-top">
+            <button type="button" class="ghost-btn" onclick="renderBookList()">← All Books</button>
+            <span class="chapter-pill">${cat.label} • ${book.chapters.length} Chapters</span>
+          </div>
+          <h2>${escapeHtml(book.name)}</h2>
+          <p class="chapter-sub">Select a chapter to read:</p>
+          <div class="chapter-grid">${chHtml}</div>
+        </section>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hasPrevTarget(bookIndex, chapterIndex) {
+      return bookIndex > 0 || chapterIndex > 0;
+    }
+
+    function hasNextTarget(bookIndex, chapterIndex) {
+      return bookIndex < bibleData.length - 1 || chapterIndex < bibleData[bookIndex].chapters.length - 1;
+    }
+
+    function goPrevChapter() {
+      if (activeChapterIndex > 0) {
+        renderVerses(activeBookIndex, activeChapterIndex - 1);
+      } else if (activeBookIndex > 0) {
+        const prevBook = bibleData[activeBookIndex - 1];
+        renderVerses(activeBookIndex - 1, prevBook.chapters.length - 1);
+      }
+    }
+
+    function goNextChapter() {
+      const book = bibleData[activeBookIndex];
+      if (activeChapterIndex < book.chapters.length - 1) {
+        renderVerses(activeBookIndex, activeChapterIndex + 1);
+      } else if (activeBookIndex < bibleData.length - 1) {
+        renderVerses(activeBookIndex + 1, 0);
+      }
+    }
+
+    function toggleVerseHighlight(el) {
+      el.classList.toggle('selected');
+    }
+
+    function copyVerse(event, bookName, chNum, vNum, btn) {
+      event.stopPropagation();
+      const text = btn.dataset.verse || '';
+      const payload = `${bookName} ${chNum}:${vNum} — ${text}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => {
+          btn.textContent = '✓ Copied';
+          setTimeout(() => { btn.textContent = '📋 Copy'; }, 1400);
+        });
+      }
     }
 
     function renderVerses(bookIndex, chapterIndex) {
-      var book = bibleData[bookIndex];
-      var chapter = book.chapters[chapterIndex];
-      var html = "<button class='btn-back-list' onclick='renderChapterList(" + bookIndex + ")'>← Back to " + book.name + " Chapters</button>";
-      html += "<h2>" + book.name + " — Chapter " + (chapterIndex + 1) + "</h2>";
-      html += "<div class='verse-list'>";
-      for (var v = 0; v < chapter.length; v++) {
-        html += "<div class='verse-item'><span class='verse-num'>" + (v + 1) + "</span>" + chapter[v] + "</div>";
+      currentView = 'verses';
+      activeBookIndex = bookIndex;
+      activeChapterIndex = chapterIndex;
+      saveLastRead(bookIndex, chapterIndex);
+
+      const book = bibleData[bookIndex];
+      const chapter = book.chapters[chapterIndex];
+      const chNum = chapterIndex + 1;
+      const prevDisabled = hasPrevTarget(bookIndex, chapterIndex) ? '' : 'disabled';
+      const nextDisabled = hasNextTarget(bookIndex, chapterIndex) ? '' : 'disabled';
+
+      const bookOptions = bibleData
+        .map((b, i) => `<option value="${i}" ${i === bookIndex ? 'selected' : ''}>${escapeHtml(b.name)}</option>`)
+        .join('');
+
+      const chapterOptions = book.chapters
+        .map((_, c) => `<option value="${c}" ${c === chapterIndex ? 'selected' : ''}>Ch ${c + 1}</option>`)
+        .join('');
+
+      let versesHtml = '';
+      for (let v = 0; v < chapter.length; v++) {
+        const safeText = escapeHtml(chapter[v]);
+        versesHtml += `
+          <div class="verse-item" onclick="toggleVerseHighlight(this)">
+            <span class="verse-num">${v + 1}</span><span>${safeText}</span>
+            <button type="button" class="verse-copy-btn" data-verse="${safeText}" onclick="copyVerse(event, '${escapeHtml(book.name).replace(/'/g, "\\'")}', ${chNum}, ${v + 1}, this)">📋 Copy</button>
+          </div>
+        `;
       }
-      html += "</div>";
-      document.getElementById("content").innerHTML = html;
-      window.scrollTo(0, 0);
+
+      document.getElementById('content').innerHTML = `
+        <section class="reader-shell">
+          <div class="reader-toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="icon-tool-btn" onclick="renderBookList()" title="All Books">← Books</button>
+              <select class="toolbar-select" aria-label="Select Bible Book" onchange="renderVerses(Number(this.value), 0)">
+                ${bookOptions}
+              </select>
+              <select class="toolbar-select" aria-label="Select Chapter" onchange="renderVerses(${bookIndex}, Number(this.value))">
+                ${chapterOptions}
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="icon-tool-btn" onclick="adjustFont(-0.08)" title="Decrease text size" aria-label="Decrease text size">A-</button>
+              <button type="button" class="icon-tool-btn" onclick="adjustFont(0.08)" title="Increase text size" aria-label="Increase text size">A+</button>
+              <button type="button" class="icon-tool-btn" onclick="goPrevChapter()" ${prevDisabled} aria-label="Previous chapter">‹ Prev</button>
+              <button type="button" class="icon-tool-btn" onclick="goNextChapter()" ${nextDisabled} aria-label="Next chapter">Next ›</button>
+            </div>
+          </div>
+
+          <article class="reader-card">
+            <div class="reader-heading">
+              <h2>${escapeHtml(book.name)} — Chapter ${chNum}</h2>
+              <p class="reader-hint">Tap any verse to highlight &amp; copy • Use ← / → arrow keys on desktop</p>
+            </div>
+            <div class="verse-list">${versesHtml}</div>
+            <div class="reader-footer-nav">
+              <button type="button" class="ghost-btn" onclick="goPrevChapter()" ${prevDisabled}>‹ Previous Chapter</button>
+              <button type="button" class="ghost-btn" onclick="renderChapterList(${bookIndex})">Chapters</button>
+              <button type="button" class="ghost-btn" onclick="goNextChapter()" ${nextDisabled}>Next Chapter ›</button>
+            </div>
+          </article>
+        </section>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // Desktop keyboard navigation between chapters
+    document.addEventListener('keydown', (e) => {
+      if (currentView !== 'verses') return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && hasPrevTarget(activeBookIndex, activeChapterIndex)) {
+        goPrevChapter();
+      } else if (e.key === 'ArrowRight' && hasNextTarget(activeBookIndex, activeChapterIndex)) {
+        goNextChapter();
+      }
+    });
+
+    // Fetch dra.json from Cloudflare R2 with automatic local fallback
+    const r2Url = 'https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json';
+    function onBibleLoaded(data) {
+      bibleData = data;
+      renderContinueBanner();
+      renderFeaturedPassages();
+      renderBookList();
+    }
+
+    fetch(r2Url)
+      .then((res) => {
+        if (!res.ok) throw new Error('R2 load failed');
+        return res.json();
+      })
+      .then(onBibleLoaded)
+      .catch(() => {
+        fetch('dra.json')
+          .then((res) => {
+            if (!res.ok) throw new Error('Local dra.json failed');
+            return res.json();
+          })
+          .then(onBibleLoaded)
+          .catch(() => {
+            document.getElementById('content').innerHTML =
+              '<div class="status-box" style="color:#fca5a5;">Failed to load Bible database from R2 and local backup.</div>';
+          });
+      });
+
+    // Lightweight Illuminated Sanctuary golden motes (respects reduced motion)
+    (function initSanctuaryCanvas() {
+      const canvas = document.getElementById('sanctuary-canvas');
+      if (!canvas) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+
+      const ctx = canvas.getContext('2d');
+      const motes = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 22; i++) {
+        motes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.2 + Math.random() * 2.2,
+          vy: 0.18 + Math.random() * 0.42,
+          phase: Math.random() * Math.PI * 2,
+          sway: 0.18 + Math.random() * 0.35,
+          alpha: 0.18 + Math.random() * 0.36
+        });
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const isParchment = document.body.classList.contains('parchment');
+        for (const m of motes) {
+          m.y -= m.vy;
+          m.phase += 0.014;
+          m.x += Math.sin(m.phase) * m.sway;
+          if (m.y < -8) {
+            m.y = canvas.height + 8;
+            m.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = isParchment
+            ? `rgba(180, 83, 9, ${m.alpha * 0.65})`
+            : `rgba(253, 224, 71, ${m.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
   </script>
   <script src="nav.js"></script>
 </body>
 </html>
-
-
