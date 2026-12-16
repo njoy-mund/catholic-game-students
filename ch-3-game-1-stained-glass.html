@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 3: Epiphany Stained-Glass Rose Window</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fdf4ff;
+      background: radial-gradient(circle at 50% 10%, #581c87 0%, #1e1b4b 50%, #09071a 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(30, 14, 58, 0.84);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #f9a8d4; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #fbcfe8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #f472b6, #9333ea);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    .cathedral-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: center;
+      background: rgba(17, 10, 38, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    }
+    @media (max-width: 760px) {
+      .cathedral-layout { grid-template-columns: 1fr; text-align: center; }
+    }
+    .window-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    svg#roseSvg { width: 270px; height: 270px; filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.25)); }
+    .petal { transition: fill 0.45s ease, opacity 0.35s ease; cursor: pointer; }
+
+    .clue-panel { display: flex; flex-direction: column; gap: 12px; }
+    .clue-card {
+      background: rgba(49, 18, 84, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+    }
+    .clue-tag { font-size: 0.76rem; font-weight: 800; color: #fde047; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .clue-body { font-size: 1.02rem; line-height: 1.55; color: #fdf4ff; }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .glass-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(244, 114, 182, 0.42);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .glass-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(244, 114, 182, 0.22); }
+    .glass-btn.solved { opacity: 0.45; cursor: default; border-color: #34d399; }
+    .glass-btn.wrong { border-color: #f87171; background: rgba(220, 38, 38, 0.35); }
+    .msg { min-height: 22px; font-weight: 700; color: #fde68a; }
+
+    details.glossary {
+      background: rgba(30, 14, 58, 0.82);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #fde047; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #f9a8d4; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 3 • Incarnation &amp; Infancy</div>
+        <h1>🌹 Epiphany Rose Window</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="panePill">0 / 6 Panes Lit</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Reset Window</button>
+      </div>
+    </div>
+
+    <div class="cathedral-layout">
+      <div class="window-box">
+        <svg id="roseSvg" viewBox="-120 -120 240 240" aria-label="Rose Window Progress"></svg>
+        <div style="font-size:0.82rem; color:#e9d5ff;">Solve all 6 panes to illuminate the Star of Epiphany</div>
+      </div>
+
+      <div class="clue-panel">
+        <div class="clue-card">
+          <div class="clue-tag" id="clueTag">Pane 1 of 6</div>
+          <div class="clue-body" id="clueBody"></div>
+        </div>
+        <div class="choices-grid" id="choicesGrid"></div>
+        <div class="msg" id="msgLine"></div>
+      </div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 3 Vocabulary Sheet (6 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[3];
+    const PANE_COLORS = ['#ec4899', '#38bdf8', '#f59e0b', '#10b981', '#a855f7', '#fb7185'];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function note(f, d = 0.18, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.13, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [];
+    let solved = new Set();
+    let activeIdx = 0;
+
+    function buildSvg() {
+      const svg = document.getElementById('roseSvg');
+      let paths = `<circle cx="0" cy="0" r="108" fill="rgba(15, 23, 42, 0.85)" stroke="#fde047" stroke-width="3"/>`;
+      for (let i = 0; i < 6; i++) {
+        const a1 = ((i * 60 - 90) * Math.PI) / 180;
+        const a2 = (((i + 1) * 60 - 90) * Math.PI) / 180;
+        const x1 = Math.cos(a1) * 98, y1 = Math.sin(a1) * 98;
+        const x2 = Math.cos(a2) * 98, y2 = Math.sin(a2) * 98;
+        paths += `<path id="petal-${i}" class="petal" d="M 0 0 L ${x1.toFixed(1)} ${y1.toFixed(1)} A 98 98 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="rgba(255,255,255,0.08)" stroke="#1e1b4b" stroke-width="3"/>`;
+      }
+      paths += `<polygon points="0,-28 7,-9 27,-9 11,4 17,24 0,12 -17,24 -11,4 -27,-9 -7,-9" fill="#fde047" opacity="0.9"/>`;
+      svg.innerHTML = paths;
+    }
+
+    function init() {
+      queue = shuffle(VOCAB);
+      solved = new Set();
+      activeIdx = 0;
+      buildSvg();
+      renderChoices();
+      showCurrent();
+      document.getElementById('msgLine').textContent = '';
+      document.getElementById('panePill').textContent = `0 / ${VOCAB.length} Panes Lit`;
+    }
+
+    function renderChoices() {
+      const grid = document.getElementById('choicesGrid');
+      grid.innerHTML = '';
+      shuffle(VOCAB).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'glass-btn';
+        b.textContent = item.term;
+        b.dataset.term = item.term;
+        b.onclick = () => pick(b, item);
+        grid.appendChild(b);
+      });
+    }
+
+    function showCurrent() {
+      if (activeIdx >= queue.length) {
+        note(523, 0.16, 0); note(659, 0.16, 0.13); note(784, 0.35, 0.26);
+        document.getElementById('clueTag').textContent = 'CATHEDRAL WINDOW ILLUMINATED!';
+        document.getElementById('clueBody').innerHTML =
+          `<strong style="color:#fde047; font-size:1.15rem;">✨ All 6 Stained-Glass Panes Glow with Light!</strong><br><br>Great job mastering every Chapter 3 vocabulary word.`;
+        return;
+      }
+      document.getElementById('clueTag').textContent = `Stained-Glass Pane ${activeIdx + 1} of ${queue.length}`;
+      document.getElementById('clueBody').textContent = queue[activeIdx].def;
+    }
+
+    function pick(btn, item) {
+      if (activeIdx >= queue.length || solved.has(item.term)) return;
+      const target = queue[activeIdx];
+      if (item.term === target.term) {
+        solved.add(item.term);
+        btn.classList.add('solved');
+        const petal = document.getElementById(`petal-${activeIdx}`);
+        if (petal) petal.setAttribute('fill', PANE_COLORS[activeIdx % PANE_COLORS.length]);
+        note(659, 0.16); note(987, 0.22, 0.1);
+        document.getElementById('msgLine').textContent = `🌈 "${item.term}" illuminated Pane ${activeIdx + 1}!`;
+        activeIdx++;
+        document.getElementById('panePill').textContent = `${solved.size} / ${VOCAB.length} Panes Lit`;
+        setTimeout(() => {
+          document.getElementById('msgLine').textContent = '';
+          showCurrent();
+        }, 550);
+      } else {
+        btn.classList.add('wrong');
+        note(220, 0.2);
+        document.getElementById('msgLine').textContent = `Not "${item.term}" — try another stained-glass piece!`;
+        setTimeout(() => btn.classList.remove('wrong'), 420);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

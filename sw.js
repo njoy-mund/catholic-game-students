@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v10-bible-fix';
+const CACHE_NAME = 'catholic-games-auto-v11-vocab-games';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

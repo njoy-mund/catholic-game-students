@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 2: Covenant Bridge Builder</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ecfdf5;
+      background: radial-gradient(circle at 20% 15%, #065f46 0%, #064e3b 48%, #022c22 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; position: relative; z-index: 2; }
+    .header-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(2, 44, 34, 0.85);
+      border: 1px solid rgba(110, 231, 183, 0.4);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .stat {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.4);
+      color: #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #a7f3d0;
+      border: 1px solid rgba(110, 231, 183, 0.4);
+    }
+
+    /* Visual Covenant Bridge Progress */
+    .bridge-visual {
+      background: rgba(2, 44, 34, 0.75);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .bridge-arches {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0 6px;
+    }
+    .arch-stone {
+      height: 36px;
+      border-radius: 18px 18px 4px 4px;
+      border: 1.5px dashed rgba(167, 243, 208, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: rgba(167, 243, 208, 0.55);
+      transition: all 0.3s ease;
+    }
+    .arch-stone.built {
+      border-style: solid;
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Matching Columns */
+    .match-arena {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 700px) {
+      .match-arena { grid-template-columns: 1fr; }
+      .bridge-arches { gap: 4px; }
+    }
+    .col-box {
+      background: rgba(6, 78, 59, 0.72);
+      border: 1px solid rgba(110, 231, 183, 0.32);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .col-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .tile {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(2, 44, 34, 0.85);
+      border: 1.5px solid rgba(110, 231, 183, 0.3);
+      color: #ecfdf5;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .tile:hover { border-color: #fbbf24; transform: translateY(-2px); }
+    .tile.selected {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.22);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+    .tile.matched {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
+      opacity: 0.65;
+      cursor: default;
+    }
+    .tile.bad {
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.55);
+    }
+    .status-line {
+      text-align: center;
+      min-height: 24px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+    details.glossary {
+      background: rgba(2, 44, 34, 0.82);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #fde68a; }
+    .g-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .g-card {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .g-card strong { color: #fbbf24; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header-card">
+      <div>
+        <div class="badge">Chapter 2 • Fall &amp; Promise of Salvation</div>
+        <h1>🌉 Covenant Bridge Builder</h1>
+      </div>
+      <div class="hud">
+        <span class="stat" id="archStat">0 / 7 Arches Built</span>
+        <span class="stat" id="mistakeStat">Mistakes: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Rebuild Bridge</button>
+      </div>
+    </div>
+
+    <div class="bridge-visual">
+      <div style="font-size:0.86rem; color:#a7f3d0; font-weight:700;">
+        Old Testament Promise ➔ Match Definitions to Terms to Build Each Stone Arch ➔ New Covenant Fulfillment
+      </div>
+      <div class="bridge-arches" id="bridgeArches"></div>
+    </div>
+
+    <div class="status-line" id="statusLine">Step 1: Tap a definition on the left, then tap its matching term on the right!</div>
+
+    <div class="match-arena" id="arena">
+      <div class="col-box">
+        <div class="col-title">📜 Definitions (Old &amp; New Covenant Clues)</div>
+        <div id="defCol" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="col-box">
+        <div class="col-title">🪨 Bridge Keystones (Terms)</div>
+        <div id="termCol" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 2 Vocabulary Sheet (7 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[2];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function tone(freq, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let selectedDef = null;
+    let selectedTerm = null;
+    let builtCount = 0;
+    let mistakes = 0;
+
+    function init() {
+      selectedDef = null;
+      selectedTerm = null;
+      builtCount = 0;
+      mistakes = 0;
+      document.getElementById('archStat').textContent = `0 / ${VOCAB.length} Arches Built`;
+      document.getElementById('mistakeStat').textContent = 'Mistakes: 0';
+      document.getElementById('statusLine').textContent = 'Tap a definition on the left and its matching keystone term on the right!';
+
+      const arches = document.getElementById('bridgeArches');
+      arches.innerHTML = VOCAB.map((_, i) => `<div class="arch-stone" id="arch-${i}">Arch ${i + 1}</div>`).join('');
+
+      const defCol = document.getElementById('defCol');
+      const termCol = document.getElementById('termCol');
+      defCol.innerHTML = '';
+      termCol.innerHTML = '';
+
+      shuffle(VOCAB).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile';
+        b.textContent = item.def;
+        b.dataset.term = item.term;
+        b.onclick = () => pickDef(b);
+        defCol.appendChild(b);
+      });
+
+      shuffle(VOCAB).forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tile';
+        b.style.fontWeight = '800';
+        b.textContent = '🪨 ' + item.term;
+        b.dataset.term = item.term;
+        b.onclick = () => pickTerm(b);
+        termCol.appendChild(b);
+      });
+    }
+
+    function pickDef(btn) {
+      if (btn.classList.contains('matched')) return;
+      document.querySelectorAll('#defCol .tile.selected').forEach(el => el.classList.remove('selected'));
+      selectedDef = btn;
+      btn.classList.add('selected');
+      tone(440, 0.09);
+      tryMatch();
+    }
+
+    function pickTerm(btn) {
+      if (btn.classList.contains('matched')) return;
+      document.querySelectorAll('#termCol .tile.selected').forEach(el => el.classList.remove('selected'));
+      selectedTerm = btn;
+      btn.classList.add('selected');
+      tone(520, 0.09);
+      tryMatch();
+    }
+
+    function tryMatch() {
+      if (!selectedDef || !selectedTerm) return;
+      const d = selectedDef, t = selectedTerm;
+      selectedDef = null;
+      selectedTerm = null;
+      d.classList.remove('selected');
+      t.classList.remove('selected');
+
+      if (d.dataset.term === t.dataset.term) {
+        d.classList.add('matched');
+        t.classList.add('matched');
+        const arch = document.getElementById(`arch-${builtCount}`);
+        if (arch) {
+          arch.classList.add('built');
+          arch.textContent = '✓';
+        }
+        builtCount++;
+        tone(587, 0.14); tone(880, 0.2, 0.1);
+        document.getElementById('archStat').textContent = `${builtCount} / ${VOCAB.length} Arches Built`;
+        document.getElementById('statusLine').textContent =
+          builtCount === VOCAB.length
+            ? `🎉 Covenant Bridge Complete! You forged all ${VOCAB.length} arches with ${mistakes} mistake(s).`
+            : `✨ Matched "${d.dataset.term}"! Arch ${builtCount} locked into place.`;
+        if (builtCount === VOCAB.length) {
+          tone(523, 0.15, 0); tone(659, 0.15, 0.12); tone(784, 0.3, 0.24);
+        }
+      } else {
+        mistakes++;
+        document.getElementById('mistakeStat').textContent = `Mistakes: ${mistakes}`;
+        d.classList.add('bad');
+        t.classList.add('bad');
+        tone(210, 0.22);
+        document.getElementById('statusLine').textContent = 'Not a match—read the clue carefully and try another pair!';
+        setTimeout(() => { d.classList.remove('bad'); t.classList.remove('bad'); }, 450);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

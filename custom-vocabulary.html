@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapter 9 Vocabulary Challenge</title>
-  <link rel="stylesheet" href="nav.css">
+<title>Complete &amp; Custom Vocabulary Studio (Chapters 1–9)</title>
+<link rel="stylesheet" href="nav.css">
 <style>
   :root {
     --bg-dark: #0f172a;
-    --bg-card: rgba(30, 41, 59, 0.88);
+    --bg-card: rgba(30, 41, 59, 0.9);
     --gold: #f59e0b;
     --gold-light: #fcd34d;
     --text-main: #f8fafc;
@@ -25,13 +25,13 @@
     overflow-x: hidden;
     display: flex;
     justify-content: center;
-    align-items: center;
-    padding: 64px 20px 20px;
+    align-items: flex-start;
+    padding: 70px 18px 40px;
     position: relative;
   }
   .bg-canvas {
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
@@ -40,39 +40,27 @@
     position: absolute;
     border-radius: 50%;
     filter: blur(55px);
-    opacity: 0.45;
+    opacity: 0.42;
     animation: floatOrb 16s infinite alternate ease-in-out;
   }
   .orb-1 { width: 320px; height: 320px; background: #4f46e5; top: -60px; left: -60px; }
   .orb-2 { width: 380px; height: 380px; background: #b45309; bottom: -80px; right: -80px; animation-delay: -5s; }
   .orb-3 { width: 250px; height: 250px; background: #0284c7; top: 45%; left: 55%; animation-delay: -10s; }
-  .particle {
-    position: absolute;
-    bottom: -20px;
-    background: radial-gradient(circle, #fde68a, transparent);
-    border-radius: 50%;
-    animation: riseUp linear infinite;
-  }
   @keyframes floatOrb {
     0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(45px, 35px) scale(1.15); }
+    100% { transform: translate(40px, 30px) scale(1.12); }
   }
-  @keyframes riseUp {
-    0% { transform: translateY(0) scale(1); opacity: 0; }
-    20% { opacity: 0.8; }
-    80% { opacity: 0.6; }
-    100% { transform: translateY(-105vh) scale(0.3); opacity: 0; }
-  }
+
   .container {
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 780px;
+    max-width: 860px;
     background: var(--bg-card);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(251, 191, 36, 0.25);
-    border-radius: 20px;
-    padding: 28px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 22px;
+    padding: 26px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   }
   header {
@@ -83,24 +71,27 @@
     gap: 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     padding-bottom: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
-  h1 { font-size: 1.5rem; color: var(--gold-light); letter-spacing: 0.4px; }
-  .hud { display: flex; gap: 14px; align-items: center; font-weight: 600; font-size: 0.95rem; }
+  h1 { font-size: 1.5rem; color: var(--gold-light); letter-spacing: 0.3px; }
+  .sub-note { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+  .hud { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 0.9rem; }
   .badge {
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     padding: 6px 12px;
     border-radius: 10px;
   }
+
   .btn {
     background: linear-gradient(135deg, var(--gold), #d97706);
     color: #0f172a;
     border: none;
-    padding: 10px 18px;
+    padding: 10px 16px;
     border-radius: 10px;
     font-weight: 700;
     cursor: pointer;
+    font-size: 0.92rem;
     transition: transform 0.15s, box-shadow 0.15s;
   }
   .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4); }
@@ -110,44 +101,122 @@
     border: 1px solid rgba(56, 189, 248, 0.4);
   }
   .hidden { display: none !important; }
-  .flashcard-wrap { perspective: 1000px; margin: 18px 0; }
+
+  /* Mode & Chapter Selector Panel */
+  .deck-panel {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    color: #0f172a;
+    border-color: transparent;
+  }
+
+  .chapter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ch-chip {
+    background: rgba(30, 41, 59, 0.9);
+    color: #e2e8f0;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ch-chip.selected {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fde047;
+    color: #fef08a;
+  }
+  .deck-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #fde68a;
+    font-weight: 600;
+  }
+
+  .flashcard-wrap { perspective: 1000px; margin: 16px 0; }
   .flashcard {
     width: 100%;
-    min-height: 210px;
-    background: rgba(15, 23, 42, 0.85);
+    min-height: 200px;
+    background: rgba(15, 23, 42, 0.86);
     border: 1px solid rgba(251, 191, 36, 0.35);
     border-radius: 16px;
-    padding: 28px;
+    padding: 26px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
     cursor: pointer;
-    transition: transform 0.3s, border-color 0.3s;
+    transition: transform 0.25s, border-color 0.25s;
   }
-  .flashcard:hover { border-color: var(--gold-light); transform: scale(1.01); }
-  .fc-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); margin-bottom: 10px; }
-  .fc-content { font-size: 1.35rem; line-height: 1.55; }
-  .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .flashcard:hover { border-color: var(--gold-light); transform: scale(1.008); }
+  .fc-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
+  .fc-content { font-size: 1.28rem; line-height: 1.55; }
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
   .question-box {
-    background: rgba(15, 23, 42, 0.75);
+    background: rgba(15, 23, 42, 0.78);
     border-left: 4px solid var(--gold);
     padding: 20px;
     border-radius: 12px;
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     line-height: 1.55;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
-  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .q-ch-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0f172a;
+    background: #fde047;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
   .option-btn {
     background: rgba(30, 41, 59, 0.95);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--text-main);
-    padding: 15px 18px;
+    padding: 14px 16px;
     border-radius: 12px;
     text-align: left;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
@@ -155,6 +224,7 @@
   .option-btn:hover { background: rgba(51, 65, 85, 0.95); border-color: var(--gold); }
   .option-btn.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--success); color: #6ee7b7; }
   .option-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); color: #fca5a5; }
+
   .overlay {
     position: fixed;
     inset: 0;
@@ -176,10 +246,15 @@
   }
   .countdown { font-size: 3rem; font-weight: 800; color: var(--gold-light); margin: 14px 0; }
   .status-msg { min-height: 24px; margin-top: 12px; font-weight: 600; color: var(--gold-light); text-align: center; }
+
+  @media (max-width: 640px) {
+    .container { padding: 18px; }
+    .fc-content { font-size: 1.08rem; }
+  }
 </style>
 </head>
 <body>
-<div class="bg-canvas" id="bgCanvas">
+<div class="bg-canvas" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <div class="orb orb-3"></div>
@@ -187,7 +262,10 @@
 
 <div class="container">
   <header>
-    <h1>Chapter 9 Vocabulary</h1>
+    <div>
+      <h1 id="pageTitle">Chapters 1–9 Vocabulary Hub</h1>
+      <p class="sub-note" id="pageSub">Play the complete 72-term review, study part by part (any chapter 1–9), or load custom teacher words.</p>
+    </div>
     <div class="hud">
       <button class="btn btn-secondary" id="soundToggle">Sound: ON</button>
       <div class="badge hidden" id="timerBadge">Time: 0.0s</div>
@@ -195,41 +273,73 @@
     </div>
   </header>
 
+  <section class="deck-panel" id="deckPanel">
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" id="modeCompleteBtn">🌟 Complete Vocabulary (Ch 1–9 • All 72)</button>
+      <button type="button" class="mode-btn" id="modePartsBtn">📚 Part by Part (Choose Chapters)</button>
+      <button type="button" class="mode-btn hidden" id="modeCustomBtn">✏️ Custom Teacher Set</button>
+    </div>
+
+    <div id="partSelector" class="hidden">
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">
+        Tap one or more chapters below to build your practice deck:
+      </div>
+      <div class="chapter-chips" id="chapterChips"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="mode-btn" onclick="selectPreset([1,2,3])">Ch 1–3</button>
+        <button type="button" class="mode-btn" onclick="selectPreset([4,5,6])">Ch 4–6</button>
+        <button type="button" class="mode-btn" onclick="selectPreset([7,8,9])">Ch 7–9</button>
+        <button type="button" class="mode-btn" onclick="selectPreset([1,2,3,4,5,6,7,8,9])">Select All</button>
+      </div>
+    </div>
+
+    <div class="deck-summary">
+      <span id="deckInfo">Active Deck: Complete Vocabulary (72 terms across Chapters 1–9)</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="quick15Btn">⚡ Quick 15-Term Quiz</button>
+        <button type="button" class="btn" id="fullQuizBtn">▶ Play Full Selected Deck</button>
+      </div>
+    </div>
+  </section>
+
   <section id="studyStage">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <p style="color:var(--text-muted);">Stage 1: Click the card to flip between term and definition.</p>
-      <button class="btn" id="skipToGameBtn">Skip to Game &rarr;</button>
+      <p style="color:var(--text-muted);">Stage 1: Tap the flashcard to flip between term and definition.</p>
+      <button class="btn" id="skipToGameBtn">Skip to Quiz &rarr;</button>
     </div>
     <div class="flashcard-wrap">
       <div class="flashcard" id="flashcard">
-        <div class="fc-label" id="fcSide">TERM (1 / 12)</div>
+        <div class="fc-label" id="fcSide">TERM</div>
         <div class="fc-content" id="fcText"></div>
       </div>
     </div>
     <div class="controls">
       <button class="btn btn-secondary" id="prevCardBtn">&larr; Previous</button>
-      <span id="cardCounter" style="color:var(--text-muted); font-weight:600;">Card 1 of 12</span>
+      <span id="cardCounter" style="color:var(--text-muted); font-weight:600;">Card 1</span>
       <button class="btn btn-secondary" id="nextCardBtn">Next &rarr;</button>
     </div>
-    <div style="text-align:center; margin-top:22px;">
-      <button class="btn" id="startGameBtn" style="font-size:1.05rem; padding:12px 26px;">Start Timed Quiz Challenge</button>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn" id="startGameBtn" style="font-size:1.02rem; padding:12px 26px;">Start Timed Quiz Challenge</button>
     </div>
   </section>
 
   <section id="gameStage" class="hidden">
-    <div style="display:flex; justify-content:space-between; margin-bottom:10px; color:var(--text-muted); font-weight:600;">
-      <span id="progressText">Question 1 of 12</span>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; color:var(--text-muted); font-weight:600;">
+      <span id="progressText">Question 1</span>
       <span>Single-click only! Multi-clicking triggers a penalty.</span>
     </div>
-    <div class="question-box" id="questionText"></div>
+    <div class="question-box" id="questionBox">
+      <div class="q-ch-tag hidden" id="qChapterTag"></div>
+      <div id="questionText"></div>
+    </div>
     <div class="options-grid" id="optionsGrid"></div>
     <div class="status-msg" id="feedbackMsg"></div>
   </section>
 
   <section id="winStage" class="hidden" style="text-align:center; padding:16px 0;">
     <h2 style="font-size:2rem; color:var(--success); margin-bottom:10px;">Challenge Completed!</h2>
-    <p style="font-size:1.15rem; color:var(--text-muted); margin-bottom:18px;">You matched all 12 Chapter 9 vocabulary terms.</p>
-    <div class="badge" style="display:inline-block; font-size:1.4rem; padding:12px 24px; margin-bottom:22px;" id="finalTimeText">Total Time: 0.0s</div>
+    <p id="winMsg" style="font-size:1.12rem; color:var(--text-muted); margin-bottom:18px;"></p>
+    <div class="badge" style="display:inline-block; font-size:1.3rem; padding:12px 24px; margin-bottom:22px;" id="finalTimeText">Total Time: 0.0s</div>
     <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
       <button class="btn btn-secondary" id="backToStudyBtn">Review Flashcards</button>
       <button class="btn" id="playAgainBtn">Play Again (New Order)</button>
@@ -246,64 +356,76 @@
     <button class="btn hidden" id="restartAfterPenaltyBtn">Restart Game</button>
   </div>
 </div>
-<script>
-const DEFAULT_VOCAB = [
-  { term: "Blessed Sacrament", def: "The name given to the Holy Eucharist, especially the consecrated elements reserved in the tabernacle for adoration, or for the sick." },
-  { term: "contemplative prayer", def: "Wordless prayer wherein a person's mind and heart rest in God's goodness and majesty." },
-  { term: "contrition", def: "Heartfelt sorrow and aversion for sins committed along with the intention of sinning no more; necessary for receiving the Sacrament of Penance." },
-  { term: "icon", def: "A holy image you gaze at, putting yourself in the presence of the holy person or mystery it portrays." },
-  { term: "Jesus Prayer", def: "A short, formulaic prayer to Jesus or about Jesus that is said repeatedly, originating with the Desert Fathers in the fifth century." },
-  { term: "lectio divina", def: "Literally 'sacred reading'; a prayerful way to read the Bible or other sacred writings." },
-  { term: "litany", def: "From the Greek word litaneia meaning 'prayer or supplication,' a form of prayer used in liturgies that includes prayers with responses." },
-  { term: "Liturgy of the Hours", def: "The official daily prayer of the Church, also known as the Divine Office, consisting of prayers, Scripture, and reflections throughout the day." },
-  { term: "monasticism", def: "A way of Christian life that stresses communal worship along with private prayer, silence, poverty, chastity, and obedience." },
-  { term: "novena", def: "From the Latin word for 'nine,' a set of prayers prayed over nine days in order to obtain special graces or petition for intentions." },
-  { term: "Psalter", def: "A name for the Book of Psalms or a collection of psalms for liturgical or devotional use." },
-  { term: "votive candle", def: "A prayer candle typically placed before a statue of Jesus, the Virgin Mary, or a saint and lit for a prayer intention." }
-];
 
-// Load custom teacher vocabulary from URL if present, otherwise use default
-let VOCAB = DEFAULT_VOCAB;
+<button id="teacherCustomizeBtn" style="position:fixed; top:16px; right:16px; z-index:9999; padding:10px 16px; background:linear-gradient(135deg,#1e293b,#0f172a); color:#ffd700; border:2px solid #ffd700; border-radius:10px; font-family:system-ui,sans-serif; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+  ✏️ Teacher: Custom Words
+</button>
+
+<div id="teacherModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#1e293b; color:#f8fafc; border:2px solid #ffd700; border-radius:16px; max-width:520px; width:100%; padding:24px; font-family:system-ui,sans-serif; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+    <h2 style="margin-top:0; color:#ffd700; font-size:20px;">Create Custom Vocabulary Game</h2>
+    <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:4px;">Lesson / Chapter Title (Optional):</label>
+    <input id="customTitleInput" type="text" placeholder="e.g., Chapter 4: The Sacraments" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; font-size:14px; margin-bottom:12px;" />
+
+    <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:4px;">Enter one <strong>Term - Definition</strong> per line (at least 4 words recommended):</label>
+    <textarea id="customWordsInput" rows="7" placeholder="Grace - Free and undeserved help from God&#10;Eucharist - Source and summit of Christian life&#10;Amen - So be it; truly&#10;Contrition - Heartfelt sorrow for sins committed" style="width:100%; box-sizing:border-box; padding:12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; font-size:14px; margin-bottom:14px;"></textarea>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button id="generateLinkBtn" style="flex:1; padding:10px 14px; background:#ffd700; color:#0f172a; border:none; border-radius:8px; font-weight:700; cursor:pointer;">
+        🔗 Copy Student Link
+      </button>
+      <button id="previewCustomBtn" style="padding:10px 14px; background:#334155; color:#fff; border:1px solid #64748b; border-radius:8px; font-weight:600; cursor:pointer;">
+        ▶ Play Now
+      </button>
+      <button id="closeModalBtn" style="padding:10px 14px; background:transparent; color:#949498; border:none; cursor:pointer;">
+        Cancel
+      </button>
+    </div>
+    <p id="copyStatus" style="margin-top:12px; font-size:13px; color:#4ade80; display:none;">
+      ✅ Link copied! Paste it into Google Classroom or send it to your students.
+    </p>
+  </div>
+</div>
+
+<script src="vocab-data.js"></script>
+<script>
+const ALL_CHAPTERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+let selectedChapters = new Set(ALL_CHAPTERS);
+let activeMode = "complete"; // 'complete' | 'parts' | 'custom'
+let CUSTOM_WORDS = null;
 let CUSTOM_TITLE = "";
+let VOCAB = window.getChaptersVocab(ALL_CHAPTERS);
+
+// Check for ?custom= teacher link
 try {
   const params = new URLSearchParams(window.location.search);
   const encoded = params.get("custom");
   if (encoded) {
     const parsed = JSON.parse(decodeURIComponent(atob(encoded)));
     if (Array.isArray(parsed.words) && parsed.words.length > 0) {
-      VOCAB = parsed.words;
-      CUSTOM_TITLE = parsed.title || "";
+      CUSTOM_WORDS = parsed.words;
+      CUSTOM_TITLE = parsed.title || "Custom Vocabulary";
+      activeMode = "custom";
+      VOCAB = CUSTOM_WORDS;
     }
   }
 } catch (e) {
   console.error("Could not load custom words:", e);
 }
 
-// Create floating background light particles
-const bgCanvas = document.getElementById("bgCanvas");
-for (let i = 0; i < 28; i++) {
-  const p = document.createElement("div");
-  p.className = "particle";
-  const size = Math.random() * 8 + 4;
-  p.style.width = size + "px";
-  p.style.height = size + "px";
-  p.style.left = Math.random() * 100 + "%";
-  p.style.animationDuration = (Math.random() * 10 + 8) + "s";
-  p.style.animationDelay = (Math.random() * 10) + "s";
-  bgCanvas.appendChild(p);
-}
-
-// Web Audio API Sound Effects
+// Sound effects
 let soundEnabled = true;
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
 function playTone(freq, type, duration, delay = 0) {
-  if (!soundEnabled) return;
+  if (!soundEnabled || !AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
   if (audioCtx.state === "suspended") audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-  gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
@@ -311,11 +433,11 @@ function playTone(freq, type, duration, delay = 0) {
   osc.stop(audioCtx.currentTime + delay + duration);
 }
 const sfx = {
-  flip: () => playTone(520, "sine", 0.12),
-  correct: () => { playTone(587.33, "triangle", 0.15); playTone(880, "triangle", 0.25, 0.12); },
-  warn: () => { playTone(260, "sawtooth", 0.2); playTone(210, "sawtooth", 0.25, 0.15); },
-  gameover: () => { playTone(220, "sawtooth", 0.25); playTone(185, "sawtooth", 0.25, 0.2); playTone(140, "sawtooth", 0.45, 0.4); },
-  win: () => { playTone(523.25, "triangle", 0.15); playTone(659.25, "triangle", 0.15, 0.14); playTone(783.99, "triangle", 0.15, 0.28); playTone(1046.5, "triangle", 0.35, 0.42); }
+  flip: () => playTone(520, "sine", 0.11),
+  correct: () => { playTone(587.33, "triangle", 0.14); playTone(880, "triangle", 0.22, 0.11); },
+  warn: () => { playTone(260, "sawtooth", 0.18); playTone(210, "sawtooth", 0.22, 0.14); },
+  gameover: () => { playTone(220, "sawtooth", 0.25); playTone(185, "sawtooth", 0.25, 0.2); playTone(140, "sawtooth", 0.4, 0.4); },
+  win: () => { playTone(523.25, "triangle", 0.15); playTone(659.25, "triangle", 0.15, 0.13); playTone(783.99, "triangle", 0.15, 0.26); playTone(1046.5, "triangle", 0.35, 0.39); }
 };
 
 document.getElementById("soundToggle").onclick = (e) => {
@@ -323,19 +445,95 @@ document.getElementById("soundToggle").onclick = (e) => {
   e.target.textContent = "Sound: " + (soundEnabled ? "ON" : "OFF");
 };
 
+// Mode & Chapter Chips setup
+function renderChapterChips() {
+  const box = document.getElementById("chapterChips");
+  box.innerHTML = "";
+  ALL_CHAPTERS.forEach(ch => {
+    const count = (window.CHAPTER_VOCAB[ch] || []).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ch-chip" + (selectedChapters.has(ch) ? " selected" : "");
+    btn.textContent = `Ch ${ch} (${count})`;
+    btn.onclick = () => {
+      if (selectedChapters.has(ch) && selectedChapters.size === 1) return; // keep at least 1
+      if (selectedChapters.has(ch)) selectedChapters.delete(ch);
+      else selectedChapters.add(ch);
+      renderChapterChips();
+      syncDeck();
+    };
+    box.appendChild(btn);
+  });
+}
+
+window.selectPreset = function (arr) {
+  selectedChapters = new Set(arr);
+  renderChapterChips();
+  syncDeck();
+};
+
+function syncDeck() {
+  const modeComplete = document.getElementById("modeCompleteBtn");
+  const modeParts = document.getElementById("modePartsBtn");
+  const modeCustom = document.getElementById("modeCustomBtn");
+  const partSelector = document.getElementById("partSelector");
+
+  modeComplete.classList.toggle("active", activeMode === "complete");
+  modeParts.classList.toggle("active", activeMode === "parts");
+  modeCustom.classList.toggle("active", activeMode === "custom");
+  partSelector.classList.toggle("hidden", activeMode !== "parts");
+
+  if (activeMode === "custom" && CUSTOM_WORDS) {
+    VOCAB = CUSTOM_WORDS;
+    document.getElementById("pageTitle").textContent = CUSTOM_TITLE;
+    document.getElementById("deckInfo").textContent = `Active Deck: ${CUSTOM_TITLE} (${VOCAB.length} terms)`;
+  } else if (activeMode === "complete") {
+    VOCAB = window.getChaptersVocab(ALL_CHAPTERS);
+    document.getElementById("pageTitle").textContent = "Chapters 1–9 Vocabulary Hub";
+    document.getElementById("deckInfo").textContent = `Active Deck: Complete Vocabulary (${VOCAB.length} terms across Chapters 1–9)`;
+  } else {
+    const sorted = Array.from(selectedChapters).sort((a, b) => a - b);
+    VOCAB = window.getChaptersVocab(sorted);
+    const label = sorted.map(c => "Ch " + c).join(", ");
+    document.getElementById("pageTitle").textContent = `Vocabulary Practice (${label})`;
+    document.getElementById("deckInfo").textContent = `Active Deck: ${label} (${VOCAB.length} terms)`;
+  }
+
+  document.getElementById("quick15Btn").classList.toggle("hidden", VOCAB.length <= 15);
+  cardIdx = 0;
+  showingDef = false;
+  renderCard();
+}
+
+document.getElementById("modeCompleteBtn").onclick = () => { activeMode = "complete"; syncDeck(); };
+document.getElementById("modePartsBtn").onclick = () => {
+  if (activeMode !== "parts" && selectedChapters.size === ALL_CHAPTERS.length) {
+    selectedChapters = new Set([1]); // start Part by Part focused on Chapter 1
+  }
+  activeMode = "parts";
+  renderChapterChips();
+  syncDeck();
+};
+if (CUSTOM_WORDS) {
+  const customTab = document.getElementById("modeCustomBtn");
+  customTab.classList.remove("hidden");
+  customTab.onclick = () => { activeMode = "custom"; syncDeck(); };
+}
+
 // Flashcards Logic
 let cardIdx = 0;
 let showingDef = false;
 function renderCard() {
+  if (!VOCAB.length) return;
   const item = VOCAB[cardIdx];
-  document.getElementById("fcSide").textContent = (showingDef ? "DEFINITION" : "TERM") + ` (${cardIdx + 1} / ${VOCAB.length})`;
+  const chNote = item.chapterShort ? ` • ${item.chapterShort}` : "";
+  document.getElementById("fcSide").textContent = `${showingDef ? "DEFINITION" : "TERM"}${chNote} (${cardIdx + 1} / ${VOCAB.length})`;
   document.getElementById("fcText").textContent = showingDef ? item.def : item.term;
   document.getElementById("cardCounter").textContent = `Card ${cardIdx + 1} of ${VOCAB.length}`;
 }
 document.getElementById("flashcard").onclick = () => { showingDef = !showingDef; sfx.flip(); renderCard(); };
 document.getElementById("prevCardBtn").onclick = () => { cardIdx = (cardIdx - 1 + VOCAB.length) % VOCAB.length; showingDef = false; sfx.flip(); renderCard(); };
 document.getElementById("nextCardBtn").onclick = () => { cardIdx = (cardIdx + 1) % VOCAB.length; showingDef = false; sfx.flip(); renderCard(); };
-renderCard();
 
 // Game State & Strict Single-Click + Penalty Logic
 let questions = [];
@@ -346,18 +544,20 @@ let gameActive = false;
 let startTime = 0;
 let timerInterval = null;
 let penaltyInterval = null;
+let lastQuizLimit = null;
 
-function shuffle(arr) {
-  return [...arr].sort(() => Math.random() - 0.5);
-}
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
-function startGame() {
-  questions = shuffle(VOCAB);
+function startGame(limit = null) {
+  lastQuizLimit = limit;
+  const pool = shuffle(VOCAB);
+  questions = (limit && pool.length > limit) ? pool.slice(0, limit) : pool;
   currentQ = 0;
   freeMistakes = 2;
   lockedForQuestion = false;
   gameActive = true;
 
+  document.getElementById("deckPanel").classList.add("hidden");
   document.getElementById("studyStage").classList.add("hidden");
   document.getElementById("winStage").classList.add("hidden");
   document.getElementById("penaltyOverlay").classList.add("hidden");
@@ -412,7 +612,24 @@ function renderQuestion() {
   document.getElementById("progressText").textContent = `Question ${currentQ + 1} of ${questions.length}`;
   document.getElementById("questionText").textContent = q.def;
 
-  const distractors = shuffle(VOCAB.filter(v => v.term !== q.term)).slice(0, 3);
+  const chTag = document.getElementById("qChapterTag");
+  if (q.chapterShort) {
+    chTag.textContent = q.chapterShort;
+    chTag.classList.remove("hidden");
+  } else {
+    chTag.classList.add("hidden");
+  }
+
+  // Deduplicate distractor terms (e.g., justification appears in Ch 3 & Ch 5)
+  const seen = new Set([q.term]);
+  const distractors = [];
+  for (const item of shuffle(VOCAB)) {
+    if (!seen.has(item.term)) {
+      seen.add(item.term);
+      distractors.push(item);
+      if (distractors.length === 3) break;
+    }
+  }
   const choices = shuffle([q, ...distractors]);
   const grid = document.getElementById("optionsGrid");
   grid.innerHTML = "";
@@ -428,13 +645,10 @@ function renderQuestion() {
 
 function handleAnswer(btn, isCorrect) {
   if (!gameActive) return;
-
-  // Detect rapid multi-click while transitioning
   if (lockedForQuestion) {
     triggerPenalty("Multi-click detected! Only one click is allowed per question.");
     return;
   }
-
   lockedForQuestion = true;
 
   if (isCorrect) {
@@ -444,12 +658,9 @@ function handleAnswer(btn, isCorrect) {
     setTimeout(() => {
       if (!gameActive) return;
       currentQ++;
-      if (currentQ >= questions.length) {
-        finishGame();
-      } else {
-        renderQuestion();
-      }
-    }, 650);
+      if (currentQ >= questions.length) finishGame();
+      else renderQuestion();
+    }, 600);
   } else {
     btn.classList.add("wrong");
     if (freeMistakes > 0) {
@@ -461,7 +672,7 @@ function handleAnswer(btn, isCorrect) {
         if (!gameActive) return;
         btn.classList.remove("wrong");
         lockedForQuestion = false;
-      }, 650);
+      }, 600);
     } else {
       triggerPenalty("3rd mistake made! No free mistakes remaining.");
     }
@@ -475,109 +686,70 @@ function finishGame() {
   const totalTime = ((performance.now() - startTime) / 1000).toFixed(1);
   document.getElementById("gameStage").classList.add("hidden");
   document.getElementById("winStage").classList.remove("hidden");
+  document.getElementById("winMsg").textContent = `You matched all ${questions.length} vocabulary terms!`;
   document.getElementById("finalTimeText").textContent = `Total Time Used: ${totalTime} seconds`;
 }
 
-document.getElementById("skipToGameBtn").onclick = startGame;
-document.getElementById("startGameBtn").onclick = startGame;
-document.getElementById("playAgainBtn").onclick = startGame;
-document.getElementById("restartAfterPenaltyBtn").onclick = startGame;
+document.getElementById("skipToGameBtn").onclick = () => startGame(null);
+document.getElementById("startGameBtn").onclick = () => startGame(null);
+document.getElementById("fullQuizBtn").onclick = () => startGame(null);
+document.getElementById("quick15Btn").onclick = () => startGame(15);
+document.getElementById("playAgainBtn").onclick = () => startGame(lastQuizLimit);
+document.getElementById("restartAfterPenaltyBtn").onclick = () => startGame(lastQuizLimit);
 document.getElementById("backToStudyBtn").onclick = () => {
   document.getElementById("winStage").classList.add("hidden");
   document.getElementById("timerBadge").classList.add("hidden");
   document.getElementById("livesBadge").classList.add("hidden");
+  document.getElementById("deckPanel").classList.remove("hidden");
   document.getElementById("studyStage").classList.remove("hidden");
 };
+
+// Teacher Custom Words Modal
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("teacherModal");
+  const openBtn = document.getElementById("teacherCustomizeBtn");
+  const closeBtn = document.getElementById("closeModalBtn");
+  const titleInput = document.getElementById("customTitleInput");
+  const wordsInput = document.getElementById("customWordsInput");
+  const copyBtn = document.getElementById("generateLinkBtn");
+  const playBtn = document.getElementById("previewCustomBtn");
+  const status = document.getElementById("copyStatus");
+
+  openBtn.onclick = () => { modal.style.display = "flex"; status.style.display = "none"; };
+  closeBtn.onclick = () => { modal.style.display = "none"; };
+
+  function buildCustomUrl() {
+    const lines = wordsInput.value.split("\n").map(l => l.trim()).filter(l => l.includes("-"));
+    if (lines.length < 2) {
+      alert("Please enter at least 2 lines in the format: Term - Definition");
+      return null;
+    }
+    const words = lines.map(line => {
+      const idx = line.indexOf("-");
+      return { term: line.slice(0, idx).trim(), def: line.slice(idx + 1).trim() };
+    });
+    const payload = { title: titleInput.value.trim(), words };
+    const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+    const url = new URL(window.location.href);
+    url.searchParams.set("custom", encoded);
+    return url.toString();
+  }
+
+  copyBtn.onclick = () => {
+    const shareUrl = buildCustomUrl();
+    if (!shareUrl) return;
+    navigator.clipboard.writeText(shareUrl).then(() => { status.style.display = "block"; });
+  };
+
+  playBtn.onclick = () => {
+    const shareUrl = buildCustomUrl();
+    if (shareUrl) window.location.href = shareUrl;
+  };
+});
+
+renderChapterChips();
+syncDeck();
 </script>
-  <button id="teacherCustomizeBtn" style="position:fixed; top:16px; right:16px; z-index:9999; padding:10px 16px; background:linear-gradient(135deg,#1e293b,#0f172a); color:#ffd700; border:2px solid #ffd700; border-radius:10px; font-family:system-ui,sans-serif; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.25);">
-  ✏️ Teacher: Custom Words
-</button>
-
-<div id="teacherModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:10000; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#1e293b; color:#f8fafc; border:2px solid #ffd700; border-radius:16px; max-width:520px; width:100%; padding:24px; font-family:system-ui,sans-serif; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
-    <h2 style="margin-top:0; color:#ffd700; font-size:20px;">Create Custom Vocabulary Game</h2>
-    <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:4px;">Lesson / Chapter Title (Optional):</label>
-    <input id="customTitleInput" type="text" placeholder="e.g., Chapter 4: The Sacraments" style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; font-size:14px; margin-bottom:12px;" />
-    
-    <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:4px;">Enter one <strong>Term - Definition</strong> per line (at least 4 words recommended):</label>
-    <textarea id="customWordsInput" rows="7" placeholder="Grace - Free and undeserved help from God&#10;Eucharist - Source and summit of Christian life&#10;Amen - So be it; truly&#10;Contrition - Heartfelt sorrow for sins committed" style="width:100%; box-sizing:border-box; padding:12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; font-size:14px; margin-bottom:14px;"></textarea>
-    
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button id="generateLinkBtn" style="flex:1; padding:10px 14px; background:#ffd700; color:#0f172a; border:none; border-radius:8px; font-weight:700; cursor:pointer;">
-        🔗 Copy Student Link
-      </button>
-      <button id="previewCustomBtn" style="padding:10px 14px; background:#334155; color:#fff; border:1px solid #64748b; border-radius:8px; font-weight:600; cursor:pointer;">
-        ▶ Play Now
-      </button>
-      <button id="closeModalBtn" style="padding:10px 14px; background:transparent; color:#949498; border:none; cursor:pointer;">
-        Cancel
-      </button>
-    </div>
-    <p id="copyStatus" style="margin-top:12px; font-size:13px; color:#4ade80; display:none;">
-      ✅ Link copied! Paste it into Google Classroom or send it to your students.
-    </p>
-  </div>
-</div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    // Update title and win count if custom vocabulary is active
-    if (CUSTOM_TITLE) {
-      const h1 = document.querySelector("h1");
-      if (h1) h1.textContent = CUSTOM_TITLE;
-    }
-    const winMsg = document.querySelector("#winStage p");
-    if (winMsg) {
-      winMsg.textContent = `You matched all ${VOCAB.length} vocabulary terms!`;
-    }
-
-    const modal = document.getElementById("teacherModal");
-    const openBtn = document.getElementById("teacherCustomizeBtn");
-    const closeBtn = document.getElementById("closeModalBtn");
-    const titleInput = document.getElementById("customTitleInput");
-    const wordsInput = document.getElementById("customWordsInput");
-    const copyBtn = document.getElementById("generateLinkBtn");
-    const playBtn = document.getElementById("previewCustomBtn");
-    const status = document.getElementById("copyStatus");
-
-    openBtn.onclick = () => { modal.style.display = "flex"; status.style.display = "none"; };
-    closeBtn.onclick = () => { modal.style.display = "none"; };
-
-    function buildCustomUrl() {
-      const lines = wordsInput.value.split("\n").map(l => l.trim()).filter(l => l.includes("-"));
-      if (lines.length < 2) {
-        alert("Please enter at least 2 lines in the format: Term - Definition");
-        return null;
-      }
-      const words = lines.map(line => {
-        const idx = line.indexOf("-");
-        return {
-          term: line.slice(0, idx).trim(),
-          def: line.slice(idx + 1).trim()
-        };
-      });
-      const payload = { title: titleInput.value.trim(), words };
-      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-      const url = new URL(window.location.href);
-      url.searchParams.set("custom", encoded);
-      return url.toString();
-    }
-
-    copyBtn.onclick = () => {
-      const shareUrl = buildCustomUrl();
-      if (!shareUrl) return;
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        status.style.display = "block";
-      });
-    };
-
-    playBtn.onclick = () => {
-      const shareUrl = buildCustomUrl();
-      if (shareUrl) window.location.href = shareUrl;
-    };
-  });
-</script>
-  
-  <script src="nav.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

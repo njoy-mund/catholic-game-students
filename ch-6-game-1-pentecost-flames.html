@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 6: Upper Room Pentecost Flames</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff7ed;
+      background: radial-gradient(circle at 50% 10%, #c2410c 0%, #7c2d12 45%, #1c0a04 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(43, 15, 6, 0.88);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 16px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fdba74; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #fed7aa;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #2b0f06;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fed7aa;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+    }
+
+    .upper-room {
+      position: relative;
+      background: linear-gradient(180deg, rgba(28, 10, 4, 0.9), rgba(67, 20, 7, 0.85));
+      border: 1.5px solid rgba(251, 146, 60, 0.45);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .fall-lane {
+      position: relative;
+      height: 215px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14), rgba(0, 0, 0, 0.35));
+      border: 1px dashed rgba(251, 146, 60, 0.3);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .falling-scroll {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 660px;
+      background: rgba(124, 45, 18, 0.95);
+      border: 1.5px solid #fde047;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+      text-align: center;
+    }
+    .flame-icon { font-size: 1.25rem; }
+    .scroll-text { font-size: 0.95rem; line-height: 1.48; color: #fff7ed; margin-top: 4px; }
+
+    .lamps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .lamp-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(253, 186, 116, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff7ed;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .lamp-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(249, 115, 22, 0.28); }
+    .lamp-btn.lit {
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.32), rgba(234, 88, 12, 0.5));
+      border-color: #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.45);
+      cursor: default;
+    }
+    .lamp-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.45); }
+    .msg { text-align: center; min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+
+    details.glossary {
+      background: rgba(43, 15, 6, 0.85);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #fde047; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #fdba74; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 6 • Resurrection &amp; Pentecost</div>
+        <h1>🔥 Upper Room Pentecost Flames</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="lampPill">0 / 7 Lamps Lit</span>
+        <span class="pill" id="speedPill">Gentle Descent</span>
+        <button type="button" class="btn btn-ghost" id="pauseBtn">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="upper-room">
+      <div class="fall-lane" id="fallLane">
+        <div class="falling-scroll" id="fallingScroll" style="top: 10px;">
+          <div class="flame-icon">🔥 Tongue of Fire — Catch with matching lamp below!</div>
+          <div class="scroll-text" id="scrollText"></div>
+        </div>
+      </div>
+
+      <div class="lamps-grid" id="lampsGrid"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 6 Vocabulary Sheet (7 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[6];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [];
+    let lit = new Set();
+    let yPos = 8;
+    let paused = false;
+    let rafId = null;
+    let lastTs = 0;
+
+    function init() {
+      cancelAnimationFrame(rafId);
+      queue = shuffle(VOCAB);
+      lit = new Set();
+      yPos = 8;
+      paused = false;
+      document.getElementById('pauseBtn').textContent = '⏸ Pause';
+      document.getElementById('msgLine').textContent = '';
+      document.getElementById('lampPill').textContent = `0 / ${VOCAB.length} Lamps Lit`;
+      renderLamps();
+      loadNextFlame();
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function renderLamps() {
+      const grid = document.getElementById('lampsGrid');
+      grid.innerHTML = '';
+      shuffle(VOCAB).forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lamp-btn';
+        b.dataset.term = v.term;
+        b.textContent = '🪔 ' + v.term;
+        b.onclick = () => catchFlame(b, v);
+        grid.appendChild(b);
+      });
+    }
+
+    function loadNextFlame() {
+      const scroll = document.getElementById('fallingScroll');
+      if (queue.length === 0) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        scroll.style.top = '34px';
+        document.getElementById('scrollText').innerHTML =
+          `<strong style="color:#fde047; font-size:1.15rem;">🕊️ Pentecost Complete! All 7 Lamps Burn Brightly!</strong>`;
+        return;
+      }
+      yPos = 8;
+      scroll.style.top = yPos + 'px';
+      document.getElementById('scrollText').textContent = queue[0].def;
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (!paused && queue.length > 0) {
+        const laneH = document.getElementById('fallLane').clientHeight;
+        const scroll = document.getElementById('fallingScroll');
+        const maxTop = Math.max(20, laneH - scroll.offsetHeight - 8);
+        yPos += 14 * dt; // slow, readable descent
+        if (yPos >= maxTop) {
+          // Missed: cycle current flame to back of queue and try next
+          const missed = queue.shift();
+          queue.push(missed);
+          chime(240, 0.18);
+          document.getElementById('msgLine').textContent = '🔥 Flame floated past—it will return! Read carefully!';
+          loadNextFlame();
+        } else {
+          scroll.style.top = yPos.toFixed(1) + 'px';
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function catchFlame(btn, item) {
+      if (queue.length === 0 || lit.has(item.term)) return;
+      const target = queue[0];
+      if (item.term === target.term) {
+        lit.add(item.term);
+        btn.classList.add('lit');
+        btn.textContent = '🔥 ' + item.term;
+        queue.shift();
+        chime(659, 0.14); chime(987, 0.2, 0.1);
+        document.getElementById('lampPill').textContent = `${lit.size} / ${VOCAB.length} Lamps Lit`;
+        document.getElementById('msgLine').textContent = `✨ Caught! "${item.term}" lamp ignited!`;
+        loadNextFlame();
+      } else {
+        btn.classList.add('bad');
+        chime(200, 0.18);
+        document.getElementById('msgLine').textContent = `Not "${item.term}" — match the falling clue!`;
+        setTimeout(() => btn.classList.remove('bad'), 420);
+      }
+    }
+
+    document.getElementById('pauseBtn').onclick = (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? '▶ Resume' : '⏸ Pause';
+    };
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

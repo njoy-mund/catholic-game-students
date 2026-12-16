@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 1: Dawn of Creation Constellation</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 15%, #312e81 0%, #1e1b4b 48%, #070518 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #star-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: rgba(15, 12, 41, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+    .ch-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      margin-bottom: 3px;
+    }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1e1b4b;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fde68a;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+    }
+
+    .sky-board {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, rgba(79, 70, 229, 0.28), rgba(7, 5, 24, 0.85));
+      border: 1px solid rgba(165, 180, 252, 0.3);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+    }
+    .clue-banner {
+      background: rgba(30, 27, 75, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .clue-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+    .clue-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+
+    .constellation-stage {
+      position: relative;
+      min-height: 330px;
+      border-radius: 16px;
+      background: rgba(7, 5, 24, 0.55);
+      border: 1px dashed rgba(253, 224, 71, 0.22);
+      overflow: hidden;
+      padding: 14px;
+    }
+    svg#constellationLines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .stars-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      align-items: center;
+      min-height: 300px;
+    }
+    .star-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: rgba(30, 27, 75, 0.78);
+      border: 1.5px solid rgba(199, 210, 254, 0.3);
+      color: #e0e7ff;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .star-node:hover {
+      transform: translateY(-3px);
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.3);
+    }
+    .star-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef9c3 0%, #f59e0b 65%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+    }
+    .star-label { font-weight: 700; font-size: 0.94rem; line-height: 1.25; }
+    .star-node.lit {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(79, 70, 229, 0.45));
+      border-color: #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.42);
+      cursor: default;
+    }
+    .star-node.shake {
+      animation: shake 0.35s ease;
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.5);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .feedback {
+      text-align: center;
+      min-height: 24px;
+      margin-top: 12px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .glossary-box {
+      background: rgba(15, 12, 41, 0.8);
+      border: 1px solid rgba(165, 180, 252, 0.3);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+    .glossary-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .glossary-list {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .glossary-item {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .glossary-item strong { color: #fbbf24; display: block; margin-bottom: 3px; }
+    .win-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .win-box h2 { color: #fde047; font-size: 1.75rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="star-bg" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <div class="ch-badge">Chapter 1 • Creation &amp; Revelation</div>
+        <h1>✨ Dawn of Creation Constellation</h1>
+      </div>
+      <div class="hud-row">
+        <span class="pill" id="progressPill">0 / 8 Stars Lit</span>
+        <span class="pill" id="scorePill">Score: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ New Sky</button>
+      </div>
+    </div>
+
+    <div class="sky-board" id="gameBoard">
+      <div class="clue-banner">
+        <div class="clue-tag" id="clueTag">Clue 1 of 8 — Tap the matching star in the sky!</div>
+        <div class="clue-text" id="clueText">Loading Chapter 1 stars…</div>
+      </div>
+
+      <div class="constellation-stage" id="stage">
+        <svg id="constellationLines"></svg>
+        <div class="stars-grid" id="starsGrid"></div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <details class="glossary-box">
+      <summary>📖 Study Chapter 1 Vocabulary Sheet (8 Terms)</summary>
+      <div class="glossary-list" id="glossaryList"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[1];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(freq, dur = 0.18, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + dur);
+    }
+
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    // Populate glossary
+    document.getElementById('glossaryList').innerHTML = VOCAB.map(v =>
+      `<div class="glossary-item"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    let queue = [];
+    let currentIdx = 0;
+    let score = 0;
+    let litOrder = [];
+
+    function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+    function initGame() {
+      queue = shuffle(VOCAB);
+      currentIdx = 0;
+      score = 0;
+      litOrder = [];
+      document.getElementById('feedback').textContent = '';
+      renderSky(shuffle(VOCAB));
+      showClue();
+      updateHud();
+    }
+
+    function updateHud() {
+      document.getElementById('progressPill').textContent = `${litOrder.length} / ${VOCAB.length} Stars Lit`;
+      document.getElementById('scorePill').textContent = `Score: ${score}`;
+    }
+
+    function renderSky(skyItems) {
+      const grid = document.getElementById('starsGrid');
+      grid.innerHTML = '';
+      document.getElementById('constellationLines').innerHTML = '';
+
+      skyItems.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-node';
+        btn.dataset.term = item.term;
+        btn.innerHTML = `<span class="star-orb">✦</span><span class="star-label">${item.term}</span>`;
+        btn.onclick = () => checkStar(btn, item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function showClue() {
+      if (currentIdx >= queue.length) {
+        chime(523.25, 0.2, 0); chime(659.25, 0.2, 0.14); chime(783.99, 0.35, 0.28);
+        document.getElementById('clueTag').textContent = 'CONSTELLATION COMPLETE!';
+        document.getElementById('clueText').innerHTML =
+          `<div class="win-box"><h2>🌟 Heaven &amp; Earth Illuminated!</h2><p style="color:#cbd5e1; margin-bottom:14px;">You connected all 8 Chapter 1 stars with a score of <strong>${score}</strong>.</p><button type="button" class="btn" onclick="initGame()">Play Again</button></div>`;
+        return;
+      }
+      const q = queue[currentIdx];
+      document.getElementById('clueTag').textContent = `Clue ${currentIdx + 1} of ${queue.length} — Tap the matching star`;
+      document.getElementById('clueText').textContent = q.def;
+    }
+
+    function drawConstellationLines() {
+      const stageRect = document.getElementById('stage').getBoundingClientRect();
+      const svg = document.getElementById('constellationLines');
+      svg.innerHTML = '';
+      for (let i = 1; i < litOrder.length; i++) {
+        const a = litOrder[i - 1].getBoundingClientRect();
+        const b = litOrder[i].getBoundingClientRect();
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', (a.left - stageRect.left + a.width / 2).toFixed(1));
+        line.setAttribute('y1', (a.top - stageRect.top + a.height / 2).toFixed(1));
+        line.setAttribute('x2', (b.left - stageRect.left + b.width / 2).toFixed(1));
+        line.setAttribute('y2', (b.top - stageRect.top + b.height / 2).toFixed(1));
+        line.setAttribute('stroke', 'rgba(253, 224, 71, 0.72)');
+        line.setAttribute('stroke-width', '2.5');
+        line.setAttribute('stroke-dasharray', '6 4');
+        svg.appendChild(line);
+      }
+    }
+
+    function checkStar(btn, item) {
+      if (btn.classList.contains('lit') || currentIdx >= queue.length) return;
+      const target = queue[currentIdx];
+      if (item.term === target.term) {
+        btn.classList.add('lit');
+        btn.querySelector('.star-orb').textContent = '★';
+        litOrder.push(btn);
+        score += 100;
+        chime(587.33, 0.16); chime(880, 0.22, 0.1);
+        document.getElementById('feedback').textContent = `✨ "${item.term}" shines in the constellation!`;
+        drawConstellationLines();
+        currentIdx++;
+        updateHud();
+        setTimeout(() => {
+          document.getElementById('feedback').textContent = '';
+          showClue();
+        }, 650);
+      } else {
+        score = Math.max(0, score - 15);
+        updateHud();
+        chime(220, 0.22);
+        btn.classList.add('shake');
+        document.getElementById('feedback').textContent = `Not "${item.term}" — check the clue carefully!`;
+        setTimeout(() => btn.classList.remove('shake'), 400);
+      }
+    }
+
+    window.addEventListener('resize', drawConstellationLines);
+    document.getElementById('resetBtn').onclick = initGame;
+    initGame();
+
+    // Twinkling starfield background
+    const canvas = document.getElementById('star-bg');
+    const ctx = canvas.getContext('2d');
+    const bgStars = Array.from({ length: 55 }, () => ({
+      x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, p: Math.random() * Math.PI * 2
+    }));
+    function resizeBg() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeBg); resizeBg();
+    function loopBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of bgStars) {
+        s.p += 0.025;
+        ctx.beginPath();
+        ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.25 + 0.5 * (0.5 + 0.5 * Math.sin(s.p))).toFixed(2)})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(loopBg);
+    }
+    loopBg();
+  </script>
+</body>
+</html>

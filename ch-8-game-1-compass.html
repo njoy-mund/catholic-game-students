@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8: Discernment Compass</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 80% 15%, #0f766e 0%, #0f172a 55%, #020617 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5eead4; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(45, 212, 191, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #99f6e4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fb923c, #f59e0b);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #99f6e4;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+    }
+
+    .compass-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1.5px solid rgba(45, 212, 191, 0.4);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    @media (max-width: 720px) {
+      .compass-layout { grid-template-columns: 1fr; text-align: center; }
+    }
+    .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .compass-dial {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.2), rgba(15, 23, 42, 0.95));
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 28px rgba(45, 212, 191, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .needle {
+      width: 6px;
+      height: 150px;
+      background: linear-gradient(180deg, #fb923c 0%, #fde047 50%, #475569 50%, #334155 100%);
+      border-radius: 999px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.6);
+    }
+    .center-cap {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fde047;
+      border: 2px solid #0f172a;
+    }
+
+    .scenario-box {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .opts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(45, 212, 191, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: #fb923c; background: rgba(251, 146, 60, 0.2); }
+    .opt-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+    .opt-btn.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.35); color: #fecaca; }
+    .msg { min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+
+    details.glossary {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #5eead4; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #fb923c; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 8 • Discipleship, Virtue &amp; Vocation</div>
+        <h1>🧭 Discernment Compass</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 5 Directions Set</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Spin New Compass</button>
+      </div>
+    </div>
+
+    <div class="compass-layout">
+      <div class="dial-wrap">
+        <div class="compass-dial">
+          <div class="needle" id="needle"></div>
+          <div class="center-cap"></div>
+        </div>
+        <div style="font-size:0.82rem; color:#99f6e4; font-weight:700;">Each match aligns your Discernment Compass!</div>
+      </div>
+
+      <div>
+        <div class="scenario-box">
+          <div class="badge" id="sTag">Direction 1 of 5</div>
+          <p id="sPrompt" style="font-size:1.02rem; line-height:1.58; margin-top:6px;"></p>
+        </div>
+        <div class="opts-grid" id="optsGrid"></div>
+        <div class="msg" id="msgLine"></div>
+      </div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 8 Vocabulary Sheet (5 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[8];
+    const CHALLENGES = [
+      {
+        term: "conversion",
+        clue: "A student realizes they have been selfish, goes to Confession, and turns their heart radically back toward God and serving others. Which term fits?"
+      },
+      {
+        term: "discernment",
+        clue: "Before making a major decision, Maria prays quietly to separate what is truly good from what only looks tempting on the surface. Which term fits?"
+      },
+      {
+        term: "evangelization",
+        clue: "By sharing Christ's Good News both in words and in everyday kindness, Luke helps classmates' hearts open to Jesus. Which term fits?"
+      },
+      {
+        term: "virtue",
+        clue: "Practicing honesty and patience until they become a firm, habitual disposition guiding your actions according to reason and faith. Which term fits?"
+      },
+      {
+        term: "vocation",
+        clue: "God's personal call to holiness and discipleship—whether lived out in lay life, marriage, priesthood, or religious life. Which term fits?"
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [];
+    let idx = 0;
+    let angle = 0;
+    let locked = false;
+
+    function init() {
+      queue = shuffle(CHALLENGES);
+      idx = 0;
+      angle = 0;
+      locked = false;
+      document.getElementById('needle').style.transform = 'rotate(0deg)';
+      document.getElementById('progPill').textContent = `0 / ${VOCAB.length} Directions Set`;
+      showStep();
+    }
+
+    function showStep() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (idx >= queue.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('sTag').textContent = 'COMPASS ALIGNED!';
+        document.getElementById('sPrompt').innerHTML =
+          `<strong style="color:#fde047; font-size:1.2rem;">🧭 All 5 Directions Aligned!</strong><br><br>You navigated every Chapter 8 discipleship &amp; vocation term.`;
+        document.getElementById('optsGrid').innerHTML = `<button type="button" class="btn" onclick="init()">Play Again</button>`;
+        return;
+      }
+
+      const item = queue[idx];
+      document.getElementById('sTag').textContent = `Direction ${idx + 1} of ${queue.length}`;
+      document.getElementById('sPrompt').textContent = item.clue;
+      const box = document.getElementById('optsGrid');
+      box.innerHTML = '';
+      shuffle(VOCAB).forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = v.term;
+        b.onclick = () => pick(b, v.term === item.term, item.term);
+        box.appendChild(b);
+      });
+    }
+
+    function pick(btn, ok, term) {
+      if (locked) return;
+      if (ok) {
+        locked = true;
+        btn.classList.add('good');
+        angle += 72;
+        document.getElementById('needle').style.transform = `rotate(${angle}deg)`;
+        idx++;
+        document.getElementById('progPill').textContent = `${idx} / ${VOCAB.length} Directions Set`;
+        chime(659, 0.15); chime(880, 0.22, 0.1);
+        document.getElementById('msgLine').textContent = `🧭 True North! "${term}" locked in!`;
+        setTimeout(showStep, 650);
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Compass shifted off course—try another term!';
+        setTimeout(() => btn.classList.remove('bad'), 420);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Mount Tabor 4-Peak Memory &amp; Ascent</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 38%, #fb923c 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(12, 34, 58, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fed7aa; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fef08a;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+    }
+
+    .mountain-banner {
+      background: rgba(12, 34, 58, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .peaks-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px) {
+      .peaks-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .peak {
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(253, 224, 71, 0.35);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      transition: all 0.3s ease;
+    }
+    .peak.lit {
+      background: linear-gradient(135deg, rgba(253, 224, 71, 0.3), rgba(249, 115, 22, 0.35));
+      border-style: solid;
+      border-color: #fde047;
+      color: #fef9c3;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.4);
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mem-card {
+      min-height: 140px;
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid rgba(253, 224, 71, 0.38);
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .mem-card:hover { transform: translateY(-2px); border-color: #fde047; }
+    .mem-card.face-down {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      color: #fde047;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .mem-card.open {
+      background: rgba(30, 58, 138, 0.92);
+      border-color: #38bdf8;
+    }
+    .mem-card.matched {
+      background: rgba(6, 95, 70, 0.88);
+      border-color: #34d399;
+      cursor: default;
+    }
+    .card-kind {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .card-body { font-size: 0.86rem; line-height: 1.45; }
+    .card-body.term-text { font-size: 1.08rem; font-weight: 800; color: #fef08a; }
+
+    .summit-box {
+      background: rgba(12, 34, 58, 0.86);
+      border: 1.5px solid #fde047;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .summit-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .choice-btn:hover { background: rgba(253, 224, 71, 0.25); }
+    .hidden { display: none !important; }
+    details.glossary {
+      background: rgba(12, 34, 58, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #fde047; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #fde047; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 4 • Public Ministry &amp; Mount Tabor</div>
+        <h1>⛰️ Mount Tabor Ascent</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="stagePill">Stage 1: Memory Pairs (0/4)</span>
+        <span class="pill" id="movesPill">Moves: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Climb Again</button>
+      </div>
+    </div>
+
+    <div class="mountain-banner">
+      <div style="font-size:0.86rem; color:#fef08a; font-weight:700;">
+        Climb all 4 Peaks of Chapter 4 by pairing cards, then pass the Summit Light challenge!
+      </div>
+      <div class="peaks-row" id="peaksRow"></div>
+    </div>
+
+    <div class="memory-grid" id="memoryGrid"></div>
+
+    <div class="summit-box hidden" id="summitBox">
+      <div class="badge" id="summitTag">Stage 2 • Summit Scenario 1 of 4</div>
+      <p id="summitPrompt" style="font-size:1.05rem; line-height:1.55; margin-top:6px;"></p>
+      <div class="summit-choices" id="summitChoices"></div>
+      <div id="summitFeedback" style="margin-top:10px; font-weight:700; color:#fde047;"></div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 4 Vocabulary Sheet (4 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[4];
+    const SCENARIOS = [
+      {
+        prompt: "Jesus tells a story about a mustard seed and a lost sheep so listeners must choose whether to enter God's Kingdom. Which term describes these teaching stories?",
+        answer: "parables"
+      },
+      {
+        prompt: "During Mass, Catholics believe Christ himself is truly present—Body, Blood, Soul, and Divinity—under the appearances of consecrated bread and wine. Which term is this?",
+        answer: "Real Presence"
+      },
+      {
+        prompt: "In Galilee, Jesus often visited local Jewish gathering houses on the Sabbath to read Scripture and pray with the community. What are these places called?",
+        answer: "synagogues"
+      },
+      {
+        prompt: "On a high mountain, Jesus' face shone like the sun and Moses and Elijah appeared before Peter, James, and John. What event is this?",
+        answer: "Transfiguration"
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let deck = [];
+    let flipped = [];
+    let matchedTerms = new Set();
+    let moves = 0;
+    let lock = false;
+    let scenarioQueue = [];
+    let scenarioIdx = 0;
+
+    function init() {
+      matchedTerms = new Set();
+      flipped = [];
+      moves = 0;
+      lock = false;
+      document.getElementById('summitBox').classList.add('hidden');
+      document.getElementById('memoryGrid').classList.remove('hidden');
+      document.getElementById('stagePill').textContent = 'Stage 1: Memory Pairs (0/4)';
+      document.getElementById('movesPill').textContent = 'Moves: 0';
+
+      document.getElementById('peaksRow').innerHTML = VOCAB.map((v, i) =>
+        `<div class="peak" id="peak-${i}">⛰️ Peak ${i + 1}<br><small>${v.term}</small></div>`
+      ).join('');
+
+      const cards = [];
+      VOCAB.forEach(v => {
+        cards.push({ term: v.term, kind: 'TERM', text: v.term });
+        cards.push({ term: v.term, kind: 'DEFINITION', text: v.def });
+      });
+      deck = shuffle(cards);
+      renderDeck();
+    }
+
+    function renderDeck() {
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      deck.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mem-card face-down';
+        btn.dataset.idx = idx;
+        btn.innerHTML = '⛰️';
+        btn.onclick = () => flipCard(btn, card);
+        grid.appendChild(btn);
+      });
+    }
+
+    function flipCard(btn, card) {
+      if (lock || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+      btn.classList.remove('face-down');
+      btn.classList.add('open');
+      btn.innerHTML = `<span class="card-kind">${card.kind}</span><span class="card-body ${card.kind === 'TERM' ? 'term-text' : ''}">${card.text}</span>`;
+      chime(480, 0.08);
+      flipped.push({ btn, card });
+
+      if (flipped.length === 2) {
+        moves++;
+        document.getElementById('movesPill').textContent = `Moves: ${moves}`;
+        const [a, b] = flipped;
+        if (a.card.term === b.card.term && a.card.kind !== b.card.kind) {
+          matchedTerms.add(a.card.term);
+          a.btn.classList.replace('open', 'matched');
+          b.btn.classList.replace('open', 'matched');
+          const pIdx = VOCAB.findIndex(v => v.term === a.card.term);
+          if (pIdx >= 0) document.getElementById(`peak-${pIdx}`).classList.add('lit');
+          flipped = [];
+          chime(659, 0.14); chime(880, 0.2, 0.1);
+          document.getElementById('stagePill').textContent = `Stage 1: Memory Pairs (${matchedTerms.size}/4)`;
+          if (matchedTerms.size === VOCAB.length) {
+            setTimeout(startSummitStage, 700);
+          }
+        } else {
+          lock = true;
+          chime(220, 0.18);
+          setTimeout(() => {
+            [a, b].forEach(x => {
+              x.btn.classList.remove('open');
+              x.btn.classList.add('face-down');
+              x.btn.innerHTML = '⛰️';
+            });
+            flipped = [];
+            lock = false;
+          }, 850);
+        }
+      }
+    }
+
+    function startSummitStage() {
+      scenarioQueue = shuffle(SCENARIOS);
+      scenarioIdx = 0;
+      document.getElementById('memoryGrid').classList.add('hidden');
+      document.getElementById('summitBox').classList.remove('hidden');
+      document.getElementById('stagePill').textContent = 'Stage 2: Summit Quiz';
+      showScenario();
+    }
+
+    function showScenario() {
+      if (scenarioIdx >= scenarioQueue.length) {
+        chime(523, 0.15, 0); noteWin();
+        return;
+      }
+      const s = scenarioQueue[scenarioIdx];
+      document.getElementById('summitTag').textContent = `Stage 2 • Summit Scenario ${scenarioIdx + 1} of ${scenarioQueue.length}`;
+      document.getElementById('summitPrompt').textContent = s.prompt;
+      document.getElementById('summitFeedback').textContent = '';
+      const box = document.getElementById('summitChoices');
+      box.innerHTML = '';
+      shuffle(VOCAB).forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice-btn';
+        b.textContent = v.term;
+        b.onclick = () => {
+          if (v.term === s.answer) {
+            chime(784, 0.2);
+            document.getElementById('summitFeedback').textContent = `☀️ Correct! "${v.term}" shines from Mount Tabor!`;
+            scenarioIdx++;
+            setTimeout(showScenario, 600);
+          } else {
+            chime(210, 0.2);
+            document.getElementById('summitFeedback').textContent = `Not "${v.term}" — think about the clue!`;
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function noteWin() {
+      chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.32, 0.28);
+      document.getElementById('summitTag').textContent = 'SUMMIT REACHED!';
+      document.getElementById('summitPrompt').innerHTML =
+        `<strong style="color:#fde047; font-size:1.25rem;">🏔️ Mount Tabor Summit Illuminated!</strong><br><br>You matched all 4 cards in ${moves} moves and aced every scenario!`;
+      document.getElementById('summitChoices').innerHTML =
+        `<button type="button" class="btn" onclick="init()">Play Again</button>`;
+      document.getElementById('summitFeedback').textContent = '';
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

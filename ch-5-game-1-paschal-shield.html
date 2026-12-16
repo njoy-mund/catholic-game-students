@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 5: Paschal Shield Gem Forge</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fef2f2;
+      background: radial-gradient(circle at 50% 10%, #7f1d1d 0%, #450a0a 50%, #160404 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(45, 7, 7, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fcd34d; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fbbf24, #b45309);
+      color: #1c0505;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .shield-bar {
+      background: rgba(45, 7, 7, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .gems-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gem {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(251, 191, 36, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: rgba(254, 242, 242, 0.55);
+      transition: all 0.25s ease;
+    }
+    .gem.forged {
+      border-style: solid;
+      border-color: #fde047;
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+    }
+
+    .forge-card {
+      background: rgba(45, 7, 7, 0.86);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .clue-type {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde047;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .clue-text {
+      font-size: 1.08rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      color: #fff1f2;
+    }
+    .opts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(251, 191, 36, 0.32);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fef2f2;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .opt-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(251, 191, 36, 0.18); }
+    .opt-btn.good { background: rgba(16, 185, 129, 0.32); border-color: #34d399; color: #a7f3d0; }
+    .opt-btn.bad { background: rgba(220, 38, 38, 0.38); border-color: #f87171; color: #fecaca; }
+    .hint-btn {
+      margin-top: 12px;
+      background: transparent;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .msg { min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+
+    details.glossary {
+      background: rgba(45, 7, 7, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #fde047; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #fbbf24; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 5 • The Paschal Mystery (13 Terms)</div>
+        <h1>🛡️ Paschal Shield Gem Forge</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="gemPill">0 / 13 Gems Forged</span>
+        <span class="pill" id="streakPill">Streak: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Reforge Shield</button>
+      </div>
+    </div>
+
+    <div class="shield-bar">
+      <div style="font-size:0.85rem; color:#fde68a; font-weight:700; text-align:center;">
+        Unlock all 13 Paschal Shield Gems — pay close attention to subtle differences (atonement, expiation, reparation, satisfaction)!
+      </div>
+      <div class="gems-row" id="gemsRow"></div>
+    </div>
+
+    <div class="forge-card" id="forgeCard">
+      <div class="clue-type" id="clueType">Forge Gem 1 of 13</div>
+      <div class="clue-text" id="clueText"></div>
+      <div class="opts-grid" id="optsGrid"></div>
+      <button type="button" class="hint-btn" id="hintBtn">💡 Show First-Letter Hint</button>
+      <div class="msg" id="msgLine"></div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 5 Vocabulary Sheet (13 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[5];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [];
+    let idx = 0;
+    let forged = new Set();
+    let streak = 0;
+    let locked = false;
+
+    function init() {
+      queue = shuffle(VOCAB);
+      idx = 0;
+      forged = new Set();
+      streak = 0;
+      locked = false;
+      renderGems();
+      updateHud();
+      showQuestion();
+    }
+
+    function renderGems() {
+      document.getElementById('gemsRow').innerHTML = VOCAB.map((v, i) =>
+        `<span class="gem ${forged.has(v.term) ? 'forged' : ''}">${forged.has(v.term) ? '💎 ' + v.term : '◇ Gem ' + (i + 1)}</span>`
+      ).join('');
+    }
+
+    function updateHud() {
+      document.getElementById('gemPill').textContent = `${forged.size} / ${VOCAB.length} Gems Forged`;
+      document.getElementById('streakPill').textContent = `Streak: ${streak}`;
+    }
+
+    function showQuestion() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (idx >= queue.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.34, 0.28);
+        document.getElementById('clueType').textContent = 'PASCHAL SHIELD COMPLETE!';
+        document.getElementById('clueText').innerHTML =
+          `<strong style="color:#fde047; font-size:1.25rem;">🛡️ All 13 Paschal Shield Gems Forged!</strong><br><br>You mastered all 13 Chapter 5 Paschal Mystery terms.`;
+        document.getElementById('optsGrid').innerHTML = `<button type="button" class="btn" onclick="init()">Forge Again</button>`;
+        document.getElementById('hintBtn').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('hintBtn').style.display = 'inline-block';
+      const q = queue[idx];
+      document.getElementById('clueType').textContent = `Forge Gem ${idx + 1} of ${queue.length}`;
+      document.getElementById('clueText').textContent = q.def;
+
+      const distractors = shuffle(VOCAB.filter(v => v.term !== q.term)).slice(0, 3);
+      const choices = shuffle([q, ...distractors]);
+      const grid = document.getElementById('optsGrid');
+      grid.innerHTML = '';
+      choices.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = c.term;
+        b.onclick = () => pick(b, c.term === q.term, q.term);
+        grid.appendChild(b);
+      });
+    }
+
+    document.getElementById('hintBtn').onclick = () => {
+      if (idx >= queue.length) return;
+      const t = queue[idx].term;
+      document.getElementById('msgLine').textContent = `💡 Starts with "${t[0].toUpperCase()}" (${t.length} characters).`;
+    };
+
+    function pick(btn, ok, term) {
+      if (locked) return;
+      if (ok) {
+        locked = true;
+        btn.classList.add('good');
+        forged.add(term);
+        streak++;
+        chime(587, 0.14); chime(880, 0.2, 0.1);
+        document.getElementById('msgLine').textContent = `💎 Forged "${term}" onto the Paschal Shield!`;
+        renderGems();
+        updateHud();
+        idx++;
+        setTimeout(showQuestion, 600);
+      } else {
+        streak = 0;
+        updateHud();
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Not quite—compare the wording carefully and try again!';
+        setTimeout(() => btn.classList.remove('bad'), 450);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

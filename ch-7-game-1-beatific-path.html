@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Path to the Beatific Vision</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f5f3ff;
+      background: linear-gradient(155deg, #0f172a 0%, #134e4a 45%, #3b0764 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5eead4; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(94, 234, 212, 0.14);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #99f6e4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #2dd4bf, #a855f7);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+    }
+
+    .board-path {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .board-path { grid-template-columns: repeat(2, 1fr); }
+    }
+    .path-tile {
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      transition: all 0.25s ease;
+    }
+    .path-tile.current {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.18);
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+    .path-tile.done {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.22);
+      color: #99f6e4;
+    }
+
+    .quest-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .q-text { font-size: 1.08rem; line-height: 1.6; margin: 10px 0 18px; }
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .opt {
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(94, 234, 212, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt:hover { border-color: #fde047; background: rgba(94, 234, 212, 0.16); }
+    .opt.good { border-color: #34d399; background: rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+    .opt.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.35); color: #fecaca; }
+    .msg { min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+
+    details.glossary {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    details.glossary summary { cursor: pointer; font-weight: 700; color: #5eead4; }
+    .g-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .g-card { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; }
+    .g-card strong { color: #5eead4; display: block; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 7 • Grace, Beatitude &amp; Last Things (10 Terms)</div>
+        <h1>🌅 Path to the Beatific Vision</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="stepPill">Stage 1 of 10</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ New Journey</button>
+      </div>
+    </div>
+
+    <div class="board-path" id="boardPath"></div>
+
+    <div class="quest-card">
+      <div class="badge" id="qTag">Tile 1 of 10 — Identify the Grace or Teaching</div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="optsBox"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+
+    <details class="glossary">
+      <summary>📖 Study Chapter 7 Vocabulary Sheet (10 Terms)</summary>
+      <div class="g-grid" id="glossaryGrid"></div>
+    </details>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VOCAB = window.CHAPTER_VOCAB[7];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    document.getElementById('glossaryGrid').innerHTML = VOCAB.map(v =>
+      `<div class="g-card"><strong>${v.term}</strong>${v.def}</div>`
+    ).join('');
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let steps = [];
+    let pos = 0;
+    let locked = false;
+
+    function init() {
+      // Order steps so Beatific Vision is the final 10th destination tile!
+      const others = shuffle(VOCAB.filter(v => v.term !== 'beatific vision'));
+      const bv = VOCAB.find(v => v.term === 'beatific vision');
+      steps = [...others, bv];
+      pos = 0;
+      locked = false;
+      renderPath();
+      showTile();
+    }
+
+    function renderPath() {
+      document.getElementById('boardPath').innerHTML = steps.map((s, i) => {
+        const cls = i < pos ? 'done' : (i === pos ? 'current' : '');
+        const label = i < pos ? `✓ ${s.term}` : (i === 9 ? '🌟 Final Tile' : `Tile ${i + 1}`);
+        return `<div class="path-tile ${cls}">${label}</div>`;
+      }).join('');
+      document.getElementById('stepPill').textContent = pos >= steps.length ? 'Vision Reached!' : `Stage ${pos + 1} of ${steps.length}`;
+    }
+
+    function showTile() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (pos >= steps.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.36, 0.28);
+        document.getElementById('qTag').textContent = 'JOURNEY COMPLETE!';
+        document.getElementById('qText').innerHTML =
+          `<strong style="color:#fde047; font-size:1.25rem;">🌟 You Reached the Beatific Vision!</strong><br><br>You mastered all 10 Chapter 7 vocabulary terms.`;
+        document.getElementById('optsBox').innerHTML = `<button type="button" class="btn" onclick="init()">Walk Path Again</button>`;
+        return;
+      }
+
+      const q = steps[pos];
+      document.getElementById('qTag').textContent = `Tile ${pos + 1} of ${steps.length}${pos === 9 ? ' • Final Destination' : ''}`;
+      document.getElementById('qText').textContent = q.def;
+
+      const distractors = shuffle(VOCAB.filter(v => v.term !== q.term)).slice(0, 3);
+      const choices = shuffle([q, ...distractors]);
+      const box = document.getElementById('optsBox');
+      box.innerHTML = '';
+      choices.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt';
+        b.textContent = c.term;
+        b.onclick = () => pick(b, c.term === q.term, q.term);
+        box.appendChild(b);
+      });
+    }
+
+    function pick(btn, ok, term) {
+      if (locked) return;
+      if (ok) {
+        locked = true;
+        btn.classList.add('good');
+        chime(659, 0.15); chime(880, 0.2, 0.1);
+        document.getElementById('msgLine').textContent = `✨ Tile cleared: "${term}"! Advancing forward…`;
+        pos++;
+        renderPath();
+        setTimeout(showTile, 580);
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Not quite—check the clue and pick another path!';
+        setTimeout(() => btn.classList.remove('bad'), 420);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>
