@@ -1,6 +1,7 @@
 // Single source of truth for the shared top section pill bar across all main pages.
 // To add, rename, or reorder a section pill everywhere, edit SECTION_LINKS here.
 const SECTION_LINKS = [
+  { href: "ch-1-game-garden-guardian.html", icon: "🌱", title: "Garden Guardian" },
   { href: "index.html", icon: "🎮", title: "Games", homeHref: "#games-section" },
   { href: "prayers.html", icon: "🙏", title: "Prayers" },
   { href: "catholic-bible.html", icon: "📖", title: "Catholic Bible" },
