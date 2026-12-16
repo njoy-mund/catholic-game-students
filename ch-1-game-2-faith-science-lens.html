@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 1: Faith vs. Science Lens</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 25% 15%, #0e7490 0%, #1e293b 50%, #090d16 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #7dd3fc; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .card-stage {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .statement-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 0 18px;
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: #fef9c3;
+      font-weight: 600;
+    }
+    .lenses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .lenses-grid { grid-template-columns: 1fr; } }
+    .lens-btn {
+      border-radius: 16px;
+      padding: 16px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .lens-btn:hover { transform: translateY(-3px); border-color: #fde047; background: rgba(56, 189, 248, 0.18); }
+    .lens-btn h3 { font-size: 1rem; margin-bottom: 4px; color: #fde047; }
+    .lens-btn p { font-size: 0.84rem; color: #cbd5e1; line-height: 1.4; }
+    .lens-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.28); }
+    .lens-btn.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.3); }
+    .feedback { min-height: 28px; margin-top: 14px; font-weight: 700; color: #fde68a; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 1 • Genesis, Etiology &amp; Science</div>
+        <h1>🔭 Faith vs. Science Lens</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">1 / 8 Statements</span>
+        <span class="pill" id="scorePill">Score: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="card-stage">
+      <div class="badge" id="qTag">Sort Statement 1 of 8</div>
+      <div class="statement-box" id="statementText"></div>
+      <div class="lenses-grid" id="lensesGrid">
+        <button type="button" class="lens-btn" data-cat="theology">
+          <h3>✝️ Theological Truth (Faith)</h3>
+          <p>Core religious meaning revealed in Genesis &amp; etiology (Why &amp; Who created us).</p>
+        </button>
+        <button type="button" class="lens-btn" data-cat="science">
+          <h3>🔬 Scientific Question (Reason)</h3>
+          <p>How &amp; when physical cosmos formed—studied by physics, biology &amp; philosophy.</p>
+        </button>
+        <button type="button" class="lens-btn" data-cat="myth">
+          <h3>🏺 Ancient Myth (Enuma Elish Contrast)</h3>
+          <p>Pagan Babylonian ideas that Genesis rejects—not Catholic teaching.</p>
+        </button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const ITEMS = [
+      { text: "One loving, all-powerful God created the entire universe out of nothing (ex nihilo) and called it good.", cat: "theology", why: "Genesis reveals WHO made the world and that creation is fundamentally good." },
+      { text: "The universe began expanding roughly 13.8 billion years ago in a rapid cosmic event (Big Bang theory, first proposed by Catholic priest Fr. Georges Lemaître).", cat: "science", why: "Science investigates the physical 'how' and timeline—which harmonizes with Faith!" },
+      { text: "The world was formed after violent battles among rival gods out of the slain body of the sea goddess Tiamat.", cat: "myth", why: "That comes from the Babylonian Enuma Elish myth—Genesis rejects violence and affirms one peaceful Creator." },
+      { text: "Every human being—male and female—is made in the image and likeness of God with eternal dignity.", cat: "theology", why: "Core theological truth of Genesis 1:27." },
+      { text: "The Adam and Eve narrative uses etiology to reveal that all humans freely choose to turn away from God when tempted.", cat: "theology", why: "Biblical etiology explains universal spiritual reality, not just one past event." },
+      { text: "Humanity was created merely as slave labor so lesser gods wouldn't have to farm or feed themselves.", cat: "myth", why: "Enuma Elish reduces humans to slaves; Genesis crowns humans as beloved children and stewards!" },
+      { text: "Earth orbits the Sun, and living species adapt over long spans of natural history.", cat: "science", why: "Natural science studies physical mechanisms; Genesis isn't a biology or astronomy textbook." },
+      { text: "Through philosophy and human reason, people investigate why things act as they do and how we ought to live morally.", cat: "science", why: "Reason and philosophy work alongside Revelation—faith and reason never contradict each other." }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], idx = 0, score = 0, locked = false;
+
+    function init() {
+      queue = shuffle(ITEMS);
+      idx = 0; score = 0; locked = false;
+      document.getElementById('lensesGrid').style.display = 'grid';
+      showItem();
+    }
+
+    function showItem() {
+      locked = false;
+      document.getElementById('feedback').textContent = '';
+      document.querySelectorAll('.lens-btn').forEach(b => b.classList.remove('good', 'bad'));
+      document.getElementById('scorePill').textContent = `Score: ${score}`;
+
+      if (idx >= queue.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.13); chime(784, 0.3, 0.26);
+        document.getElementById('progPill').textContent = 'Complete!';
+        document.getElementById('qTag').textContent = 'FAITH & REASON IN HARMONY';
+        document.getElementById('statementText').innerHTML =
+          `🌟 You sorted all ${queue.length} statements with a score of <strong>${score}</strong>!<br><br><small style="color:#bae6fd;">Catholic teaching affirms that true faith and true science come from the same Creator.</small>`;
+        document.getElementById('lensesGrid').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('progPill').textContent = `${idx + 1} / ${queue.length} Statements`;
+      document.getElementById('qTag').textContent = `Sort Statement ${idx + 1} of ${queue.length}`;
+      document.getElementById('statementText').textContent = queue[idx].text;
+    }
+
+    document.querySelectorAll('.lens-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        const item = queue[idx];
+        if (btn.dataset.cat === item.cat) {
+          locked = true;
+          btn.classList.add('good');
+          score += 100;
+          chime(659, 0.14); chime(880, 0.2, 0.1);
+          document.getElementById('feedback').textContent = `✓ Spot on! ${item.why}`;
+          idx++;
+          setTimeout(showItem, 1300);
+        } else {
+          score = Math.max(0, score - 20);
+          document.getElementById('scorePill').textContent = `Score: ${score}`;
+          btn.classList.add('bad');
+          chime(210, 0.2);
+          document.getElementById('feedback').textContent = 'Try another lens—ask whether this is revealed Faith, empirical Science, or ancient pagan Myth.';
+          setTimeout(() => btn.classList.remove('bad'), 450);
+        }
+      };
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

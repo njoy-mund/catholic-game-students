@@ -1,21 +1,351 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Garden Guardian</title>
-  <link rel="stylesheet" href="nav.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garden Guardian — 7 Days of Creation</title>
+  <link rel="stylesheet" href="nav.css" />
   <style>
-    body { font-family: sans-serif; background: #111827; color: #fff; padding: 20px; }
-    .container { max-width: 800px; margin: 0 auto; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ecfdf5;
+      background: linear-gradient(160deg, #064e3b 0%, #0f172a 55%, #1e3a8a 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(6, 44, 34, 0.85);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #022c22;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #a7f3d0;
+      border: 1px solid rgba(110, 231, 183, 0.4);
+    }
+
+    .eden-canvas {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(6, 78, 59, 0.75));
+      border: 1.5px solid rgba(110, 231, 183, 0.4);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .days-track {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .days-track { grid-template-columns: repeat(4, 1fr); }
+    }
+    .day-cell {
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px dashed rgba(110, 231, 183, 0.3);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      transition: all 0.25s ease;
+    }
+    .day-cell .d-icon { font-size: 1.35rem; display: block; margin-bottom: 3px; }
+    .day-cell.active {
+      border-style: solid;
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fef08a;
+    }
+    .day-cell.done {
+      border-style: solid;
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.24);
+      color: #ecfdf5;
+    }
+
+    .scene-box {
+      background: rgba(2, 44, 34, 0.8);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .verse-ref {
+      display: inline-block;
+      background: rgba(253, 224, 71, 0.18);
+      color: #fde047;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .prompt-text { font-size: 1.04rem; line-height: 1.58; margin-bottom: 14px; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(110, 231, 183, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: #fde047; background: rgba(16, 185, 129, 0.22); }
+    .opt-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .opt-btn.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.35); color: #fecaca; }
+
+    .garden-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 1.5rem;
+      align-items: center;
+    }
+    .msg { text-align: center; min-height: 22px; margin-top: 10px; font-weight: 700; color: #fde68a; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Garden Guardian</h1>
-    <p>A polished 2D Stewardship & Cultivation Sim covering the 7 Days of Creation (Genesis 1–2).</p>
-    <a href="index.html">← Return Home</a>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 1 • Genesis 1–2 Creation &amp; Stewardship</div>
+        <h1>🌱 Garden Guardian</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="dayPill">Day 1 of 7</span>
+        <span class="pill" id="goodPill">God's Goodness: 0/7</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ New Garden</button>
+      </div>
+    </div>
+
+    <div class="eden-canvas">
+      <div class="days-track" id="daysTrack"></div>
+
+      <div class="scene-box">
+        <div class="verse-ref" id="verseRef">Genesis 1:3–5</div>
+        <div class="prompt-text" id="promptText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="msg" id="msgLine"></div>
+      </div>
+
+      <div class="garden-strip" id="gardenStrip">
+        <span style="font-size:0.88rem; color:#a7f3d0;">Eden grows here as you guard each day of Creation…</span>
+      </div>
+    </div>
   </div>
+
   <script src="nav.js"></script>
+  <script>
+    const DAYS = [
+      {
+        day: 1, icon: "☀️", ref: "Genesis 1:3–5 • Day 1",
+        prompt: "In the beginning, darkness covered the deep. What did God speak into existence first, separating it from darkness?",
+        options: ["Light (Day and Night)", "Sun, Moon, and Stars", "Fruit trees and seeds", "Birds and sea creatures"],
+        answer: "Light (Day and Night)",
+        note: "God saw that the light was good! Creation begins with order and light.",
+        gift: "☀️"
+      },
+      {
+        day: 2, icon: "🌌", ref: "Genesis 1:6–8 • Day 2",
+        prompt: "On Day 2, God created a dome/expanse to divide the waters above from the waters below. What did God call this expanse?",
+        options: ["Sky / Heaven", "Dry Land", "The Garden of Eden", "Mount Sinai"],
+        answer: "Sky / Heaven",
+        note: "God ordered the sky above and seas below so life could flourish.",
+        gift: "☁️"
+      },
+      {
+        day: 3, icon: "🌿", ref: "Genesis 1:9–13 • Day 3",
+        prompt: "God gathered the waters into seas, revealed dry land, and brought forth what on Earth?",
+        options: ["Plants, seed-bearing herbs, and fruit trees", "Whales and dolphins", "Sun and Moon", "Guardian angels"],
+        answer: "Plants, seed-bearing herbs, and fruit trees",
+        note: "Every plant and tree reflects God's generosity and care.",
+        gift: "🌳"
+      },
+      {
+        day: 4, icon: "🌙", ref: "Genesis 1:14–19 • Day 4",
+        prompt: "To mark seasons, days, and years—and unlike pagan myths that worshipped them as gods—God placed what in the sky as His created lights?",
+        options: ["Sun, Moon, and Stars", "Clouds and Rainbows", "Lightning and Thunder", "Mountains and Rivers"],
+        answer: "Sun, Moon, and Stars",
+        note: "Unlike Enuma Elish, Genesis teaches the sun and stars are God's good creatures—not rival gods!",
+        gift: "🌟"
+      },
+      {
+        day: 5, icon: "🕊️", ref: "Genesis 1:20–23 • Day 5",
+        prompt: "Now that sky and sea were prepared, God blessed the waters and the open sky by filling them with:",
+        options: ["Fish/sea creatures and winged birds", "Cattle and creeping things", "Human beings", "Rivers of gold"],
+        answer: "Fish/sea creatures and winged birds",
+        note: "God blessed them and said, 'Be fertile and multiply!'",
+        gift: "🐋🕊️"
+      },
+      {
+        day: 6, icon: "🫂", ref: "Genesis 1:24–31 • Day 6",
+        prompt: "After creating land animals, what is the summit of God's visible creation—made in His own image and likeness to steward the earth?",
+        options: ["Human beings (male and female)", "The cedar trees of Lebanon", "Leviathan and Behemoth", "The sun at noon"],
+        answer: "Human beings (male and female)",
+        note: "God looked at everything He had made, and found it VERY GOOD! (Gen 1:31)",
+        gift: "🧍‍♀️🧍‍♂️"
+      },
+      {
+        day: 7, icon: "🕊️✨", ref: "Genesis 2:1–3 • Day 7 (Sabbath) & Stewardship",
+        prompt: "God rested on the seventh day and made it holy. As Garden Guardians (Genesis 2:15), how are humans called to treat creation?",
+        options: [
+          "Cultivate and care for it as loving stewards, honoring the Sabbath",
+          "Use up resources carelessly without gratitude",
+          "Worship trees and stars instead of the Creator",
+          "Ignore all rest and work endlessly"
+        ],
+        answer: "Cultivate and care for it as loving stewards, honoring the Sabbath",
+        note: "Sabbath rest reminds us that creation belongs to God and leads us back to worship Him!",
+        gift: "🏡✨"
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let current = 0;
+    let gifts = [];
+    let locked = false;
+
+    function init() {
+      current = 0;
+      gifts = [];
+      locked = false;
+      renderTrack();
+      renderGarden();
+      showDay();
+    }
+
+    function renderTrack() {
+      document.getElementById('daysTrack').innerHTML = DAYS.map((d, i) => {
+        const cls = i < current ? 'done' : (i === current ? 'active' : '');
+        return `<div class="day-cell ${cls}"><span class="d-icon">${d.icon}</span>Day ${d.day}</div>`;
+      }).join('');
+      document.getElementById('dayPill').textContent = current >= DAYS.length ? '7 Days Complete!' : `Day ${current + 1} of 7`;
+      document.getElementById('goodPill').textContent = `God's Goodness: ${current}/7`;
+    }
+
+    function renderGarden() {
+      const strip = document.getElementById('gardenStrip');
+      if (!gifts.length) {
+        strip.innerHTML = `<span style="font-size:0.88rem; color:#a7f3d0;">Eden grows here as you guard each day of Creation…</span>`;
+      } else {
+        strip.innerHTML = gifts.map(g => `<span>${g}</span>`).join('');
+      }
+    }
+
+    function showDay() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (current >= DAYS.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('verseRef').textContent = 'Genesis 1:31 • Creation Complete';
+        document.getElementById('promptText').innerHTML =
+          `<strong style="color:#fde047; font-size:1.2rem;">🌍 "God saw all that he had made, and indeed it was VERY GOOD!"</strong><br><br>You faithfully stewarded all 7 Days of Creation as a Garden Guardian.`;
+        document.getElementById('optionsGrid').innerHTML = `<button type="button" class="btn" onclick="init()">Cultivate New Garden</button>`;
+        return;
+      }
+
+      const d = DAYS[current];
+      document.getElementById('verseRef').textContent = d.ref;
+      document.getElementById('promptText').textContent = d.prompt;
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      shuffle(d.options).forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => pick(b, opt === d.answer, d);
+        grid.appendChild(b);
+      });
+    }
+
+    function pick(btn, ok, dayObj) {
+      if (locked) return;
+      if (ok) {
+        locked = true;
+        btn.classList.add('good');
+        gifts.push(dayObj.gift);
+        current++;
+        chime(587, 0.14); chime(880, 0.2, 0.1);
+        document.getElementById('msgLine').textContent = `✨ ${dayObj.note}`;
+        renderTrack();
+        renderGarden();
+        setTimeout(showDay, 1100);
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Not quite—remember Genesis 1–2 and try again!';
+        setTimeout(() => btn.classList.remove('bad'), 450);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
 </body>
 </html>

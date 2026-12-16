@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 2: Covenant Scroll Timeline</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fefce8;
+      background: radial-gradient(circle at 50% 10%, #713f12 0%, #422006 48%, #1a0d02 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(26, 13, 2, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fde047; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #d97706);
+      color: #271202;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fef08a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .timeline-slots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .timeline-slots { grid-template-columns: repeat(2, 1fr); } }
+    .slot {
+      background: rgba(26, 13, 2, 0.8);
+      border: 1.5px dashed rgba(251, 191, 36, 0.4);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .slot.filled {
+      border-style: solid;
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(120, 53, 15, 0.65));
+    }
+    .slot small { color: #fde68a; font-size: 0.74rem; }
+
+    .stage-box {
+      background: rgba(26, 13, 2, 0.86);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .cards-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cov-btn {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(251, 191, 36, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fffbeb;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .cov-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(251, 191, 36, 0.18); }
+    .cov-btn strong { display: block; color: #fde047; font-size: 1rem; margin-bottom: 4px; }
+    .cov-btn span { font-size: 0.84rem; color: #fde68a; line-height: 1.4; }
+    .cov-btn.done { opacity: 0.35; cursor: default; }
+    .cov-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.4); }
+    .msg { min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 2 • Salvation History Covenants</div>
+        <h1>📜 Covenant Scroll Timeline</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 5 Covenants Placed</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Reset Timeline</button>
+      </div>
+    </div>
+
+    <div class="timeline-slots" id="slotsRow"></div>
+
+    <div class="stage-box">
+      <div class="badge" id="stepTag">Step 1 of 5 • Tap the Covenant that comes NEXT in Salvation History</div>
+      <p id="stepHint" style="margin-top:6px; color:#fef08a; font-size:0.96rem;"></p>
+      <div class="cards-pool" id="cardsPool"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const COVENANTS = [
+      { order: 1, name: "🌈 Covenant with Noah", sign: "Rainbow • All Creation", clue: "After the Flood, God promised never again to destroy the earth by water." },
+      { order: 2, name: "⭐ Covenant with Abraham", sign: "Descendents like Stars", clue: "God promised Abraham land, a great nation, and blessing for all nations." },
+      { order: 3, name: "🪨 Covenant with Moses", sign: "Decalogue (Ten Commandments)", clue: "At Mount Sinai, God gave Israel the Law and formed a holy kingdom of priests." },
+      { order: 4, name: "👑 Covenant with David", sign: "Eternal Royal Throne", clue: "God promised King David an everlasting royal dynasty from which the Messiah would come." },
+      { order: 5, name: "🍷 New Covenant in Christ", sign: "Eucharist (Body & Blood)", clue: "Climax of salvation history—the eternal covenant of love, grace, and freedom sealed in Jesus' Blood." }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let nextOrder = 1;
+
+    function init() {
+      nextOrder = 1;
+      renderSlots();
+      renderCards();
+      updateStep();
+    }
+
+    function renderSlots() {
+      document.getElementById('slotsRow').innerHTML = COVENANTS.map(c => {
+        const filled = c.order < nextOrder;
+        return `<div class="slot ${filled ? 'filled' : ''}">
+          <small>Covenant #${c.order}</small>
+          <strong>${filled ? c.name : '❓ Empty Slot'}</strong>
+          <small>${filled ? c.sign : 'Waiting…'}</small>
+        </div>`;
+      }).join('');
+      document.getElementById('progPill').textContent = `${nextOrder - 1} / ${COVENANTS.length} Covenants Placed`;
+    }
+
+    function renderCards() {
+      const pool = document.getElementById('cardsPool');
+      pool.innerHTML = '';
+      shuffle(COVENANTS).forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cov-btn';
+        b.dataset.order = c.order;
+        b.innerHTML = `<strong>${c.name}</strong><span>Sign: ${c.sign}<br>${c.clue}</span>`;
+        b.onclick = () => pick(b, c);
+        pool.appendChild(b);
+      });
+    }
+
+    function updateStep() {
+      document.getElementById('msgLine').textContent = '';
+      if (nextOrder > COVENANTS.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.14); chime(784, 0.34, 0.28);
+        document.getElementById('stepTag').textContent = 'SALVATION HISTORY COMPLETE!';
+        document.getElementById('stepHint').innerHTML = `<strong style="color:#fde047;">✝️ From Noah to Jesus' New Covenant, God kept every promise of salvation!</strong>`;
+        return;
+      }
+      const target = COVENANTS[nextOrder - 1];
+      document.getElementById('stepTag').textContent = `Step ${nextOrder} of 5 • Place Covenant #${nextOrder}`;
+      document.getElementById('stepHint').textContent = `Clue for Covenant #${nextOrder}: "${target.clue}"`;
+    }
+
+    function pick(btn, cov) {
+      if (btn.classList.contains('done') || nextOrder > COVENANTS.length) return;
+      if (cov.order === nextOrder) {
+        btn.classList.add('done');
+        nextOrder++;
+        chime(659, 0.14); chime(880, 0.2, 0.1);
+        renderSlots();
+        updateStep();
+        document.getElementById('msgLine').textContent = `📜 Locked in ${cov.name}!`;
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = `Not Covenant #${nextOrder} yet—check the clue and chronological order!`;
+        setTimeout(() => btn.classList.remove('bad'), 450);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

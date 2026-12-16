@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 1: Pillars of Revelation Relay</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fffbeb;
+      background: radial-gradient(circle at 50% 10%, #78350f 0%, #31102f 52%, #0f0718 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(24, 12, 36, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fcd34d; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1c0f24;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .pillars-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) { .pillars-bar { grid-template-columns: 1fr; } }
+    .pillar-card {
+      background: rgba(24, 12, 36, 0.82);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .pillar-card:hover { transform: translateY(-3px); border-color: #fde047; background: rgba(251, 191, 36, 0.16); }
+    .pillar-card h3 { color: #fde047; font-size: 1.02rem; margin: 6px 0 4px; }
+    .pillar-card p { font-size: 0.82rem; color: #e2e8f0; line-height: 1.4; }
+    .pillar-card.good { border-color: #34d399; background: rgba(16, 185, 129, 0.28); }
+    .pillar-card.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.35); }
+
+    .clue-stage {
+      background: rgba(24, 12, 36, 0.88);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+    }
+    .clue-text { font-size: 1.1rem; line-height: 1.6; margin: 10px 0 8px; color: #fffbeb; }
+    .msg { min-height: 24px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 1 • Divine Revelation &amp; Deposit of Faith</div>
+        <h1>🏛️ Pillars of Revelation Relay</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">1 / 6 Clues</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="clue-stage" style="margin-bottom: 16px;">
+      <div class="badge" id="qTag">Route Clue 1 of 6</div>
+      <div class="clue-text" id="clueText"></div>
+      <div class="msg" id="msgLine">Tap the matching Pillar below to guard the Deposit of Faith!</div>
+    </div>
+
+    <div class="pillars-bar" id="pillarsBar">
+      <button type="button" class="pillar-card" data-pillar="scripture">
+        <div style="font-size:1.7rem;">📜</div>
+        <h3>Sacred Scripture</h3>
+        <p>God's inspired Word written down in the 73 books of the Catholic Bible.</p>
+      </button>
+      <button type="button" class="pillar-card" data-pillar="tradition">
+        <div style="font-size:1.7rem;">🕯️</div>
+        <h3>Sacred Tradition</h3>
+        <p>The living passing on of the Apostles' preaching, worship, and faith across generations.</p>
+      </button>
+      <button type="button" class="pillar-card" data-pillar="magisterium">
+        <div style="font-size:1.7rem;">⛪</div>
+        <h3>The Magisterium</h3>
+        <p>The Pope and bishops in communion with him—the living teaching office interpreting Revelation.</p>
+      </button>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const CLUES = [
+      { text: "The 46 Old Testament books and 27 New Testament books written under the inspiration of the Holy Spirit.", pillar: "scripture" },
+      { text: "The Pope and bishops gathering in an Ecumenical Council to authentically interpret a truth of faith for Catholics worldwide.", pillar: "magisterium" },
+      { text: "Practices handed down from the Apostles before the New Testament was even finished—like Sunday Eucharist and infant Baptism.", pillar: "tradition" },
+      { text: "Entrusted specifically with guarding and handing on the Deposit of Faith and defining dogmas in communion with the successor of St. Peter.", pillar: "magisterium" },
+      { text: "Reading Genesis 1–2 and the Four Gospels directly from the written Word of God.", pillar: "scripture" },
+      { text: "The living transmission of Christ's Gospel through the Church's liturgy, Creeds, and witness of the Saints.", pillar: "tradition" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], idx = 0, locked = false;
+
+    function init() {
+      queue = shuffle(CLUES);
+      idx = 0; locked = false;
+      document.getElementById('pillarsBar').style.display = 'grid';
+      showClue();
+    }
+
+    function showClue() {
+      locked = false;
+      document.querySelectorAll('.pillar-card').forEach(c => c.classList.remove('good', 'bad'));
+      if (idx >= queue.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.13); chime(784, 0.32, 0.26);
+        document.getElementById('progPill').textContent = 'Complete!';
+        document.getElementById('qTag').textContent = 'DEPOSIT OF FAITH SECURED';
+        document.getElementById('clueText').innerHTML =
+          `<strong style="color:#fde047;">🏛️ All 3 Pillars Stand Together!</strong><br><br>Sacred Scripture, Sacred Tradition, and the Magisterium work together so no generation ever loses Christ's truth.`;
+        document.getElementById('msgLine').textContent = '';
+        document.getElementById('pillarsBar').style.display = 'none';
+        return;
+      }
+      document.getElementById('progPill').textContent = `${idx + 1} / ${queue.length} Clues`;
+      document.getElementById('qTag').textContent = `Route Clue ${idx + 1} of ${queue.length}`;
+      document.getElementById('clueText').textContent = queue[idx].text;
+      document.getElementById('msgLine').textContent = 'Tap the matching Pillar below!';
+    }
+
+    document.querySelectorAll('.pillar-card').forEach(card => {
+      card.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        if (card.dataset.pillar === queue[idx].pillar) {
+          locked = true;
+          card.classList.add('good');
+          chime(659, 0.15); chime(880, 0.2, 0.1);
+          document.getElementById('msgLine').textContent = '✨ Pillar Confirmed!';
+          idx++;
+          setTimeout(showClue, 650);
+        } else {
+          card.classList.add('bad');
+          chime(210, 0.2);
+          document.getElementById('msgLine').textContent = 'Not that pillar—think: Written Word, Living Handing-On, or Teaching Office?';
+          setTimeout(() => card.classList.remove('bad'), 450);
+        }
+      };
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

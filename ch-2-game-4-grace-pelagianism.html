@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 2: Grace vs. Pelagianism Arena</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 10%, #581c87 0%, #1e1b4b 50%, #090d16 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #d8b4fe; }
+    h1 { font-size: 1.45rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #a855f7);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+    }
+
+    .arena-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+    }
+    .claim-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: #fef9c3;
+      margin: 14px 0 18px;
+      font-weight: 600;
+    }
+    .duel-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 580px) { .duel-btns { grid-template-columns: 1fr; } }
+    .duel-btn {
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .duel-btn:hover { transform: translateY(-2px); border-color: #fde047; }
+    .duel-btn h3 { font-size: 1.05rem; margin-bottom: 4px; color: #fde047; }
+    .duel-btn p { font-size: 0.84rem; color: #cbd5e1; }
+    .duel-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.3); }
+    .duel-btn.bad { border-color: #f87171; background: rgba(220, 38, 38, 0.32); }
+    .feedback { min-height: 28px; margin-top: 14px; font-weight: 700; color: #fde68a; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 2 • Original Sin, Protoevangelium &amp; Grace</div>
+        <h1>🛡️ Grace vs. Pelagianism Arena</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">1 / 7 Claims</span>
+        <span class="pill" id="scorePill">Score: 0</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="arena-card">
+      <div class="badge" id="qTag">Diagnose Claim 1 of 7</div>
+      <div class="claim-box" id="claimText"></div>
+      <div class="duel-btns" id="duelBtns">
+        <button type="button" class="duel-btn" data-type="truth">
+          <h3>✝️ Catholic Truth (St. Augustine)</h3>
+          <p>True teaching on Original Sin, the Protoevangelium, and needing Christ's grace.</p>
+        </button>
+        <button type="button" class="duel-btn" data-type="heresy">
+          <h3>⚠️ Pelagian Error / Misconception</h3>
+          <p>False claim that denies Original Sin or claims humans save themselves without grace.</p>
+        </button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const CLAIMS = [
+      { text: "\"Human beings can lead morally perfect lives purely by their own natural willpower—we don't really need God's grace to avoid sin.\"", type: "heresy", why: "That is classic Pelagianism—St. Augustine and the Church taught that fallen humanity needs Christ's grace for salvation." },
+      { text: "Original Sin weakens human nature and creates an inclination to sin, yet it does NOT destroy human free will or basic goodness.", type: "truth", why: "True! Human nature is wounded, not totally evil; grace heals and elevates our free will." },
+      { text: "\"Original Sin is only passed down as a bad example we imitate from adults, not as a real wounded condition we inherit.\"", type: "heresy", why: "Pelagius taught Original Sin was just 'bad example.' The Church teaches every person (except Jesus and Mary) inherits a fallen human nature." },
+      { text: "In Genesis 3:15 (the Protoevangelium), God immediately promised a Redeemer—the 'New Adam'—who would crush Satan's power.", type: "truth", why: "Yes! Genesis 3:15 is the First Gospel of hope right after the Fall." },
+      { text: "Jesus Christ is called the 'New Adam' because his obedience unto Death repairs the disobedience of the first Adam.", type: "truth", why: "St. Paul teaches this in Romans 5:12–19!" },
+      { text: "\"Once Adam and Eve fell, Satan became equal in power to God, so good and evil are locked in an endless tie.\"", type: "heresy", why: "Satan is a fallen angel—a finite creature, never equal to Almighty God, and already defeated by Christ!" },
+      { text: "Baptism erases Original Sin and restores sanctifying grace, welcoming us into God's family as adopted children.", type: "truth", why: "Baptism brings new birth into the New Covenant of love and grace!" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], idx = 0, score = 0, locked = false;
+
+    function init() {
+      queue = shuffle(CLAIMS);
+      idx = 0; score = 0; locked = false;
+      document.getElementById('duelBtns').style.display = 'grid';
+      showClaim();
+    }
+
+    function showClaim() {
+      locked = false;
+      document.getElementById('feedback').textContent = '';
+      document.querySelectorAll('.duel-btn').forEach(b => b.classList.remove('good', 'bad'));
+      document.getElementById('scorePill').textContent = `Score: ${score}`;
+
+      if (idx >= queue.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.13); chime(784, 0.32, 0.26);
+        document.getElementById('progPill').textContent = 'Complete!';
+        document.getElementById('qTag').textContent = 'ARENA VICTORY!';
+        document.getElementById('claimText').innerHTML =
+          `🛡️ You defended the Faith on all ${queue.length} claims with a score of <strong>${score}</strong>!<br><br><small style="color:#e9d5ff;">"Where sin increased, grace abounded all the more." — Romans 5:20</small>`;
+        document.getElementById('duelBtns').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('progPill').textContent = `${idx + 1} / ${queue.length} Claims`;
+      document.getElementById('qTag').textContent = `Diagnose Claim ${idx + 1} of ${queue.length}`;
+      document.getElementById('claimText').textContent = queue[idx].text;
+    }
+
+    document.querySelectorAll('.duel-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        const c = queue[idx];
+        if (btn.dataset.type === c.type) {
+          locked = true;
+          btn.classList.add('good');
+          score += 100;
+          chime(659, 0.14); chime(880, 0.2, 0.1);
+          document.getElementById('feedback').textContent = `✓ Correct! ${c.why}`;
+          idx++;
+          setTimeout(showClaim, 1300);
+        } else {
+          score = Math.max(0, score - 20);
+          document.getElementById('scorePill').textContent = `Score: ${score}`;
+          btn.classList.add('bad');
+          chime(210, 0.2);
+          document.getElementById('feedback').textContent = 'Look closely: does this claim rely on Christ\'s grace or deny Original Sin?';
+          setTimeout(() => btn.classList.remove('bad'), 450);
+        }
+      };
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>
