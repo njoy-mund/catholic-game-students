@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catholic Bible - 73 Books</title>
+  <link rel="stylesheet" href="nav.css" />
   <style>
-    body { background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
+    * { box-sizing: border-box; }
+    body { background: #0f172a; color: #f8fafc; font-family: sans-serif; padding: 28px 20px 70px; margin: 0; }
+    .container { max-width: 820px; margin: 0 auto; }
     h1 { color: #fde047; margin-bottom: 0.5rem; }
-    .back { color: #fde047; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 1rem; }
     ul { list-style: none; padding: 0; }
     li { background: #1e293b; padding: 0.75rem 1rem; margin: 0.35rem 0; border-radius: 8px; border: 1px solid rgba(253, 224, 71, 0.2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
     li:hover { background: #334155; border-color: rgba(253, 224, 71, 0.6); }
@@ -26,9 +29,11 @@
   </style>
 </head>
 <body>
-  <a href="index.html" class="back">← Back to Hub</a>
-  <h1>Catholic Bible (73 Books)</h1>
-  <div id="content">Loading Bible database from Cloudflare R2...</div>
+  <main class="container">
+    <nav class="section-hub" aria-label="Catholic Sections"></nav>
+    <h1>Catholic Bible (73 Books)</h1>
+    <div id="content">Loading Bible database from Cloudflare R2...</div>
+  </main>
   <script>
     let bibleData = [];
     let currentFilter = 'all';
@@ -188,6 +193,7 @@
       window.scrollTo(0, 0);
     }
   </script>
+  <script src="nav.js"></script>
 </body>
 </html>
 
