@@ -197,6 +197,16 @@
       </article>
       <article class="card">
         <h2>📖 The Four Gospels &amp; Evangelists</h2>
+      <article class="card" style="text-align: center; background: rgba(69, 10, 10, 0.9); border: 2px dashed rgba(251, 191, 36, 0.5);">
+        <h2 style="font-size: 1.25rem; margin-bottom: 6px;">📱 Instant Mobile Access</h2>
+        <p style="font-size: 0.88rem; margin-bottom: 12px; color: #fde68a;">Scan this permanent QR code with any phone or tablet camera to open this Catholic Guide instantly!</p>
+        <div id="qr-code-container" style="display: inline-block; padding: 12px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
+          <!-- Dynamic QR Code rendered via lightweight SVG API -->
+          <img id="qr-img" alt="Catholic Guide QR Code" style="display: block; width: 160px; height: 160px;" />
+        </div>
+        <p style="margin-top: 10px; font-size: 0.78rem; color: #cbd5e1;" id="qr-url-display"></p>
+      </article>
+
         <ul>
           <li><strong>Matthew:</strong> Written for Jewish Christians, emphasizing Jesus as the promised Messiah and King. (Symbol: Man/Angel)</li>
           <li><strong>Mark:</strong> Fast-paced account focusing on the active ministry and servant-hood of Jesus. (Symbol: Lion)</li>
@@ -448,6 +458,22 @@
         card.style.display = (category === 'all' || card.dataset.cat === category) ? 'block' : 'none';
       });
     }
+
+    // Initialize Permanent QR Code
+    (function() {
+      const currentUrl = window.location.href;
+      const qrImg = document.getElementById('qr-img');
+      const qrDisplay = document.getElementById('qr-url-display');
+      if (qrImg) {
+        // Use reliable public QR SVG API (or fallback to goqr.me / qrserver)
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(currentUrl)}`;
+        qrImg.src = qrApiUrl;
+      }
+      if (qrDisplay) {
+        qrDisplay.textContent = currentUrl;
+      }
+    })();
+
 
     // Softly Rising Golden Embers Animation
     const canvas = document.getElementById('ember-canvas');
