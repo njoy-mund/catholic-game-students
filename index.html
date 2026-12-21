@@ -162,6 +162,15 @@
 
     /* Header styling & glow */
     header {
+    <!-- Permanent QR Code Widget -->
+    <div style="margin: 0 auto 30px; max-width: 280px; padding: 16px; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 16px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+      <div style="font-size: 0.85rem; font-weight: 700; color: #ffd700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">📱 Scan to Open on Mobile</div>
+      <div style="display: inline-block; padding: 8px; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+        <img id="index-qr-img" alt="Catholic Student Games QR Code" style="display: block; width: 140px; height: 140px;" />
+      </div>
+      <div style="font-size: 0.72rem; color: #fef08a; margin-top: 8px; word-break: break-all;">https://catholic-game-students.njoy-9a7.workers.dev/</div>
+    </div>
+
       text-align: center;
       margin-bottom: 40px;
       animation: fadeDown 0.8s ease-out;
@@ -574,6 +583,17 @@
       border-radius: 8px;
       text-decoration: none;
     }
+
+  <script>
+    // Initialize QR Code for https://catholic-game-students.njoy-9a7.workers.dev/
+    (function() {
+      const targetUrl = "https://catholic-game-students.njoy-9a7.workers.dev/";
+      const qrImg = document.getElementById('index-qr-img');
+      if (qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(targetUrl)}`;
+      }
+    })();
+  </script>
 
    /* Mobile Phone Adaptation: Compact Header, Safe-Area Bottom Tabs & Zero Overflow */
     @media (max-width: 768px) {
