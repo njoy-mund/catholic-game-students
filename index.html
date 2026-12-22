@@ -164,6 +164,44 @@
       text-align: center;
       margin-bottom: 40px;
       animation: fadeDown 0.8s ease-out;
+      position: relative;
+    }
+
+    /* Small Mobile QR Widget (Left of header) */
+    .mobile-qr-widget {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      max-width: 100px;
+    }
+    .mobile-qr-widget img {
+      display: block;
+      width: 72px;
+      height: 72px;
+      border-radius: 6px;
+    }
+    .mobile-qr-widget span {
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #ffd700;
+      margin-top: 4px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-qr-widget {
+        position: static;
+        margin: 0 auto 14px;
+      }
     }
 
     .badge {
@@ -201,14 +239,7 @@
       font-size: 1.05rem;
     }
 
-    <!-- Permanent QR Code Widget -->
-    <div style="margin: 0 auto 28px; max-width: 280px; padding: 16px; background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 16px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
-      <div style="font-size: 0.85rem; font-weight: 700; color: #ffd700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">📱 Scan to Open on Mobile</div>
-      <div style="display: inline-block; padding: 8px; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-        <img id="index-qr-img" alt="Catholic Student Games QR Code" style="display: block; width: 140px; height: 140px;" />
-      </div>
-      <div style="font-size: 0.72rem; color: #fef08a; margin-top: 8px; word-break: break-all;">https://catholic-game-students.njoy-9a7.workers.dev/</div>
-    </div>
+
 
     /* Chapter Section */
     .chapter-title {
@@ -583,6 +614,7 @@
       text-decoration: none;
     }
 
+    </style>
   <script>
     // Initialize QR Code for https://catholic-game-students.njoy-9a7.workers.dev/
     (function() {
@@ -593,8 +625,6 @@
       }
     })();
   </script>
-
-   /* Mobile Phone Adaptation: Compact Header, Safe-Area Bottom Tabs & Zero Overflow */
     @media (max-width: 768px) {
       body {
         padding: 22px 14px 86px;
@@ -652,6 +682,10 @@
   <div class="particles" id="particles"></div>
 
   <div class="container">
+    <div class="mobile-qr-widget">
+      <img id="index-qr-img" alt="Mobile QR" />
+      <span>Scan App</span>
+    </div>
   <header>
       <div class="badge">✨ Interactive Faith Games ✨</div>
     
