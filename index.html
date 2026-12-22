@@ -614,17 +614,6 @@
       text-decoration: none;
     }
 
-    </style>
-  <script>
-    // Initialize QR Code for https://catholic-game-students.njoy-9a7.workers.dev/
-    (function() {
-      const targetUrl = "https://catholic-game-students.njoy-9a7.workers.dev/";
-      const qrImg = document.getElementById('index-qr-img');
-      if (qrImg) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(targetUrl)}`;
-      }
-    })();
-  </script>
     @media (max-width: 768px) {
       body {
         padding: 22px 14px 86px;
@@ -685,6 +674,17 @@
     <div class="mobile-qr-widget">
       <img id="index-qr-img" alt="Mobile QR" />
       <span>Scan App</span>
+    </style>
+  <script>
+    // Initialize QR Code for https://catholic-game-students.njoy-9a7.workers.dev/
+    (function() {
+      const targetUrl = "https://catholic-game-students.njoy-9a7.workers.dev/";
+      const qrImg = document.getElementById('index-qr-img');
+      if (qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(targetUrl)}`;
+      }
+    })();
+  </script>
     </div>
   <header>
       <div class="badge">✨ Interactive Faith Games ✨</div>
