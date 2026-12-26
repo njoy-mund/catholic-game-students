@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catholic Bible Mastery Quiz — 5 Levels</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    :root {
+      --bg: linear-gradient(155deg, #fef3c7 0%, #fde68a 45%, #fffbeb 100%);
+      --text: #291c0b;
+      --muted: #6b4e2e;
+      --card: rgba(255, 253, 246, 0.94);
+      --accent: #b45309;
+      --accent2: #f59e0b;
+      --border: rgba(180, 83, 9, 0.35);
+      --on-accent: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      background-attachment: fixed;
+      padding: 68px 16px 48px;
+      overflow-x: hidden;
+      transition: background 0.6s ease, color 0.4s ease;
+    }
+    #theme-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+
+    .header-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    h1 { font-size: 1.48rem; line-height: 1.2; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(128, 128, 128, 0.12);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: var(--on-accent);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: rgba(128, 128, 128, 0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Tier Selection Grid */
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      margin-bottom: 16px;
+    }
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .tier-card {
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: rgba(128, 128, 128, 0.08);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .tier-card:hover:not(.locked) { transform: translateY(-3px); border-color: var(--accent); }
+    .tier-card.locked { opacity: 0.58; cursor: not-allowed; }
+    .tier-card h3 { font-size: 1.05rem; color: var(--accent); margin: 4px 0; }
+    .tier-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .tier-stars { margin-top: 8px; font-size: 0.9rem; font-weight: 800; }
+
+    /* Top Assessment / Study Mode Switcher */
+    .top-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .internal-sections-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) { .internal-sections-bar { grid-template-columns: repeat(2, 1fr); } }
+    .sec-step {
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(128, 128, 128, 0.06);
+      transition: all 0.25s ease;
+    }
+    .sec-step.active {
+      border-style: solid;
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.14);
+    }
+    .sec-step.done {
+      border-style: solid;
+      border-color: #10b981;
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    /* Study Mode Styles */
+    .study-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .study-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .study-search {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.95rem;
+    }
+    .study-list {
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .study-item {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.08);
+      padding: 14px 16px;
+    }
+    .study-q { font-weight: 700; line-height: 1.45; margin-bottom: 8px; }
+    .study-a {
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.14);
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      transition: filter 0.2s ease;
+    }
+    .study-a.blurred { filter: blur(6px); user-select: none; cursor: pointer; }
+    .dra-inline-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(128, 128, 128, 0.12);
+      border-radius: 8px;
+      font-style: italic;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    /* Quiz Stage */
+    .stars-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .star-row { font-size: 1.25rem; letter-spacing: 3px; }
+    .star-dim { opacity: 0.25; }
+    .candles { display: flex; gap: 6px; align-items: center; font-size: 1.25rem; }
+    .candle { transition: opacity 0.3s ease, transform 0.3s ease; }
+    .candle.out { opacity: 0.2; filter: grayscale(1); transform: scale(0.88); }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .mode-chip {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: rgba(128, 128, 128, 0.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .mode-chip.active {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: var(--on-accent);
+      border-color: transparent;
+    }
+
+    .type-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .type-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .mc-btn {
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: rgba(128, 128, 128, 0.09);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .mc-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .mc-btn.good { background: rgba(16, 185, 129, 0.28); border-color: #10b981; }
+    .mc-btn.bad { background: rgba(239, 68, 68, 0.28); border-color: #ef4444; }
+
+    .reveal-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(128, 128, 128, 0.1);
+      line-height: 1.5;
+    }
+    .reveal-box.ok { border-color: #10b981; background: rgba(16, 185, 129, 0.16); }
+    .reveal-box.err { border-color: #ef4444; background: rgba(239, 68, 68, 0.16); }
+    .verse-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    /* Level Badge / Printable Certificate */
+    .badge-cert {
+      border: 3px double var(--accent);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat-tile {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(128, 128, 128, 0.08);
+    }
+    .stat-tile strong { display: block; font-size: 1.35rem; color: var(--accent); }
+    .sec-breakdown {
+      text-align: left;
+      margin: 14px auto;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sec-row { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; }
+
+    .hidden { display: none !important; }
+    .banner-toast {
+      position: fixed;
+      top: 18px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c0f06;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      z-index: 50;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      animation: popDown 0.35s ease;
+    }
+    @keyframes popDown { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    @media print {
+      #theme-bg, .no-print, .back-to-hub-btn { display: none !important; }
+      body { background: #fff !important; color: #000 !important; padding: 12px !important; }
+      .panel { box-shadow: none !important; border: 2px solid #b45309 !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="theme-bg" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="header-card">
+      <div>
+        <div class="kicker" id="tierKicker">Catholic Bible Mastery • 5 Levels</div>
+        <h1>📖 Scripture Mastery Quiz</h1>
+      </div>
+      <div class="hud no-print">
+        <span class="pill" id="ptsPill">Points: 0</span>
+        <span class="pill" id="streakPill">Streak: 0</span>
+        <button type="button" class="btn btn-ghost" id="topStudyToggle">📖 Study Mode</button>
+        <a href="catholic-bible.html" class="btn btn-ghost">📚 Open Bible</a>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+      </div>
+    </div>
+
+    <!-- HOME / TIER SELECTOR -->
+    <section class="panel" id="tierSelectPanel">
+      <div class="kicker">Progression Rules</div>
+      <h2 style="font-size:1.25rem; margin:4px 0 6px;">Choose Your Scripture Level</h2>
+      <p style="font-size:0.9rem; color:var(--muted); line-height:1.5;">
+        Each level gives <strong>40 unique questions</strong>. Every <strong>10 questions</strong> earns <strong>1 Star</strong> (4 Stars total).
+        Score <strong>40/40</strong> to instantly level up! Score <strong>35–39</strong> to unlock a <strong>7-question Bonus Round</strong>.
+        Under <strong>35</strong> requires a fresh shuffled retry. Earn <strong>all 4 Stars</strong> to unlock the next level!
+      </p>
+      <div class="tiers-grid" id="tiersGrid"></div>
+    </section>
+
+    <!-- ACTIVE QUIZ STAGE -->
+    <section class="panel hidden" id="quizPanel">
+      <div class="internal-sections-bar" id="internalSectionsBar">
+        <div class="sec-step" id="secStep-0">Sec 1 (1–10)<br><small>Old Testament</small></div>
+        <div class="sec-step" id="secStep-1">Sec 2 (11–20)<br><small>Prophets &amp; History</small></div>
+        <div class="sec-step" id="secStep-2">Sec 3 (21–30)<br><small>Gospels &amp; Acts</small></div>
+        <div class="sec-step" id="secStep-3">Sec 4 (31–40)<br><small>Epistles &amp; Apoc.</small></div>
+      </div>
+
+      <div class="stars-strip">
+        <div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--muted); text-transform:uppercase;">Stars Earned</div>
+          <div class="star-row" id="starRow"></div>
+        </div>
+        <div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--muted); text-transform:uppercase; text-align:right;">3-Strike Grace Meter</div>
+          <div class="candles" id="candleRow"></div>
+        </div>
+      </div>
+
+      <div class="q-meta">
+        <span id="qCounter">Question 1 of 40</span>
+        <span id="qCatTag">Category</span>
+      </div>
+      <div class="q-text" id="qText"></div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-chip active" id="modeTypeBtn">⌨️ Direct Type (10 pts)</button>
+        <button type="button" class="mode-chip" id="modeMcBtn">🔘 Multiple Choice (6 pts)</button>
+      </div>
+
+      <div id="typeArea">
+        <div class="type-row">
+          <input type="text" id="typeInput" class="type-input" placeholder="Type your answer (minor typos accepted)…" autocomplete="off" />
+          <button type="button" class="btn" id="submitTypeBtn">Submit Answer</button>
+        </div>
+      </div>
+
+      <div id="mcArea" class="mc-grid hidden"></div>
+
+      <div id="revealArea" class="reveal-box hidden"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" id="quitToMenuBtn">← Back to Levels</button>
+        <button type="button" class="btn hidden" id="nextQBtn">Next Question →</button>
+      </div>
+    </section>
+
+    <!-- STUDY MODE PANEL -->
+    <section class="panel hidden" id="studyPanel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <div class="kicker">Preparation &amp; Review</div>
+          <h2 style="font-size:1.3rem;">📖 Scripture Study Mode</h2>
+        </div>
+        <button type="button" class="btn btn-ghost" id="backFromStudyBtn">← Back to Levels</button>
+      </div>
+      <div class="study-tabs" id="studyTabs"></div>
+      <div class="study-toolbar">
+        <input type="text" id="studySearch" class="study-search" placeholder="Search questions or answers in this level…" />
+        <button type="button" class="btn btn-ghost" id="toggleBlurBtn">👁️ Blur / Reveal Answers</button>
+      </div>
+      <div id="studyCount" style="font-size:0.84rem; font-weight:700; color:var(--accent); margin-bottom:8px;"></div>
+      <div id="studyList" class="study-list"></div>
+    </section>
+
+    <!-- END OF LEVEL / BONUS / CERTIFICATE -->
+    <section class="panel hidden" id="resultPanel">
+      <div class="badge-cert" id="certCard">
+        <div class="kicker" id="resKicker">Evaluation Complete</div>
+        <h2 id="resTitle" style="font-size:1.75rem; margin:6px 0;"></h2>
+        <p id="resSub" style="color:var(--muted); font-size:0.98rem; line-height:1.5; max-width:560px; margin:0 auto;"></p>
+
+        <div class="stats-grid" id="resStats"></div>
+        <div class="sec-breakdown" id="secBreakdown"></div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px;" class="no-print" id="resActions"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="banner-toast hidden" id="toastBanner"></div>
+
+  <script src="bible-quiz-data.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const STORAGE_KEY = 'catholic_bible_quiz_progress_v1';
+    const TIERS = window.BIBLE_QUIZ_TIERS;
+    const BANK = window.BIBLE_QUIZ_BANK;
+
+    // Load / save unlock progress
+    function loadProgress() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return { unlocked: d.unlocked || 0, best: d.best || {}, stars: d.stars || {} };
+      } catch (e) {
+        return { unlocked: 0, best: {}, stars: {} };
+      }
+    }
+    let progress = loadProgress();
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    // Dynamic animated theme canvas
+    let particleColor = 'rgba(217, 119, 6, 0.32)';
+    function applyTierTheme(tier) {
+      const t = tier.theme;
+      const root = document.documentElement.style;
+      root.setProperty('--bg', t.bg);
+      root.setProperty('--text', t.text);
+      root.setProperty('--muted', t.muted);
+      root.setProperty('--card', t.card);
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--accent2', t.accent2);
+      root.setProperty('--border', t.border);
+      root.setProperty('--on-accent', t.onAccent);
+      particleColor = t.particle;
+      document.getElementById('tierKicker').textContent = `Level: ${tier.name} • ${tier.rank}`;
+    }
+
+    const bgCanvas = document.getElementById('theme-bg');
+    const bgCtx = bgCanvas.getContext('2d');
+    const motes = Array.from({ length: 28 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.8, v: 0.015 + Math.random() * 0.03, p: Math.random() * 6
+    }));
+    function resizeBg() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeBg); resizeBg();
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const m of motes) {
+        m.y -= m.v * 0.016;
+        m.p += 0.02;
+        if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+        bgCtx.beginPath();
+        bgCtx.arc(m.x * bgCanvas.width + Math.sin(m.p) * 14, m.y * bgCanvas.height, m.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = particleColor;
+        bgCtx.fill();
+      }
+      requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    // Web Audio chimes
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.15, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.11, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Fuzzy Answer Matching (Levenshtein distance + normalization)
+    function normalize(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\b(saint|st\.?|the|of|a|an|book|gospel|letter)\b/g, ' ')
+        .replace(/[^a-z0-9]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+    function isFuzzyMatch(userRaw, acceptedList) {
+      const u = normalize(userRaw);
+      if (!u) return false;
+      for (const acc of acceptedList) {
+        const target = normalize(acc);
+        if (!target) continue;
+        if (u === target) return true;
+        if (target.length >= 4 && (u.includes(target) || target.includes(u)) && Math.abs(u.length - target.length) <= 4) return true;
+        const maxDist = target.length >= 8 ? 2 : (target.length >= 4 ? 1 : 0);
+        if (levenshtein(u, target) <= maxDist) return true;
+      }
+      return false;
+    }
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    // Quiz State
+    let currentTierIdx = 0;
+    let quizQueue = [];
+    let unusedPool = [];
+    let qIdx = 0;
+    let isBonusMode = false;
+    let isMissedPractice = false;
+    let answerMode = 'type'; // 'type' | 'mc'
+    let usedMcForCurrent = false;
+    let strikesLeft = 3;
+    let resolved = false;
+    let points = 0;
+    let correctCount = 0;
+    let unassistedCount = 0;
+    let assistedCount = 0;
+    let streak = 0;
+    let starsEarned = 0;
+    let missedList = [];
+    let sectionStats = {};
+    let draCache = null;
+    let studyLevelId = 'basic';
+    let studyHideAnswers = false;
+
+    function buildStructured40(tierId) {
+      const pool = BANK[tierId] || [];
+      const ot = shuffle(pool.filter(q => q.section === 'Old Testament'));
+      const mid = shuffle(pool.filter(q => q.section === 'Deuterocanon' || q.category === 'Prophets' || q.category === 'Books'));
+      const gosp = shuffle(pool.filter(q => q.section === 'Gospels & Acts'));
+      const epi = shuffle(pool.filter(q => q.section === 'Epistles & Revelation'));
+
+      const picked = new Set();
+      function take(list, targetCount) {
+        const out = [];
+        for (const item of list) {
+          if (out.length >= targetCount) break;
+          if (!picked.has(item.q)) {
+            picked.add(item.q);
+            out.push(item);
+          }
+        }
+        return out;
+      }
+
+      const s1 = take(ot, 10);
+      const s2 = take(mid, 10);
+      const s3 = take(gosp, 10);
+      const s4 = take(epi, 10);
+      const remaining = shuffle(pool.filter(q => !picked.has(q.q)));
+
+      // Fill any section short of 10 cleanly from unused pool
+      [s1, s2, s3, s4].forEach(sec => {
+        while (sec.length < 10 && remaining.length > 0) {
+          const nxt = remaining.shift();
+          picked.add(nxt.q);
+          sec.push(nxt);
+        }
+      });
+
+      return { quiz40: [...s1, ...s2, ...s3, ...s4], unused: remaining };
+    }
+
+    function updateInternalSectionsBar() {
+      const bar = document.getElementById('internalSectionsBar');
+      if (!bar) return;
+      bar.classList.toggle('hidden', isBonusMode || isMissedPractice);
+      const activeSec = Math.min(3, Math.floor(qIdx / 10));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`secStep-${i}`);
+        if (!el) continue;
+        el.classList.toggle('done', i < starsEarned);
+        el.classList.toggle('active', i === activeSec && i >= starsEarned);
+      }
+    }
+
+    function renderTierSelector() {
+      applyTierTheme(TIERS[Math.min(progress.unlocked, TIERS.length - 1)]);
+      const grid = document.getElementById('tiersGrid');
+      grid.innerHTML = '';
+      TIERS.forEach((tier, i) => {
+        const locked = i > progress.unlocked;
+        const st = progress.stars[tier.id] || 0;
+        const best = progress.best[tier.id] || 0;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tier-card' + (locked ? ' locked' : '');
+        card.innerHTML = `
+          <div class="kicker">Level ${i + 1} ${locked ? '🔒 Locked' : '✨ Open'}</div>
+          <h3>${tier.name}</h3>
+          <p>${tier.desc}</p>
+          <div class="tier-stars">${'⭐'.repeat(st)}${'☆'.repeat(4 - st)} &nbsp;<small>(Best: ${best}/40)</small></div>
+        `;
+        card.onclick = () => {
+          if (locked) {
+            showToast(`Earn 4 stars & pass Level ${i} (${TIERS[i - 1].name}) to unlock ${tier.name}!`);
+            return;
+          }
+          startTier(i, false, null);
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function startTier(tierIdx, bonusMode = false, customQuestions = null) {
+      currentTierIdx = tierIdx;
+      const tier = TIERS[tierIdx];
+      applyTierTheme(tier);
+
+      isBonusMode = bonusMode;
+      isMissedPractice = Boolean(customQuestions && !bonusMode);
+
+      if (customQuestions) {
+        quizQueue = shuffle(customQuestions);
+      } else {
+        const built = buildStructured40(tier.id);
+        quizQueue = built.quiz40;
+        unusedPool = built.unused;
+      }
+
+      qIdx = 0;
+      if (!bonusMode) {
+        points = 0;
+        correctCount = 0;
+        unassistedCount = 0;
+        assistedCount = 0;
+        streak = 0;
+        starsEarned = 0;
+        missedList = [];
+        sectionStats = {};
+      }
+
+      document.getElementById('tierSelectPanel').classList.add('hidden');
+      document.getElementById('studyPanel').classList.add('hidden');
+      document.getElementById('resultPanel').classList.add('hidden');
+      document.getElementById('quizPanel').classList.remove('hidden');
+      updateInternalSectionsBar();
+      updateTopHud();
+      renderQuestion();
+    }
+
+    function updateTopHud() {
+      document.getElementById('ptsPill').textContent = `Points: ${points}`;
+      document.getElementById('streakPill').textContent = `Streak: ${streak}`;
+      const sr = document.getElementById('starRow');
+      sr.innerHTML = Array.from({ length: 4 }, (_, i) =>
+        `<span class="${i < starsEarned ? '' : 'star-dim'}">⭐</span>`
+      ).join('');
+      const cr = document.getElementById('candleRow');
+      cr.innerHTML = Array.from({ length: 3 }, (_, i) =>
+        `<span class="candle ${i < strikesLeft ? '' : 'out'}">🕯️</span>`
+      ).join('');
+    }
+
+    function buildDistractors(qObj) {
+      const allQs = Object.values(BANK).flat();
+      const sameCat = shuffle(allQs.filter(x => x.category === qObj.category && normalize(x.a) !== normalize(qObj.a)));
+      const sameSec = shuffle(allQs.filter(x => x.section === qObj.section && normalize(x.a) !== normalize(qObj.a)));
+      const seen = new Set([normalize(qObj.a)]);
+      const picks = [];
+      for (const candidate of [...sameCat, ...sameSec]) {
+        const key = normalize(candidate.a);
+        if (!seen.has(key)) {
+          seen.add(key);
+          picks.push(candidate.a);
+          if (picks.length === 3) break;
+        }
+      }
+      return shuffle([qObj.a, ...picks]);
+    }
+
+    function setAnswerMode(mode) {
+      answerMode = mode;
+      if (mode === 'mc') usedMcForCurrent = true;
+      document.getElementById('modeTypeBtn').classList.toggle('active', mode === 'type');
+      document.getElementById('modeMcBtn').classList.toggle('active', mode === 'mc');
+      document.getElementById('typeArea').classList.toggle('hidden', mode !== 'type');
+      document.getElementById('mcArea').classList.toggle('hidden', mode !== 'mc');
+    }
+
+    document.getElementById('modeTypeBtn').onclick = () => setAnswerMode('type');
+    document.getElementById('modeMcBtn').onclick = () => setAnswerMode('mc');
+
+    function renderQuestion() {
+      resolved = false;
+      strikesLeft = 3;
+      usedMcForCurrent = false;
+      setAnswerMode('type');
+      const q = quizQueue[qIdx];
+
+      document.getElementById('qCounter').textContent =
+        isBonusMode ? `🌟 Bonus Question ${qIdx + 1} of ${quizQueue.length}` :
+        isMissedPractice ? `Practice Missed ${qIdx + 1} of ${quizQueue.length}` :
+        `Section ${Math.floor(qIdx / 10) + 1}/4 • Question ${qIdx + 1} of ${quizQueue.length}`;
+      updateInternalSectionsBar();
+      document.getElementById('qCatTag').textContent = `${q.section} • ${q.category}`;
+      document.getElementById('qText').textContent = q.q;
+      document.getElementById('typeInput').value = '';
+      document.getElementById('typeInput').disabled = false;
+      document.getElementById('submitTypeBtn').disabled = false;
+      document.getElementById('revealArea').classList.add('hidden');
+      document.getElementById('nextQBtn').classList.add('hidden');
+
+      const mcArea = document.getElementById('mcArea');
+      mcArea.innerHTML = '';
+      buildDistractors(q).forEach(choice => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mc-btn';
+        b.textContent = choice;
+        b.onclick = () => handleGuess(choice, true, b);
+        mcArea.appendChild(b);
+      });
+
+      updateTopHud();
+      setTimeout(() => document.getElementById('typeInput').focus(), 40);
+    }
+
+    function recordSection(sec, ok) {
+      if (!sectionStats[sec]) sectionStats[sec] = { total: 0, ok: 0 };
+      sectionStats[sec].total++;
+      if (ok) sectionStats[sec].ok++;
+    }
+
+    function handleGuess(rawGuess, fromMc = false, btnEl = null) {
+      if (resolved) return;
+      const q = quizQueue[qIdx];
+      const ok = fromMc ? normalize(rawGuess) === normalize(q.a) : isFuzzyMatch(rawGuess, q.accepted);
+
+      if (ok) {
+        resolved = true;
+        if (btnEl) btnEl.classList.add('good');
+        const ptsEarned = usedMcForCurrent ? 6 : 10;
+        points += ptsEarned;
+        correctCount++;
+        streak++;
+        if (usedMcForCurrent) assistedCount++; else unassistedCount++;
+        recordSection(q.section, true);
+        chime(659, 0.14); chime(880, 0.2, 0.09);
+        revealScripture(true, `✅ Correct! +${ptsEarned} pts (${usedMcForCurrent ? 'Multiple Choice / Assisted' : 'Direct Type / Unassisted'}).`, q);
+      } else {
+        strikesLeft--;
+        streak = 0;
+        if (btnEl) btnEl.classList.add('bad');
+        chime(210, 0.2);
+        updateTopHud();
+        if (strikesLeft <= 0) {
+          resolved = true;
+          missedList.push(q);
+          recordSection(q.section, false);
+          revealScripture(false, `Out of candles! The answer is: <strong>${q.a}</strong>`, q);
+        } else {
+          showToast(`🕯️ Not quite! ${strikesLeft} candle(s) left on this question.`);
+        }
+      }
+      updateTopHud();
+    }
+
+    function revealScripture(isRight, headline, q) {
+      document.getElementById('typeInput').disabled = true;
+      document.getElementById('submitTypeBtn').disabled = true;
+      document.querySelectorAll('#mcArea button').forEach(b => b.disabled = true);
+
+      const url = `catholic-bible.html?book=${encodeURIComponent(q.book)}&chapter=${q.ch}&verse=${q.v}`;
+      const rev = document.getElementById('revealArea');
+      rev.className = 'reveal-box ' + (isRight ? 'ok' : 'err');
+      rev.innerHTML = `
+        <div>${headline}</div>
+        <div style="margin-top:6px; font-size:0.94rem;">${q.exp}</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+          <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="previewDraVerseInline('${q.book.replace(/'/g, "\\'")}', ${q.ch}, ${q.v}, '${q.ref.replace(/'/g, "\\'")}')">📜 Preview ${q.ref} (DRA)</button>
+          <a class="verse-link" style="margin-top:0;" href="${url}" target="_blank" rel="noopener noreferrer">📖 Open Full Chapter →</a>
+        </div>
+        <blockquote id="draInlineBox" class="dra-inline-box hidden"></blockquote>
+      `;
+      rev.classList.remove('hidden');
+
+      // Award 1 Star every 10 questions completed in standard 40-question run
+      if (!isBonusMode && !isMissedPractice && (qIdx + 1) % 10 === 0) {
+        starsEarned = Math.min(4, Math.floor((qIdx + 1) / 10));
+        chime(523, 0.14, 0); chime(659, 0.14, 0.11); chime(784, 0.24, 0.22);
+        showToast(`⭐ Star ${starsEarned} of 4 Earned! Keep going!`);
+      }
+
+      document.getElementById('nextQBtn').textContent = (qIdx + 1 >= quizQueue.length) ? 'See Evaluation Badge →' : 'Next Question →';
+      document.getElementById('nextQBtn').classList.remove('hidden');
+      updateTopHud();
+    }
+
+    document.getElementById('submitTypeBtn').onclick = () => {
+      const val = document.getElementById('typeInput').value.trim();
+      if (!val) return;
+      handleGuess(val, false, null);
+    };
+    document.getElementById('typeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitTypeBtn').click();
+    });
+
+    document.getElementById('nextQBtn').onclick = () => {
+      qIdx++;
+      if (qIdx >= quizQueue.length) finishEvaluation();
+      else renderQuestion();
+    };
+
+    function finishEvaluation() {
+      document.getElementById('quizPanel').classList.add('hidden');
+      document.getElementById('resultPanel').classList.remove('hidden');
+
+      const tier = TIERS[currentTierIdx];
+      const totalQ = quizQueue.length;
+
+      const k = document.getElementById('resKicker');
+      const title = document.getElementById('resTitle');
+      const sub = document.getElementById('resSub');
+      const actions = document.getElementById('resActions');
+      actions.innerHTML = '';
+
+      let passed = false;
+      let canBonus = false;
+
+      if (isMissedPractice) {
+        k.textContent = 'Practice Complete';
+        title.textContent = `You Reviewed ${totalQ} Missed Questions!`;
+        sub.textContent = `Score: ${correctCount} / ${totalQ}. Ready to retry the full 40-question level?`;
+      } else if (isBonusMode) {
+        passed = correctCount >= 40 || (starsEarned === 4 && correctCount >= 40);
+        if (correctCount >= 40) {
+          k.textContent = '🎉 BONUS ROUND PASSED — LEVEL UP!';
+          title.textContent = `Congratulations! ${tier.rank}!`;
+          sub.textContent = `You answered the 7-question bonus round and reached ${correctCount} right with all 4 stars!`;
+        } else {
+          k.textContent = 'Bonus Round Complete';
+          title.textContent = `So Close! (${correctCount} Total Right)`;
+          sub.textContent = 'Retry this level with a freshly shuffled set to master all 40 questions!';
+        }
+      } else {
+        // Standard 40-question evaluation
+        progress.best[tier.id] = Math.max(progress.best[tier.id] || 0, correctCount);
+        progress.stars[tier.id] = Math.max(progress.stars[tier.id] || 0, starsEarned);
+        saveProgress();
+
+        if (correctCount === 40 && starsEarned === 4) {
+          passed = true;
+          k.textContent = '🌟 PERFECT 40 / 40 — LEVEL UP ANNOUNCEMENT!';
+          title.textContent = `Welcome to ${currentTierIdx < TIERS.length - 1 ? TIERS[currentTierIdx + 1].name : 'Grand Master Status'}!`;
+          sub.textContent = `Incredible! You scored 40/40 and earned all 4 stars as a ${tier.rank}!`;
+        } else if (correctCount >= 35 && starsEarned === 4) {
+          canBonus = true;
+          k.textContent = '⚡ 7-Question Second Chance Bonus Unlocked!';
+          title.textContent = `Almost There: ${correctCount} / 40 (${starsEarned} ⭐)`;
+          sub.textContent = `Because you reached at least 35 right and 4 stars, you earn a Bonus Round of 7 fresh questions to level up!`;
+        } else {
+          k.textContent = 'Retry Recommended';
+          title.textContent = `Score: ${correctCount} / 40 (${starsEarned} ⭐)`;
+          sub.textContent = 'To advance to the next level, you need all 4 stars and at least 35 right (for the bonus) or 40/40 right. Try again with freshly shuffled questions!';
+        }
+      }
+
+      if (passed && currentTierIdx < TIERS.length - 1) {
+        progress.unlocked = Math.max(progress.unlocked, currentTierIdx + 1);
+        saveProgress();
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.16, 0.28); chime(1046, 0.4, 0.42);
+      }
+
+      document.getElementById('resStats').innerHTML = `
+        <div class="stat-tile"><strong>${correctCount}</strong>Correct</div>
+        <div class="stat-tile"><strong>${points}</strong>Points</div>
+        <div class="stat-tile"><strong>${unassistedCount}</strong>Unassisted (Type)</div>
+        <div class="stat-tile"><strong>${assistedCount}</strong>Assisted (MC)</div>
+      `;
+
+      document.getElementById('secBreakdown').innerHTML =
+        `<div class="kicker" style="text-align:center;">Section Accuracy Breakdown</div>` +
+        Object.entries(sectionStats).map(([sec, d]) =>
+          `<div class="sec-row"><span>${sec}</span><span>${d.ok} / ${d.total} (${Math.round(d.ok / d.total * 100)}%)</span></div>`
+        ).join('');
+
+      if (canBonus && unusedPool.length > 0) {
+        const bBtn = document.createElement('button');
+        bBtn.className = 'btn';
+        bBtn.textContent = '🔥 Start 7-Question Bonus Round';
+        bBtn.onclick = () => startTier(currentTierIdx, true, unusedPool.slice(0, 7));
+        actions.appendChild(bBtn);
+      }
+      if (passed && currentTierIdx < TIERS.length - 1) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn';
+        nextBtn.textContent = `🚀 Advance to ${TIERS[currentTierIdx + 1].name}`;
+        nextBtn.onclick = () => startTier(currentTierIdx + 1, false, null);
+        actions.appendChild(nextBtn);
+      }
+      if (missedList.length > 0) {
+        const mBtn = document.createElement('button');
+        mBtn.className = 'btn btn-ghost';
+        mBtn.textContent = `🎯 Practice ${missedList.length} Missed Question(s)`;
+        mBtn.onclick = () => startTier(currentTierIdx, false, missedList);
+        actions.appendChild(mBtn);
+      }
+      const printBtn = document.createElement('button');
+      printBtn.className = 'btn btn-ghost';
+      printBtn.textContent = '🖨️ Print Badge';
+      printBtn.onclick = () => window.print();
+      actions.appendChild(printBtn);
+
+      const retryBtn = document.createElement('button');
+      retryBtn.className = 'btn btn-ghost';
+      retryBtn.textContent = '↻ Redo Level (Shuffled)';
+      retryBtn.onclick = () => startTier(currentTierIdx, false, null);
+      actions.appendChild(retryBtn);
+
+      const menuBtn = document.createElement('button');
+      menuBtn.className = 'btn btn-ghost';
+      menuBtn.textContent = '← All Levels';
+      menuBtn.onclick = () => {
+        document.getElementById('resultPanel').classList.add('hidden');
+        document.getElementById('tierSelectPanel').classList.remove('hidden');
+        renderTierSelector();
+      };
+      actions.appendChild(menuBtn);
+    }
+
+    window.previewDraVerseInline = async function (bookName, chNum, vNum, refLabel) {
+      const box = document.getElementById('draInlineBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.textContent = 'Loading Douay-Rheims verse…';
+      try {
+        if (!draCache) {
+          const r = await fetch('dra.json');
+          draCache = await r.json();
+        }
+        const b = draCache.find(x => x.name.toLowerCase() === bookName.toLowerCase());
+        if (b) {
+          const cIdx = Math.max(0, Math.min(b.chapters.length - 1, chNum - 1));
+          const vIdx = Math.max(0, Math.min(b.chapters[cIdx].length - 1, vNum - 1));
+          box.innerHTML = `<strong>${refLabel} (DRA):</strong> “${b.chapters[cIdx][vIdx]}”`;
+        } else {
+          box.textContent = `${refLabel}: Click Open Full Chapter to read this passage.`;
+        }
+      } catch (e) {
+        box.textContent = `${refLabel}: Click Open Full Chapter to read this passage.`;
+      }
+    };
+
+    // STUDY MODE (Level tabs + Search + Blur/Reveal)
+    function renderStudyTabs() {
+      const box = document.getElementById('studyTabs');
+      box.innerHTML = '';
+      TIERS.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mode-chip' + (t.id === studyLevelId ? ' active' : '');
+        btn.textContent = t.name;
+        btn.onclick = () => {
+          studyLevelId = t.id;
+          applyTierTheme(t);
+          renderStudyTabs();
+          renderStudyList();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderStudyList() {
+      const query = (document.getElementById('studySearch').value || '').toLowerCase().trim();
+      const list = BANK[studyLevelId] || [];
+      const filtered = list.filter(x =>
+        x.q.toLowerCase().includes(query) || x.a.toLowerCase().includes(query) || x.category.toLowerCase().includes(query)
+      );
+      document.getElementById('studyCount').textContent = `Showing ${filtered.length} of ${list.length} study questions`;
+      document.getElementById('studyList').innerHTML = filtered.map((item, i) => `
+        <div class="study-item">
+          <div class="study-q">${i + 1}. ${item.q}</div>
+          <div class="study-a ${studyHideAnswers ? 'blurred' : ''}" onclick="this.classList.remove('blurred')">
+            <strong>Answer:</strong> ${item.a} <em>(${item.ref})</em>
+            <div style="font-size:0.84rem; margin-top:3px; opacity:0.9;">${item.exp}</div>
+            <a class="verse-link" href="catholic-bible.html?book=${encodeURIComponent(item.book)}&chapter=${item.ch}&verse=${item.v}" target="_blank" rel="noopener noreferrer">📖 Read ${item.ref} →</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('topStudyToggle').onclick = () => {
+      document.getElementById('tierSelectPanel').classList.add('hidden');
+      document.getElementById('quizPanel').classList.add('hidden');
+      document.getElementById('resultPanel').classList.add('hidden');
+      document.getElementById('studyPanel').classList.remove('hidden');
+      renderStudyTabs();
+      renderStudyList();
+    };
+    document.getElementById('backFromStudyBtn').onclick = () => {
+      document.getElementById('studyPanel').classList.add('hidden');
+      document.getElementById('tierSelectPanel').classList.remove('hidden');
+      renderTierSelector();
+    };
+    document.getElementById('studySearch').addEventListener('input', renderStudyList);
+    document.getElementById('toggleBlurBtn').onclick = () => {
+      studyHideAnswers = !studyHideAnswers;
+      renderStudyList();
+    };
+
+    document.getElementById('quitToMenuBtn').onclick = () => {
+      document.getElementById('quizPanel').classList.add('hidden');
+      document.getElementById('tierSelectPanel').classList.remove('hidden');
+      renderTierSelector();
+    };
+
+    renderTierSelector();
+  </script>
+</body>
+</html>

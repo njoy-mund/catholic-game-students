@@ -1,0 +1,10 @@
+# Cline Instructions (.clinerules)
+
+Whenever building or updating pages in the `catholic-game-students` repository:
+1. Always check `../Catholic-Second-Brain/10-Hubs/` for:
+   - R2 audio URLs (e.g., `Hub - Media & R2 Assets.md`)
+   - Game specs and mechanics (`Hub - Web Games & Code.md`)
+   - Curriculum notes and theological details (`Hub - Catholic Curriculum.md`)
+2. Use the established Suno music prompt recipes and workflow guidelines from `Hub - AI Prompts & Workflows.md`.
+3. Maintain clean consistency with existing HTML/CSS/JS game templates and service worker caching policies for R2 assets.
+4. Whenever I say "upload this Suno track to R2", run `node scripts/upload-audio.mjs <path-to-mp3> "<Track Title>" "<Chapter or Game Usage>" "<Mood/Style Description>"` and verify the live R2 link in our Second Brain (`../Catholic-Second-Brain/10-Hubs/Hub - Media & R2 Assets.md`).

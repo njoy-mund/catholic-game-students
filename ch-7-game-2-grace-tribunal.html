@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Soul's Grace Meter &amp; 3-Condition Tribunal</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 10%, #0f766e 0%, #1e1b4b 52%, #060916 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5eead4; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(94, 234, 212, 0.16);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #99f6e4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #14b8a6);
+      color: #042f2e;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #99f6e4;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+    }
+
+    .tribunal {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(94, 234, 212, 0.4);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .flames-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 580px) { .flames-row { grid-template-columns: 1fr; } }
+    .cond-lamp {
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.84rem;
+      transition: all 0.25s ease;
+    }
+    .cond-lamp.lit {
+      border-color: #f87171;
+      background: rgba(220, 38, 38, 0.28);
+      color: #fecaca;
+    }
+    .cond-lamp strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+    .scenario-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 1.06rem;
+      line-height: 1.58;
+      color: #fef9c3;
+      margin-bottom: 16px;
+    }
+    .verdicts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .verdicts { grid-template-columns: 1fr; } }
+    .v-btn {
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+    }
+    .v-btn:hover { border-color: #fde047; }
+    .v-btn strong { display: block; color: #fde047; margin-bottom: 3px; }
+    .v-btn span { font-size: 0.8rem; color: #cbd5e1; }
+    .v-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.32); }
+    .v-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { min-height: 28px; margin-top: 14px; font-weight: 700; color: #fde68a; line-height: 1.48; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 7 • Sanctifying Grace, Concupiscence &amp; Mortal Sin</div>
+        <h1>🕯️ Soul's Grace Meter Tribunal</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">1 / 6 Scenarios</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="tribunal">
+      <div class="flames-row">
+        <div class="cond-lamp" id="lamp-grave"><strong>1. Grave Matter</strong>Is the act itself seriously wrong?</div>
+        <div class="cond-lamp" id="lamp-know"><strong>2. Full Knowledge</strong>Did the person clearly know it was sinful?</div>
+        <div class="cond-lamp" id="lamp-consent"><strong>3. Full Consent</strong>Did they freely choose it without fear/duress?</div>
+      </div>
+
+      <div class="badge" id="qTag">Scenario 1 of 6</div>
+      <div class="scenario-box" id="sText"></div>
+
+      <div class="verdicts" id="verdicts">
+        <button type="button" class="v-btn" data-type="mortal">
+          <strong>🔴 Mortal Sin</strong>
+          <span>ALL 3 conditions met; destroys sanctifying grace until Reconciliation.</span>
+        </button>
+        <button type="button" class="v-btn" data-type="venial">
+          <strong>🟡 Venial Sin</strong>
+          <span>Less serious matter or missing full knowledge / full consent.</span>
+        </button>
+        <button type="button" class="v-btn" data-type="temptation">
+          <strong>🟢 Temptation Only</strong>
+          <span>Unwanted impulse (concupiscence) that is NOT consented to—no sin yet!</span>
+        </button>
+      </div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const SCENARIOS = [
+      { text: "A sudden angry or selfish thought pops into Sam's mind during class, but Sam immediately says 'Jesus, help me' and rejects it.", type: "temptation", conds: [0,0,0], why: "Unwanted inclinations come from concupiscence—temptation is NOT sin unless you consent!" },
+      { text: "Knowing clearly that skipping Sunday Mass without a serious reason is a grave sin, Jordan freely decides to stay home just to play video games.", type: "mortal", conds: [1,1,1], why: "All 3 conditions are met: Grave matter + Full knowledge + Full consent." },
+      { text: "Taylor snaps impatiently at a younger sibling when exhausted, realizes it was unkind, and apologizes.", type: "venial", conds: [0,1,1], why: "Real sin that hurts love, but not grave matter—sanctifying grace remains wounded, not destroyed." },
+      { text: "Alex is forced under serious threat and intense fear to take something valuable, terrified of being hurt.", type: "venial", conds: [1,1,0], why: "Grave matter & knowledge are present, but duress/fear removes FULL free consent!" },
+      { text: "A student deliberately spreads a vicious, ruinous lie about a classmate fully knowing it will destroy their reputation and choosing to do it freely.", type: "mortal", conds: [1,1,1], why: "All 3 conditions are present: grave calumny, full knowledge, and full consent." },
+      { text: "While scrolling online, Maya feels a strong pull to gossip in a group chat, pauses, prays for counsel, and puts her phone away.", type: "temptation", conds: [0,0,0], why: "Resisting temptation actually strengthens virtue and sanctifying grace!" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let queue = [], idx = 0, locked = false;
+
+    function setLamps(c) {
+      document.getElementById('lamp-grave').classList.toggle('lit', !!c[0]);
+      document.getElementById('lamp-know').classList.toggle('lit', !!c[1]);
+      document.getElementById('lamp-consent').classList.toggle('lit', !!c[2]);
+    }
+
+    function init() {
+      queue = shuffle(SCENARIOS);
+      idx = 0; locked = false;
+      document.getElementById('verdicts').style.display = 'grid';
+      show();
+    }
+
+    function show() {
+      locked = false;
+      setLamps([0,0,0]);
+      document.querySelectorAll('.v-btn').forEach(b => b.classList.remove('good', 'bad'));
+      if (idx >= queue.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.34, 0.28);
+        document.getElementById('progPill').textContent = 'Complete!';
+        document.getElementById('qTag').textContent = 'TRIBUNAL COMPLETE!';
+        document.getElementById('sText').innerHTML = `<strong style="color:#fde047;">🕯️ Wise Judgment!</strong> Remember: God's mercy in Confession ALWAYS restores sanctifying grace!`;
+        document.getElementById('msgLine').textContent = '';
+        document.getElementById('verdicts').style.display = 'none';
+        return;
+      }
+      document.getElementById('progPill').textContent = `${idx + 1} / ${queue.length} Scenarios`;
+      document.getElementById('qTag').textContent = `Scenario ${idx + 1} of ${queue.length}`;
+      document.getElementById('sText').textContent = queue[idx].text;
+      document.getElementById('msgLine').textContent = '';
+    }
+
+    document.querySelectorAll('.v-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        const s = queue[idx];
+        if (btn.dataset.type === s.type) {
+          locked = true;
+          btn.classList.add('good');
+          setLamps(s.conds);
+          chime(659, 0.14); chime(880, 0.22, 0.1);
+          document.getElementById('msgLine').textContent = `✓ ${s.why}`;
+          idx++;
+          setTimeout(show, 1450);
+        } else {
+          btn.classList.add('bad');
+          chime(210, 0.2);
+          document.getElementById('msgLine').textContent = 'Check all 3 conditions: Grave Matter, Full Knowledge, AND Full Consent!';
+          setTimeout(() => btn.classList.remove('bad'), 420);
+        }
+      };
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

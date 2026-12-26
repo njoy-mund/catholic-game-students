@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 3: True God, True Man Physics Scale</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 10%, #1d4ed8 0%, #0f172a 55%, #020617 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #93c5fd; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #3b82f6);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+    }
+
+    .scale-arena {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(253, 224, 71, 0.4);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    canvas#scaleCanvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.18), rgba(2, 6, 23, 0.75));
+      margin-bottom: 14px;
+    }
+    .orb-prompt {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 14px;
+      padding: 15px 18px;
+      text-align: center;
+      font-size: 1.06rem;
+      color: #fef9c3;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .pan-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 620px) { .pan-controls { grid-template-columns: 1fr; } }
+    .pan-btn {
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .pan-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(59, 130, 246, 0.25); }
+    .pan-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.4); }
+    .msg { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 700; color: #fde68a; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 3 • Mystery of the Incarnation (Dogma)</div>
+        <h1>⚖️ True God, True Man Physics Scale</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 8 Truths Balanced</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Rebalance</button>
+      </div>
+    </div>
+
+    <div class="scale-arena">
+      <canvas id="scaleCanvas"></canvas>
+      <div class="orb-prompt" id="orbPrompt">Loading Incarnation truth…</div>
+      <div class="pan-controls" id="panControls">
+        <button type="button" class="pan-btn" data-pan="divine">✨ True God (Divine Nature)</button>
+        <button type="button" class="pan-btn" data-pan="reject">🛡️ Reject Error (False Heresy)</button>
+        <button type="button" class="pan-btn" data-pan="human">❤️ True Man (Human Nature)</button>
+      </div>
+      <div class="msg" id="msgLine">Weigh each statement onto the Divine Pan, Human Pan, or Reject Error shield!</div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const TRUTHS = [
+      { text: "Jesus is the Eternal Second Person of the Blessed Trinity—begotten, not made, consubstantial with the Father.", pan: "divine" },
+      { text: "Jesus had a real human body, grew tired, hungered, wept at Lazarus' tomb, and truly suffered on the Cross.", pan: "human" },
+      { text: "\"Jesus was just an ordinary human prophet whom God adopted later—he wasn't truly God.\"", pan: "reject" },
+      { text: "Jesus forgives sins by his own divine authority and calms the wind and sea with a command.", pan: "divine" },
+      { text: "\"Jesus only seemed to have a human body—like a ghost or hologram—so he never truly suffered.\"", pan: "reject" },
+      { text: "Jesus had a genuine human intellect and human free will, freely obeying the Father out of love.", pan: "human" },
+      { text: "Mary is truly 'Mother of God' (Theotokos) because the person conceived in her womb is the Eternal Son of God.", pan: "divine" },
+      { text: "In everything except sin, Jesus became like us in a real human family in Nazareth.", pan: "human" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('scaleCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 230;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], idx = 0, locked = false;
+    let divineCount = 0, humanCount = 0, rejectCount = 0;
+    let angle = 0, targetAngle = 0, angVel = 0;
+    let droppingOrb = null;
+
+    function init() {
+      queue = shuffle(TRUTHS);
+      idx = 0; locked = false;
+      divineCount = 0; humanCount = 0; rejectCount = 0;
+      angle = 0; targetAngle = 0; angVel = 0;
+      droppingOrb = null;
+      document.getElementById('panControls').style.display = 'grid';
+      showNext();
+    }
+
+    function showNext() {
+      locked = false;
+      document.getElementById('progPill').textContent = `${idx} / ${queue.length} Truths Balanced`;
+      if (idx >= queue.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('orbPrompt').innerHTML =
+          `⚖️ <strong style="color:#fde047;">Perfect Balance: 100% True God &amp; 100% True Man!</strong><br><small style="color:#bfdbfe;">Council of Chalcedon: One Divine Person (Jesus Christ) in two complete natures—divine and human!</small>`;
+        document.getElementById('panControls').style.display = 'none';
+        document.getElementById('msgLine').textContent = 'Tap Rebalance above to play again.';
+        targetAngle = 0;
+        return;
+      }
+      document.getElementById('orbPrompt').textContent = queue[idx].text;
+      document.getElementById('msgLine').textContent = 'Place onto the Divine Pan, Human Pan, or Reject Error shield!';
+    }
+
+    document.querySelectorAll('.pan-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        const chosen = btn.dataset.pan;
+        const target = queue[idx];
+        if (chosen === target.pan) {
+          locked = true;
+          if (chosen === 'divine') { divineCount++; angVel -= 1.8; }
+          else if (chosen === 'human') { humanCount++; angVel += 1.8; }
+          else { rejectCount++; }
+          targetAngle = (humanCount - divineCount) * 0.08;
+          droppingOrb = { pan: chosen, y: 18, alpha: 1 };
+          chime(659, 0.15); chime(880, 0.2, 0.1);
+          document.getElementById('msgLine').textContent = chosen === 'reject' ? '🛡️ False heresy deflected!' : '✨ Balanced in the Incarnation!';
+          idx++;
+          setTimeout(showNext, 650);
+        } else {
+          btn.classList.add('bad');
+          chime(210, 0.2);
+          document.getElementById('msgLine').textContent = 'Check whether this describes Divinity, Humanity, or a false heresy!';
+          setTimeout(() => btn.classList.remove('bad'), 420);
+        }
+      };
+    });
+
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      // Spring physics for beam angle
+      const force = (targetAngle - angle) * 28 - angVel * 5;
+      angVel += force * dt;
+      angle += angVel * dt;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, pivotY = 82;
+      const arm = Math.min(210, W * 0.3);
+
+      // Stand pillar
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, pivotY);
+      ctx.lineTo(cx, H - 22);
+      ctx.moveTo(cx - 48, H - 22);
+      ctx.lineTo(cx + 48, H - 22);
+      ctx.stroke();
+
+      // Tilting beam
+      const lx = cx - Math.cos(angle) * arm;
+      const ly = pivotY - Math.sin(angle) * arm;
+      const rx = cx + Math.cos(angle) * arm;
+      const ry = pivotY + Math.sin(angle) * arm;
+
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(rx, ry);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Pivot jewel
+      ctx.beginPath();
+      ctx.arc(cx, pivotY, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+
+      // Pans
+      function drawPan(px, py, label, count, color) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, py); ctx.lineTo(px - 34, py + 44);
+        ctx.moveTo(px, py); ctx.lineTo(px + 34, py + 44);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(px, py + 48, 42, 11, 0, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${label} (${count})`, px, py + 74);
+      }
+
+      drawPan(lx, ly, '✨ Divine', divineCount, 'rgba(59, 130, 246, 0.5)');
+      drawPan(rx, ry, '❤️ Human', humanCount, 'rgba(236, 72, 153, 0.5)');
+
+      // Center shield badge
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.18)';
+      ctx.beginPath();
+      ctx.arc(cx, pivotY + 62, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🛡️ ${rejectCount}`, cx, pivotY + 66);
+
+      // Dropping orb visual
+      if (droppingOrb && droppingOrb.alpha > 0) {
+        droppingOrb.y += 280 * dt;
+        droppingOrb.alpha -= dt * 1.8;
+        const ox = droppingOrb.pan === 'divine' ? lx : (droppingOrb.pan === 'human' ? rx : cx);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, droppingOrb.alpha);
+        ctx.beginPath();
+        ctx.arc(ox, droppingOrb.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

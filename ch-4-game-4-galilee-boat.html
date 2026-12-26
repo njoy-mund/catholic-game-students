@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Sea of Galilee Voyage</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f0f9ff;
+      background: linear-gradient(180deg, #0c4a6e 0%, #075985 45%, #020617 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(2, 24, 43, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #7dd3fc; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #0284c7);
+      color: #082f49;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .sea-box {
+      background: rgba(2, 24, 43, 0.86);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    canvas#seaCanvas {
+      display: block;
+      width: 100%;
+      height: 235px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #0f172a 0%, #0c4a6e 56%, #0369a1 58%, #075985 100%);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sail-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .steer-group { display: flex; gap: 8px; }
+    .challenge-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .opt {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f0f9ff;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt:hover { border-color: #fde047; background: rgba(56, 189, 248, 0.22); }
+    .opt.good { border-color: #34d399; background: rgba(16, 185, 129, 0.32); }
+    .opt.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { min-height: 22px; margin-top: 10px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 4 • Miracles, Synagogues &amp; Real Presence</div>
+        <h1>⛵ Sea of Galilee Voyage</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 5 Ports Visited</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ New Voyage</button>
+      </div>
+    </div>
+
+    <div class="sea-box">
+      <canvas id="seaCanvas"></canvas>
+
+      <div class="sail-controls">
+        <div class="steer-group">
+          <button type="button" class="btn btn-ghost" id="leftBtn">◀ Sail West</button>
+          <button type="button" class="btn btn-ghost" id="rightBtn">Sail East ▶</button>
+        </div>
+        <span style="font-size:0.84rem; color:#bae6fd;">Tap any glowing port buoy on the water (or use ◀ / ▶ keys) to sail the boat!</span>
+      </div>
+
+      <div class="challenge-panel" id="challengePanel">
+        <div class="badge" id="portTag">Port 1 • Sail to Jordan River</div>
+        <p id="portPrompt" style="font-size:1.02rem; line-height:1.55; margin-top:6px;">Sail your boat to the first glowing port buoy on the left!</p>
+        <div class="opts" id="optsBox"></div>
+        <div class="msg" id="msgLine"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const PORTS = [
+      {
+        xRatio: 0.14, name: "Jordan", title: "1. Jordan River (Baptism)",
+        q: "At Jesus' Baptism in the Jordan, the Spirit descended like a dove and the Father's voice spoke—revealing what great mystery?",
+        opts: ["The Most Holy Trinity (Father, Son, Holy Spirit)", "Only John the Baptist was a prophet", "Jesus needed cleansing from personal sin"],
+        a: "The Most Holy Trinity (Father, Son, Holy Spirit)"
+      },
+      {
+        xRatio: 0.32, name: "Nazareth", title: "2. Nazareth Synagogue",
+        q: "Inside the local Jewish meeting place for prayer and Scripture study (a synagogue), Jesus read Isaiah 61 and declared:",
+        opts: ["\"Today this Scripture passage is fulfilled in your hearing.\"", "\"Wait another thousand years for the Kingdom.\"", "\"Only Roman soldiers may enter here.\""],
+        a: "\"Today this Scripture passage is fulfilled in your hearing.\""
+      },
+      {
+        xRatio: 0.50, name: "Galilee", title: "3. Calming the Storm",
+        q: "When fierce waves threatened to sink the Apostles' boat, Jesus rebuked the wind and sea—showing His miracles reveal:",
+        opts: ["God's Kingdom breaking in with divine power over evil & nature", "Simple tricks to amaze crowds for applause", "That followers will never face any storms"],
+        a: "God's Kingdom breaking in with divine power over evil & nature"
+      },
+      {
+        xRatio: 0.68, name: "Capernaum", title: "4. Capernaum (Bread of Life)",
+        q: "After multiplying loaves and fish, Jesus taught in Capernaum about the Eucharist—which the Church calls the Real Presence, meaning:",
+        opts: ["Jesus himself is truly present under the appearances of consecrated bread & wine", "Bread is only a reminder of a past meal", "Only symbols exist in Communion"],
+        a: "Jesus himself is truly present under the appearances of consecrated bread & wine"
+      },
+      {
+        xRatio: 0.86, name: "Tabor", title: "5. Mount Tabor (Transfiguration)",
+        q: "On Mount Tabor before Peter, James, and John, Moses and Elijah appeared with Jesus in dazzling glory to reveal:",
+        opts: ["Jesus fulfills the Law & Prophets as God's Beloved Son before his Passion", "Jesus decided to avoid Jerusalem", "The world had already ended"],
+        a: "Jesus fulfills the Law & Prophets as God's Beloved Son before his Passion"
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('seaCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 235;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let boatX = 48;
+    let targetX = null;
+    let activePort = 0;
+    let solved = new Set();
+    let dockedOpen = false;
+    let keys = { left: false, right: false };
+    let lastTs = performance.now();
+
+    function init() {
+      boatX = W * 0.06;
+      targetX = W * PORTS[0].xRatio;
+      activePort = 0;
+      solved = new Set();
+      dockedOpen = false;
+      document.getElementById('progPill').textContent = '0 / 5 Ports Visited';
+      document.getElementById('msgLine').textContent = '';
+      openDockedOrSailPrompt();
+    }
+
+    function openDockedOrSailPrompt() {
+      if (solved.size === PORTS.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('portTag').textContent = 'VOYAGE COMPLETE!';
+        document.getElementById('portPrompt').innerHTML = `<strong style="color:#fde047;">⛵ Smooth Seas! You sailed all 5 Galilee ports from Baptism to Mount Tabor!</strong>`;
+        document.getElementById('optsBox').innerHTML = '';
+        return;
+      }
+      const p = PORTS[activePort];
+      if (!dockedOpen) {
+        document.getElementById('portTag').textContent = `Next Destination: ${p.title}`;
+        document.getElementById('portPrompt').textContent = `Sail your boat to the "${p.name}" buoy (tapping any buoy sails automatically, or steer with ◀ / ▶)!`;
+        document.getElementById('optsBox').innerHTML = '';
+      } else {
+        document.getElementById('portTag').textContent = p.title;
+        document.getElementById('portPrompt').textContent = p.q;
+        const box = document.getElementById('optsBox');
+        box.innerHTML = '';
+        shuffle(p.opts).forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt'; b.textContent = opt;
+          b.onclick = () => {
+            if (opt === p.a) {
+              b.classList.add('good');
+              solved.add(activePort);
+              chime(659, 0.14); chime(880, 0.22, 0.1);
+              document.getElementById('progPill').textContent = `${solved.size} / ${PORTS.length} Ports Visited`;
+              document.getElementById('msgLine').textContent = `✨ Port cleared! Calm waters ahead!`;
+              setTimeout(() => {
+                document.getElementById('msgLine').textContent = '';
+                dockedOpen = false;
+                if (solved.size < PORTS.length) {
+                  activePort = (activePort + 1) % PORTS.length;
+                  targetX = W * PORTS[activePort].xRatio;
+                }
+                openDockedOrSailPrompt();
+              }, 700);
+            } else {
+              b.classList.add('bad');
+              chime(210, 0.2);
+              document.getElementById('msgLine').textContent = 'Not quite—check the Gospel scene and try again!';
+              setTimeout(() => b.classList.remove('bad'), 450);
+            }
+          };
+          box.appendChild(b);
+        });
+      }
+    }
+
+    function waveY(x, t) {
+      const calmFactor = Math.max(0.25, 1 - solved.size * 0.16);
+      return H * 0.57 + Math.sin(x * 0.025 + t * 2.5) * 8 * calmFactor + Math.cos(x * 0.014 - t * 1.6) * 4 * calmFactor;
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      const t = now * 0.001;
+      lastTs = now;
+
+      if (keys.left) { targetX = null; boatX -= 190 * dt; }
+      if (keys.right) { targetX = null; boatX += 190 * dt; }
+      if (targetX !== null) {
+        const diff = targetX - boatX;
+        if (Math.abs(diff) < 3) { boatX = targetX; targetX = null; }
+        else boatX += Math.sign(diff) * Math.min(Math.abs(diff), 220 * dt);
+      }
+      boatX = Math.max(24, Math.min(W - 24, boatX));
+
+      // Auto-dock when reaching current active port
+      if (solved.size < PORTS.length && !dockedOpen) {
+        const px = W * PORTS[activePort].xRatio;
+        if (Math.abs(boatX - px) < 22) {
+          dockedOpen = true;
+          chime(523, 0.15);
+          openDockedOrSailPrompt();
+        }
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Moon / Horizon glow
+      ctx.beginPath();
+      ctx.arc(W * 0.12, 42, 20, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.88)';
+      ctx.fill();
+
+      // Animated waves
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 12) ctx.lineTo(x, waveY(x, t));
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.38)';
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const y = waveY(x, t);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Port buoys
+      PORTS.forEach((p, i) => {
+        const px = W * p.xRatio;
+        const py = waveY(px, t) - 6;
+        const isDone = solved.has(i);
+        const isTarget = i === activePort && !isDone;
+        ctx.beginPath();
+        ctx.arc(px, py, isTarget ? 11 : 8, 0, Math.PI * 2);
+        ctx.fillStyle = isDone ? '#34d399' : (isTarget ? '#fde047' : '#38bdf8');
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name, px, py - 16);
+      });
+
+      // Bobbing wooden boat
+      const by = waveY(boatX, t);
+      const tilt = (waveY(boatX + 12, t) - waveY(boatX - 12, t)) * 0.03;
+      ctx.save();
+      ctx.translate(boatX, by);
+      ctx.rotate(tilt);
+      // Hull
+      ctx.beginPath();
+      ctx.moveTo(-24, -4); ctx.lineTo(24, -4); ctx.lineTo(15, 10); ctx.lineTo(-15, 10); ctx.closePath();
+      ctx.fillStyle = '#b45309';
+      ctx.fill();
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.stroke();
+      // Sail
+      ctx.beginPath();
+      ctx.moveTo(0, -4); ctx.lineTo(0, -34); ctx.lineTo(20, -10); ctx.closePath();
+      ctx.fillStyle = '#fef9c3';
+      ctx.fill();
+      ctx.restore();
+
+      requestAnimationFrame(tick);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      targetX = clickX;
+    });
+
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+    leftBtn.onpointerdown = () => { keys.left = true; };
+    leftBtn.onpointerup = leftBtn.onpointerleave = () => { keys.left = false; };
+    rightBtn.onpointerdown = () => { keys.right = true; };
+    rightBtn.onpointerup = rightBtn.onpointerleave = () => { keys.right = false; };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'ArrowRight') keys.right = true;
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'ArrowRight') keys.right = false;
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

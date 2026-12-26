@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Desert Victory Shield Deflector</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fffbeb;
+      background: linear-gradient(170deg, #9a3412 0%, #451a03 52%, #1c0f06 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(28, 15, 6, 0.88);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fdba74; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      color: #fed7aa;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #1c0f06;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fed7aa;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+    }
+
+    .arena {
+      background: rgba(28, 15, 6, 0.88);
+      border: 1.5px solid rgba(251, 146, 60, 0.48);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    canvas#desertCanvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #431407 0%, #9a3412 58%, #78350f 60%, #451a03 100%);
+      margin-bottom: 14px;
+    }
+    .shields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .shield-btn {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fffbeb;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    .shield-btn:hover { border-color: #fde047; background: rgba(251, 191, 36, 0.2); }
+    .shield-btn strong { display: block; color: #fde047; font-size: 0.78rem; margin-bottom: 3px; }
+    .shield-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.4); }
+    .msg { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 4 • 40 Days in the Wilderness (Matthew 4 / Luke 4)</div>
+        <h1>🛡️ Desert Victory Shield Deflector</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 3 Temptations Deflected</span>
+        <button type="button" class="btn btn-ghost" id="pauseBtn">⏸ Pause</button>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="arena">
+      <canvas id="desertCanvas"></canvas>
+      <div class="shields-grid" id="shieldsGrid"></div>
+      <div class="msg" id="msgLine">Fire the matching Scripture Shield before the temptation boulder reaches the shield!</div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const TEMPTATIONS = [
+      {
+        id: "bread",
+        attack: "\"If you are the Son of God, command these stones to become loaves of bread!\"",
+        ref: "Deuteronomy 8:3",
+        reply: "\"One does not live on bread alone, but on every word that comes forth from the mouth of God.\""
+      },
+      {
+        id: "test",
+        attack: "\"Throw yourself down from the Temple—angels will catch you!\"",
+        ref: "Deuteronomy 6:16",
+        reply: "\"Again it is written, you shall not put the Lord, your God, to the test.\""
+      },
+      {
+        id: "kingdoms",
+        attack: "\"All the kingdoms of the world I will give you, if you prostrate and worship me!\"",
+        ref: "Deuteronomy 6:13",
+        reply: "\"Get away, Satan! The Lord, your God, shall you worship and him alone shall you serve.\""
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('desertCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 240;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const sand = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), s: 40 + Math.random() * 80 }));
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], deflected = 0, paused = false;
+    let rockX = 0, pulseX = -1, burst = 0;
+    let lastTs = performance.now();
+
+    function init() {
+      queue = shuffle(TEMPTATIONS);
+      deflected = 0;
+      paused = false;
+      document.getElementById('pauseBtn').textContent = '⏸ Pause';
+      rockX = W - 110;
+      pulseX = -1;
+      burst = 0;
+      document.getElementById('progPill').textContent = '0 / 3 Temptations Deflected';
+      document.getElementById('msgLine').textContent = 'Tap the matching Scripture Shield before the temptation reaches you!';
+      renderShields();
+    }
+
+    function renderShields() {
+      const grid = document.getElementById('shieldsGrid');
+      grid.innerHTML = '';
+      shuffle(TEMPTATIONS).forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'shield-btn';
+        b.innerHTML = `<strong>📜 ${t.ref}</strong>${t.reply}`;
+        b.onclick = () => fireShield(b, t);
+        grid.appendChild(b);
+      });
+    }
+
+    function fireShield(btn, item) {
+      if (queue.length === 0) return;
+      if (item.id === queue[0].id) {
+        pulseX = 110;
+        chime(659, 0.14); chime(987, 0.22, 0.1);
+        deflected++;
+        queue.shift();
+        document.getElementById('progPill').textContent = `${deflected} / 3 Temptations Deflected`;
+        document.getElementById('msgLine').textContent = `⚔️ Shattered with ${item.ref}!`;
+        burst = 1;
+        setTimeout(() => {
+          rockX = W - 110;
+          pulseX = -1;
+          if (queue.length === 0) {
+            chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+            document.getElementById('msgLine').textContent = '🕊️ Victory in the Desert! Angels came and ministered to Jesus (Matt 4:11).';
+          }
+        }, 420);
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Wrong verse! Read the incoming temptation carefully!';
+        setTimeout(() => btn.classList.remove('bad'), 420);
+      }
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      ctx.clearRect(0, 0, W, H);
+
+      // Blowing sand particles
+      for (const p of sand) {
+        if (!paused) p.x -= (p.s / Math.max(400, W)) * dt;
+        if (p.x < 0) p.x = 1;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+        ctx.fillRect(p.x * W, p.y * H, 6, 2);
+      }
+
+      // Golden Shield on left
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(70, H * 0.5, 42, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🛡️ WORD', 52, H * 0.5 + 4);
+
+      if (pulseX > 0) {
+        pulseX += 680 * dt;
+        ctx.beginPath();
+        ctx.arc(pulseX, H * 0.5, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.fill();
+      }
+      if (burst > 0) {
+        burst = Math.max(0, burst - dt * 2.5);
+        ctx.beginPath();
+        ctx.arc(rockX, H * 0.5, (1 - burst) * 55, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${burst})`;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      if (queue.length > 0) {
+        if (!paused && pulseX < 0) {
+          rockX -= 22 * dt; // steady gentle drift
+          if (rockX < 120) {
+            rockX = W - 110; // cycles back cleanly without frustrating lockouts
+            chime(220, 0.18);
+            document.getElementById('msgLine').textContent = '🛡️ Shield held! Keep trying—choose the matching Scripture verse below!';
+          }
+        }
+        // Temptation projectile card
+        const bw = Math.min(280, W * 0.48), bh = 74;
+        const bx = Math.max(105, Math.min(W - bw - 14, rockX - bw / 2));
+        const by = H * 0.5 - bh / 2;
+        ctx.fillStyle = 'rgba(69, 10, 10, 0.92)';
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fecaca';
+        ctx.font = '600 11.5px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        const words = queue[0].attack.split(' ');
+        let line = '', lines = [];
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > bw - 20 && line) { lines.push(line); line = w; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        lines.forEach((l, i) => ctx.fillText(l, bx + bw / 2, by + 22 + i * 16));
+      } else {
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 18px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✨ All Temptations Defeated! ✨', W / 2, H * 0.5);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('pauseBtn').onclick = (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? '▶ Resume' : '⏸ Pause';
+    };
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

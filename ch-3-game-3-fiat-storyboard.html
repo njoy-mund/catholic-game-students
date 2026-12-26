@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 3: Fiat &amp; Magnificat River-Lantern Journey</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fdf4ff;
+      background: linear-gradient(170deg, #1e1b4b 0%, #4c1d95 45%, #831843 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(24, 12, 46, 0.86);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #f9a8d4; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #fbcfe8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #ec4899);
+      color: #1f0a2e;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    /* Animated Lantern Path Track */
+    .lantern-track {
+      position: relative;
+      height: 82px;
+      background: rgba(15, 7, 32, 0.75);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 18px;
+      padding: 12px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .track-line {
+      position: absolute;
+      left: 36px; right: 36px; top: 50%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-50%);
+      border-radius: 999px;
+    }
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #fde047);
+      border-radius: 999px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lantern-mover {
+      position: absolute;
+      top: 50%;
+      left: 6%;
+      transform: translate(-50%, -50%);
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85));
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .stop-dot {
+      position: relative;
+      z-index: 2;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #1e1b4b;
+      border: 2px solid rgba(244, 114, 182, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .stop-dot.done { background: #fde047; color: #1e1b4b; border-color: #ffffff; }
+
+    /* Drifting Magnificat / Infancy Catcher Canvas */
+    .stage-card {
+      background: rgba(20, 9, 40, 0.85);
+      border: 1.5px solid rgba(244, 114, 182, 0.45);
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .scene-prompt {
+      font-size: 1.02rem;
+      line-height: 1.52;
+      color: #fef08a;
+      margin: 6px 0 12px;
+    }
+    .river-canvas-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(253, 224, 71, 0.3);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(76, 29, 149, 0.55));
+    }
+    canvas#riverCanvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .built-song {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(253, 224, 71, 0.35);
+      min-height: 48px;
+      font-size: 0.95rem;
+      color: #fbcfe8;
+      line-height: 1.5;
+    }
+    .msg { min-height: 22px; margin-top: 10px; font-weight: 700; color: #fde047; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 3 • Annunciation, Visitation &amp; Infancy</div>
+        <h1>🏮 Fiat &amp; Magnificat Lantern Glide</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="scenePill">Scene 1 of 4</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart Journey</button>
+      </div>
+    </div>
+
+    <div class="lantern-track">
+      <div class="track-line"><div class="track-fill" id="trackFill"></div></div>
+      <div class="lantern-mover" id="lanternMover">🏮</div>
+      <div class="stop-dot" id="dot-0">1</div>
+      <div class="stop-dot" id="dot-1">2</div>
+      <div class="stop-dot" id="dot-2">3</div>
+      <div class="stop-dot" id="dot-3">4</div>
+    </div>
+
+    <div class="stage-card">
+      <div class="badge" id="sceneTitle">Scene 1 • The Annunciation (Luke 1)</div>
+      <p class="scene-prompt" id="scenePrompt"></p>
+      <div class="river-canvas-wrap">
+        <canvas id="riverCanvas"></canvas>
+      </div>
+      <div class="built-song" id="builtText">Your unlocked Gospel lines appear here as you catch floating lanterns in order…</div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const SCENES = [
+      {
+        title: "Scene 1 • The Annunciation (Luke 1:26–38)",
+        prompt: "Catch Mary's 'Fiat' (Yes) phrases as they drift across the night sky in the exact order she responded to Gabriel:",
+        steps: [
+          "1. Behold, I am the handmaid of the Lord;",
+          "2. may it be done to me",
+          "3. according to your word."
+        ],
+        decoys: ["I am too afraid to answer.", "Why did You choose Bethlehem?"]
+      },
+      {
+        title: "Scene 2 • The Visitation & Magnificat (Luke 1:46–49)",
+        prompt: "Mary visits Elizabeth and sings the Magnificat! Catch the floating lantern phrases in the true order of her Canticle:",
+        steps: [
+          "1. My soul proclaims the greatness of the Lord;",
+          "2. my spirit rejoices in God my Savior,",
+          "3. for the Mighty One has done great things for me!"
+        ],
+        decoys: ["Blessed are the proud in heart.", "Send the rich away with glory."]
+      },
+      {
+        title: "Scene 3 • Birth in Bethlehem (Matthew & Luke)",
+        prompt: "The lantern glides to Bethlehem! Catch the 3 true Infancy Narrative moments in sequence:",
+        steps: [
+          "1. Laid in a manger because there was no room in the inn",
+          "2. Angels sing 'Glory to God in the highest!' to shepherds",
+          "3. Jesus is named Savior ('God saves')"
+        ],
+        decoys: ["Born in Herod's marble palace", "Welcomed by Roman governors"]
+      },
+      {
+        title: "Scene 4 • The Epiphany to the Nations (Matthew 2)",
+        prompt: "Follow the star to the Epiphany! Catch the 3 royal gifts & meanings in order:",
+        steps: [
+          "1. Gold — honoring Christ as Eternal King",
+          "2. Frankincense — worshiping Christ as True God",
+          "3. Myrrh — foreshadowing His saving Death"
+        ],
+        decoys: ["Silver — symbolizing earthly wealth", "Bronze — honoring Caesar's law"]
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('riverCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 290;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let sceneIdx = 0;
+    let nextStepIdx = 0;
+    let floaters = [];
+    let collected = [];
+    let lastTs = performance.now();
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    function init() {
+      sceneIdx = 0;
+      loadScene();
+    }
+
+    function updateLanternTrack() {
+      const pct = (sceneIdx / (SCENES.length - 1)) * 88 + 6;
+      document.getElementById('lanternMover').style.left = Math.min(94, pct) + '%';
+      document.getElementById('trackFill').style.width = Math.min(100, (sceneIdx / (SCENES.length - 1)) * 100) + '%';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`dot-${i}`).classList.toggle('done', i <= sceneIdx);
+      }
+    }
+
+    function loadScene() {
+      nextStepIdx = 0;
+      collected = [];
+      updateLanternTrack();
+      document.getElementById('msgLine').textContent = '';
+
+      if (sceneIdx >= SCENES.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('scenePill').textContent = 'All 4 Scenes Complete!';
+        document.getElementById('sceneTitle').textContent = '✨ Incarnation Journey Complete!';
+        document.getElementById('scenePrompt').textContent = 'From Mary\'s Fiat to the Magi\'s Epiphany, God became human so we might share His divine life!';
+        document.getElementById('builtText').innerHTML = `<strong style="color:#fde047;">"The Word became flesh and made his dwelling among us." (John 1:14)</strong>`;
+        floaters = [];
+        return;
+      }
+
+      const sc = SCENES[sceneIdx];
+      document.getElementById('scenePill').textContent = `Scene ${sceneIdx + 1} of ${SCENES.length}`;
+      document.getElementById('sceneTitle').textContent = sc.title;
+      document.getElementById('scenePrompt').textContent = sc.prompt;
+      document.getElementById('builtText').textContent = 'Catch Phrase #1 first…';
+
+      const allItems = shuffle([
+        ...sc.steps.map((txt, i) => ({ text: txt, stepIndex: i })),
+        ...sc.decoys.map((txt) => ({ text: txt, stepIndex: -1 }))
+      ]);
+
+      floaters = allItems.map((it, idx) => ({
+        ...it,
+        x: ((idx + 0.6) / allItems.length) * Math.max(360, W - 80),
+        y: 55 + (idx % 2) * 115 + Math.random() * 35,
+        vx: (idx % 2 === 0 ? 1 : -1) * (28 + Math.random() * 20),
+        vy: Math.sin(idx) * 14,
+        w: Math.min(255, Math.max(175, W * 0.29)),
+        h: 54,
+        done: false,
+        flashRed: 0
+      }));
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(text, x, y, maxW, lineH) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else line = test;
+      }
+      if (line) lines.push(line);
+      const startY = y - ((lines.length - 1) * lineH) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineH));
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      ctx.clearRect(0, 0, W, H);
+
+      // Gentle river ripples
+      for (let i = 0; i < 4; i++) {
+        const ry = 40 + i * 62;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const y = ry + Math.sin(x * 0.02 + now * 0.002 + i) * 6;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      for (const f of floaters) {
+        if (f.done) continue;
+        f.w = Math.min(250, Math.max(160, W * 0.31));
+        f.x += f.vx * dt;
+        f.y += Math.sin(now * 0.0022 + f.x * 0.01) * 14 * dt;
+
+        if (f.x < 10) { f.x = 10; f.vx = Math.abs(f.vx); }
+        if (f.x + f.w > W - 10) { f.x = W - 10 - f.w; f.vx = -Math.abs(f.vx); }
+        if (f.y < 14) f.y = 14;
+        if (f.y + f.h > H - 14) f.y = H - 14 - f.h;
+        if (f.flashRed > 0) f.flashRed = Math.max(0, f.flashRed - dt * 3);
+
+        ctx.save();
+        drawRoundRect(f.x, f.y, f.w, f.h, 14);
+        ctx.fillStyle = f.flashRed > 0 ? 'rgba(185, 28, 28, 0.85)' : 'rgba(30, 14, 58, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = f.flashRed > 0 ? '#f87171' : '#fde047';
+        ctx.shadowColor = 'rgba(253, 224, 71, 0.35)';
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = '600 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        wrapText(f.text, f.x + f.w / 2, f.y + f.h / 2, f.w - 18, 15);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (sceneIdx >= SCENES.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const hit = floaters.find(f => !f.done && px >= f.x && px <= f.x + f.w && py >= f.y && py <= f.y + f.h);
+      if (!hit) return;
+
+      if (hit.stepIndex === nextStepIdx) {
+        hit.done = true;
+        collected.push(hit.text);
+        nextStepIdx++;
+        chime(659, 0.14); chime(880, 0.2, 0.1);
+        document.getElementById('builtText').innerHTML = collected.map(s => `<span style="color:#fde047; font-weight:700;">${s}</span>`).join(' &nbsp;➔&nbsp; ');
+        document.getElementById('msgLine').textContent = '🏮 Caught in order!';
+        if (nextStepIdx >= SCENES[sceneIdx].steps.length) {
+          sceneIdx++;
+          setTimeout(loadScene, 850);
+        }
+      } else {
+        hit.flashRed = 1;
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent =
+          hit.stepIndex === -1
+            ? '⚠️ That decoy does not belong in this Gospel passage!'
+            : `Look for phrase #${nextStepIdx + 1} next!`;
+      }
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -683,6 +683,134 @@
     @media (prefers-reduced-motion: reduce) {
       .books-grid, .chapter-panel, .reader-shell { animation: none; }
     }
+
+    /* Word of God of the Day + Bible Quiz Companion Grid */
+    .bible-companion-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 720px) {
+      .bible-companion-row { grid-template-columns: 1fr; }
+    }
+    .wotd-card, .quiz-launch-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wotd-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .wotd-quote {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      font-style: italic;
+      min-height: 46px;
+      transition: opacity 0.25s ease;
+    }
+    .wotd-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .side-wotd-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 45;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1a103c;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+    .side-wotd-btn:hover { transform: translateY(-2px); }
+    .verse-item.deep-linked {
+      background: rgba(253, 224, 71, 0.22);
+      border-left-color: #f59e0b;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.25);
+    }
+
+    /* Big Eye-Catching Bible Quiz Hero Card */
+    .quiz-launch-card {
+      background: linear-gradient(145deg, rgba(120, 53, 15, 0.82), rgba(30, 27, 75, 0.9));
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+    .big-quiz-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 3.8vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fde047;
+      text-shadow: 0 2px 18px rgba(253, 224, 71, 0.4);
+      line-height: 1.05;
+    }
+    .small-quiz-desc {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      line-height: 1.4;
+      margin-top: 6px;
+      max-width: 280px;
+    }
+    body.parchment .quiz-launch-card {
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+    }
+    body.parchment .big-quiz-title { color: #92400e; text-shadow: none; }
+    body.parchment .small-quiz-desc { color: #451a03; }
+
+    /* Interactive Scratch-Off Card for Word of the Day */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 124px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #f59e0b;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    canvas#scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.45s ease;
+    }
+    canvas#scratchCanvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -702,6 +830,30 @@
       <p class="subtitle">Explore all 73 canonical books of the Old &amp; New Testament with quick search, chapter navigation, and verse highlighting</p>
     </header>
 
+    <section class="bible-companion-row" aria-label="Word of the Day and Bible Quiz">
+      <div class="wotd-card" id="wotdCard">
+        <div class="scratch-wrap" id="scratchWrap">
+          <div class="wotd-quote" id="wotdText" style="min-height:auto; font-size:0.96rem;"></div>
+          <div style="font-size:0.8rem; font-weight:800; color:var(--gold); margin-top:6px;" id="wotdRef"></div>
+          <canvas id="scratchCanvas" aria-label="Scratch or click to reveal Word of the Day"></canvas>
+        </div>
+        <div class="wotd-actions" style="justify-content:center;">
+          <button type="button" class="ghost-btn" id="wotdTrackBtn" style="display:none;">📖 Track in Bible →</button>
+          <button type="button" class="ghost-btn" id="wotdNewBtn" style="display:none;">↻ New Card</button>
+        </div>
+      </div>
+
+      <a href="bible-quiz.html" class="quiz-launch-card" style="text-decoration:none;">
+        <div>
+          <div class="big-quiz-title">BIBLE QUIZ</div>
+          <p class="small-quiz-desc">
+            5 levels (Basic to Super-Advanced) • 4 sections &amp; 4 stars per level • Direct Type &amp; Multiple Choice
+          </p>
+        </div>
+        <span class="primary-pill-btn">▶ Play Now</span>
+      </a>
+    </section>
+
     <section class="quick-strip" aria-label="Quick Bible Access">
       <div id="continue-slot"></div>
       <div class="featured-row" id="featured-passages">
@@ -714,6 +866,8 @@
     </div>
   </main>
 
+  <button type="button" class="side-wotd-btn" id="floatWotdBtn" title="Word of God of the Day">✨ Word of the Day</button>
+  <script src="bible-quiz-data.js"></script>
   <script>
     const STORAGE_LAST_READ = 'catholic_bible_last_read';
     const STORAGE_THEME = 'catholic_bible_theme';
@@ -1061,7 +1215,7 @@
       for (let v = 0; v < chapter.length; v++) {
         const safeText = escapeHtml(chapter[v]);
         versesHtml += `
-          <div class="verse-item" onclick="toggleVerseHighlight(this)">
+          <div class="verse-item" id="verse-${v + 1}" onclick="toggleVerseHighlight(this)">
             <span class="verse-num">${v + 1}</span><span>${safeText}</span>
             <button type="button" class="verse-copy-btn" data-verse="${safeText}" onclick="copyVerse(event, '${escapeHtml(book.name).replace(/'/g, "\\'")}', ${chNum}, ${v + 1}, this)">📋 Copy</button>
           </div>
@@ -1129,10 +1283,148 @@
     const r2Url = 'https://pub-940e465cda6146d5a358441d551b89f8.r2.dev/data/dra.json';
     const ghFallbackUrl = 'https://njoy-mund.github.io/catholic-game-students/dra.json';
 
+    function openVerseDeepLink(bookName, chNum, verseNum) {
+      if (!bibleData.length) return false;
+      const bIdx = bibleData.findIndex((b) => b.name.toLowerCase() === String(bookName || '').toLowerCase());
+      if (bIdx === -1) return false;
+      const cIdx = Math.max(0, Math.min(bibleData[bIdx].chapters.length - 1, (Number(chNum) || 1) - 1));
+      renderVerses(bIdx, cIdx);
+      if (verseNum) {
+        setTimeout(() => {
+          const maxV = bibleData[bIdx].chapters[cIdx].length;
+          const clampedV = Math.max(1, Math.min(maxV, Number(verseNum) || 1));
+          const targetEl = document.getElementById(`verse-${clampedV}`);
+          if (targetEl) {
+            targetEl.classList.add('selected', 'deep-linked');
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+      }
+      return true;
+    }
+
+    // Interactive Scratch-Off "Word of the Day" card (scratch with finger/mouse OR click/tap)
+    let currentWotd = null;
+    let isScratching = false;
+    let scratchMoves = 0;
+    let wotdRevealed = false;
+
+    const scratchCanvas = document.getElementById('scratchCanvas');
+    const scratchCtx = scratchCanvas ? scratchCanvas.getContext('2d') : null;
+
+    function pickNewWotdVerse() {
+      const list = window.DAILY_WORD_VERSES || [];
+      if (!list.length) return;
+      let pick = list[Math.floor(Math.random() * list.length)];
+      if (currentWotd && list.length > 1) {
+        while (pick.text === currentWotd.text) pick = list[Math.floor(Math.random() * list.length)];
+      }
+      currentWotd = pick;
+      document.getElementById('wotdText').textContent = `“${pick.text}”`;
+      document.getElementById('wotdRef').textContent = `— ${pick.book} ${pick.ch}:${pick.v} (Douay-Rheims)`;
+    }
+
+    function paintScratchFoil() {
+      if (!scratchCanvas || !scratchCtx) return;
+      const rect = document.getElementById('scratchWrap').getBoundingClientRect();
+      const w = Math.max(220, Math.round(rect.width));
+      const h = Math.max(124, Math.round(rect.height));
+      scratchCanvas.width = w;
+      scratchCanvas.height = h;
+      scratchCanvas.classList.remove('revealed');
+      wotdRevealed = false;
+      scratchMoves = 0;
+
+      const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#f59e0b');
+      grad.addColorStop(0.5, '#fde047');
+      grad.addColorStop(1, '#d97706');
+      scratchCtx.globalCompositeOperation = 'source-over';
+      scratchCtx.fillStyle = grad;
+      scratchCtx.fillRect(0, 0, w, h);
+
+      // Subtle metallic shimmer lines
+      scratchCtx.fillStyle = 'rgba(255,255,255,0.2)';
+      for (let i = -h; i < w; i += 22) {
+        scratchCtx.fillRect(i, 0, 6, h);
+      }
+
+      scratchCtx.fillStyle = '#451a03';
+      scratchCtx.font = '800 20px Cinzel, Georgia, serif';
+      scratchCtx.textAlign = 'center';
+      scratchCtx.textBaseline = 'middle';
+      scratchCtx.fillText('WORD OF THE DAY', w / 2, h / 2);
+
+      document.getElementById('wotdTrackBtn').style.display = 'none';
+      document.getElementById('wotdNewBtn').style.display = 'none';
+    }
+
+    function revealScratchCard() {
+      if (wotdRevealed) return;
+      wotdRevealed = true;
+      if (scratchCanvas) scratchCanvas.classList.add('revealed');
+      document.getElementById('wotdTrackBtn').style.display = 'inline-flex';
+      document.getElementById('wotdNewBtn').style.display = 'inline-flex';
+    }
+
+    function scratchAt(clientX, clientY) {
+      if (!scratchCanvas || !scratchCtx || wotdRevealed) return;
+      const r = scratchCanvas.getBoundingClientRect();
+      const x = (clientX - r.left) * (scratchCanvas.width / r.width);
+      const y = (clientY - r.top) * (scratchCanvas.height / r.height);
+      scratchCtx.globalCompositeOperation = 'destination-out';
+      scratchCtx.beginPath();
+      scratchCtx.arc(x, y, 26, 0, Math.PI * 2);
+      scratchCtx.fill();
+      scratchMoves++;
+      if (scratchMoves >= 10) revealScratchCard();
+    }
+
+    function drawRandomWord() {
+      pickNewWotdVerse();
+      paintScratchFoil();
+    }
+
+    if (scratchCanvas) {
+      let pointerMoved = false;
+      scratchCanvas.addEventListener('pointerdown', (e) => {
+        isScratching = true;
+        pointerMoved = false;
+        scratchAt(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointermove', (e) => {
+        if (!isScratching) return;
+        pointerMoved = true;
+        scratchAt(e.clientX, e.clientY);
+      });
+      scratchCanvas.addEventListener('pointerup', () => {
+        isScratching = false;
+        if (!pointerMoved) revealScratchCard(); // clean single tap/click also reveals!
+      });
+      scratchCanvas.addEventListener('pointerleave', () => { isScratching = false; });
+    }
+
+    document.getElementById('wotdTrackBtn').addEventListener('click', () => {
+      if (!currentWotd) return;
+      openVerseDeepLink(currentWotd.book, currentWotd.ch, currentWotd.v);
+    });
+    document.getElementById('wotdNewBtn').addEventListener('click', drawRandomWord);
+    window.addEventListener('resize', () => {
+      if (!wotdRevealed) paintScratchFoil();
+    });
+    setTimeout(drawRandomWord, 60);
+
     function onBibleLoaded(data) {
       bibleData = data;
       renderContinueBanner();
       renderFeaturedPassages();
+      const params = new URLSearchParams(window.location.search);
+      const qBook = params.get('book');
+      const qCh = params.get('chapter');
+      const qVerse = params.get('verse');
+      if (qBook && openVerseDeepLink(qBook, qCh, qVerse)) {
+        return;
+      }
       renderBookList();
     }
 
@@ -1236,6 +1528,15 @@
       }
       tick();
     })();
+  </script>
+  <script>
+    const floatBtn = document.getElementById('floatWotdBtn');
+    if (floatBtn) {
+      floatBtn.addEventListener('click', () => {
+        document.getElementById('wotdCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        drawRandomWord();
+      });
+    }
   </script>
   <script src="nav.js"></script>
 </body>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8: Vocation Crossroads Quest</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: linear-gradient(155deg, #064e3b 0%, #0f172a 52%, #7c2d12 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #6ee7b7; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #10b981);
+      color: #022c22;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .paths-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 620px) { .paths-row { grid-template-columns: repeat(2, 1fr); } }
+    .path-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px; padding: 12px 10px; text-align: center; font-size: 0.84rem; font-weight: 800;
+      transition: all 0.25s ease;
+    }
+    .path-card.lit {
+      border-color: #fde047;
+      background: rgba(16, 185, 129, 0.28);
+      color: #fef08a;
+    }
+
+    .story-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 22px; padding: 22px;
+    }
+    .story-text { font-size: 1.08rem; line-height: 1.6; margin: 10px 0 18px; color: #fef9c3; }
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } }
+    .opt {
+      padding: 13px 14px; border-radius: 13px;
+      border: 1.5px solid rgba(52, 211, 153, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff; font-weight: 800; text-align: left; cursor: pointer;
+    }
+    .opt:hover { border-color: #fde047; background: rgba(16, 185, 129, 0.22); }
+    .opt.good { border-color: #34d399; background: rgba(16, 185, 129, 0.34); }
+    .opt.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { min-height: 24px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 8 • Universal Call to Holiness</div>
+        <h1>🛤️ Vocation Crossroads Quest</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 4 Vocations Discovered</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="paths-row">
+      <div class="path-card" id="p-marriage">💍 Holy Matrimony</div>
+      <div class="path-card" id="p-priesthood">✝️ Priesthood</div>
+      <div class="path-card" id="p-consecrated">🕯️ Consecrated Life</div>
+      <div class="path-card" id="p-single">🌍 Single / Lay Life</div>
+    </div>
+
+    <div class="story-box">
+      <div class="badge" id="qTag">Pilgrim Story 1 of 4</div>
+      <div class="story-text" id="qText"></div>
+      <div class="opts" id="optsBox"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const STORIES = [
+      { id: "marriage", name: "Holy Matrimony", text: "David and Clara feel called to build a 'domestic church'—promising lifelong faithful love to each other and generously welcoming and raising children in faith." },
+      { id: "priesthood", name: "Ministerial Priesthood", text: "Michael loves serving at the altar, preaching the Gospel, celebrating the Eucharist, and bringing God's forgiveness in Reconciliation through Holy Orders." },
+      { id: "consecrated", name: "Consecrated / Religious Life", text: "Sister Grace freely professes the evangelical counsels of poverty, chastity, and obedience to pray and serve the poor in her religious community." },
+      { id: "single", name: "Generous Single Lay Life", text: "Hannah feels called to serve God in the world as a pediatric nurse and parish youth mentor, staying free to love and evangelize wherever God sends her." }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let queue = [], idx = 0, locked = false;
+
+    function init() {
+      queue = shuffle(STORIES); idx = 0; locked = false;
+      document.querySelectorAll('.path-card').forEach(p => p.classList.remove('lit'));
+      document.getElementById('progPill').textContent = '0 / 4 Vocations Discovered';
+      show();
+    }
+
+    function show() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (idx >= queue.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('qTag').textContent = 'ALL 4 VOCATIONS EXPLORED!';
+        document.getElementById('qText').innerHTML = `<strong style="color:#fde047;">🌟 Every Christian is called to holiness—God invites you into His mission of love!</strong>`;
+        document.getElementById('optsBox').innerHTML = `<button type="button" class="btn" onclick="init()">Explore Again</button>`;
+        return;
+      }
+      const s = queue[idx];
+      document.getElementById('qTag').textContent = `Pilgrim Story ${idx + 1} of 4`;
+      document.getElementById('qText').textContent = s.text;
+      const box = document.getElementById('optsBox');
+      box.innerHTML = '';
+      shuffle(STORIES).forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt'; b.textContent = opt.name;
+        b.onclick = () => {
+          if (locked) return;
+          if (opt.id === s.id) {
+            locked = true; b.classList.add('good');
+            document.getElementById(`p-${s.id}`).classList.add('lit');
+            idx++;
+            document.getElementById('progPill').textContent = `${idx} / 4 Vocations Discovered`;
+            chime(659, 0.15); chime(880, 0.22, 0.1);
+            document.getElementById('msgLine').textContent = `✨ Discerned: ${s.name}!`;
+            setTimeout(show, 700);
+          } else {
+            b.classList.add('bad'); chime(210, 0.2);
+            document.getElementById('msgLine').textContent = 'Listen to what this person is drawn to—try another vocation!';
+            setTimeout(() => b.classList.remove('bad'), 420);
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

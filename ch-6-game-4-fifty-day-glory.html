@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 6: 50-Day Glory Sky Ascent</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: linear-gradient(180deg, #1d4ed8 0%, #3b82f6 38%, #fef3c7 125%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fde047; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(253, 224, 71, 0.16);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fef08a;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+    }
+
+    .sky-layout {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    @media (max-width: 640px) { .sky-layout { grid-template-columns: 1fr; } }
+    canvas#skyCanvas {
+      display: block; width: 100%; height: 320px; border-radius: 14px;
+      background: linear-gradient(180deg, #1e1b4b 0%, #2563eb 55%, #f59e0b 100%);
+    }
+    @media (max-width: 640px) { canvas#skyCanvas { height: 150px; } }
+    .gate-card {
+      background: rgba(30, 41, 59, 0.86);
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .opts { display: grid; gap: 10px; margin-top: 14px; }
+    .opt {
+      padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid rgba(147, 197, 253, 0.42);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff; font-weight: 700; text-align: left; cursor: pointer;
+    }
+    .opt:hover { border-color: #fde047; background: rgba(253, 224, 71, 0.18); }
+    .opt.good { border-color: #34d399; background: rgba(16, 185, 129, 0.32); }
+    .opt.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 6 • Easter, Ascension, Pentecost &amp; Assumption</div>
+        <h1>🕊️ 50-Day Glory Sky Ascent</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="altPill">Gate 1 of 5</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart Ascent</button>
+      </div>
+    </div>
+
+    <div class="sky-layout">
+      <canvas id="skyCanvas"></canvas>
+      <div class="gate-card">
+        <div class="badge" id="gTag">Gate 1 • Easter Sunday</div>
+        <p id="gPrompt" style="font-size:1.06rem; line-height:1.58; margin-top:6px;"></p>
+        <div class="opts" id="optsBox"></div>
+        <div class="msg" id="msgLine"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const GATES = [
+      { label: "Easter (Day 1)", prompt: "On Easter Sunday, Christ rose victorious over sin and death, fulfilling the Old Testament Passover as the true:", opts: ["Paschal Lamb", "Temple Guard", "Babylonian Epic"], a: "Paschal Lamb" },
+      { label: "Ascension (Day 40)", prompt: "Forty days after his Resurrection, Jesus passed into divine glory in God's heavenly domain. This feast is called the:", opts: ["Ascension", "Assumption", "Annunciation"], a: "Ascension" },
+      { label: "Pentecost (Day 50)", prompt: "Fifty days after Easter, the Holy Spirit descended on the Apostles, empowering them to preach the Risen Lord. This began the age of the Church on:", opts: ["Pentecost", "Palm Sunday", "Good Friday"], a: "Pentecost" },
+      { label: "Assumption (Aug 15)", prompt: "The Church dogma teaching that the Blessed Mother was taken body and soul into heaven when her earthly life ended is the:", opts: ["Assumption", "Ascension", "Transfiguration"], a: "Assumption" },
+      { label: "Last Judgment", prompt: "At the end of time, Christ will return in glory, our eternal soul will reunite with our body, and God's justice will triumph forever at the:", opts: ["Last Judgment", "Exodus", "Magnificat"], a: "Last Judgment" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 160, H = 320;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize); resize();
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let idx = 0, locked = false, doveY = 0.88;
+
+    function tick(now) {
+      const targetY = 0.86 - (idx / GATES.length) * 0.72;
+      doveY += (targetY - doveY) * 0.08;
+      ctx.clearRect(0, 0, W, H);
+
+      // Cloud tiers
+      for (let i = 0; i < GATES.length; i++) {
+        const cy = H * (0.86 - (i / GATES.length) * 0.72);
+        const lit = i < idx;
+        ctx.fillStyle = lit ? 'rgba(253, 224, 71, 0.45)' : 'rgba(255, 255, 255, 0.22)';
+        ctx.fillRect(10, cy - 3, W - 20, 6);
+      }
+
+      // Soaring Dove
+      const dx = W / 2 + Math.sin(now * 0.004) * 14;
+      const dy = H * doveY;
+      ctx.font = '28px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🕊️', dx, dy);
+
+      requestAnimationFrame(tick);
+    }
+
+    function init() {
+      idx = 0; locked = false;
+      show();
+    }
+
+    function show() {
+      locked = false;
+      document.getElementById('msgLine').textContent = '';
+      if (idx >= GATES.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('altPill').textContent = 'Glory Reached!';
+        document.getElementById('gTag').textContent = 'ALL 5 GATES OPEN';
+        document.getElementById('gPrompt').innerHTML = `<strong style="color:#fde047;">🌟 From Easter morning to the Last Judgment, Christ reigns forever!</strong>`;
+        document.getElementById('optsBox').innerHTML = `<button type="button" class="btn" onclick="init()">Fly Again</button>`;
+        return;
+      }
+      const g = GATES[idx];
+      document.getElementById('altPill').textContent = `Gate ${idx + 1} of ${GATES.length}`;
+      document.getElementById('gTag').textContent = `Gate ${idx + 1} • ${g.label}`;
+      document.getElementById('gPrompt').textContent = g.prompt;
+      const box = document.getElementById('optsBox');
+      box.innerHTML = '';
+      shuffle(g.opts).forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt'; b.textContent = opt;
+        b.onclick = () => {
+          if (locked) return;
+          if (opt === g.a) {
+            locked = true; b.classList.add('good');
+            chime(659, 0.15); chime(880, 0.22, 0.1);
+            document.getElementById('msgLine').textContent = '🕊️ Soaring higher!';
+            idx++;
+            setTimeout(show, 650);
+          } else {
+            b.classList.add('bad'); chime(210, 0.2);
+            document.getElementById('msgLine').textContent = 'Try another answer to open this cloud gate!';
+            setTimeout(() => b.classList.remove('bad'), 420);
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 6: Kerygma Proclamation Builder</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff7ed;
+      background: radial-gradient(circle at 50% 12%, #ea580c 0%, #7c2d12 48%, #1e0a04 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(38, 12, 4, 0.88);
+      border: 1px solid rgba(253, 186, 116, 0.5);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fdba74; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 146, 60, 0.18);
+      border: 1px solid rgba(253, 186, 116, 0.5);
+      color: #fed7aa;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #2b0f06;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fed7aa;
+      border: 1px solid rgba(253, 186, 116, 0.45);
+    }
+
+    .banner-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .banner-slots { grid-template-columns: repeat(2, 1fr); } }
+    .banner {
+      background: rgba(38, 12, 4, 0.82);
+      border: 2px dashed rgba(253, 186, 116, 0.4);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      min-height: 112px;
+      display: flex; flex-direction: column; justify-content: center; gap: 4px;
+      transition: transform 0.3s ease;
+    }
+    .banner.wave {
+      border-style: solid;
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.42), rgba(253, 224, 71, 0.24));
+      animation: waveBanner 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes waveBanner {
+      from { transform: translateY(-2px) rotate(-0.8deg); }
+      to { transform: translateY(2px) rotate(0.8deg); }
+    }
+
+    .stage {
+      background: rgba(38, 12, 4, 0.88);
+      border: 1.5px solid rgba(253, 186, 116, 0.45);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tile {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(253, 186, 116, 0.42);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff7ed;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    .tile strong { display: block; color: #fde047; margin-bottom: 3px; }
+    .tile:hover { border-color: #fde047; background: rgba(249, 115, 22, 0.25); }
+    .tile.done { opacity: 0.32; cursor: default; }
+    .tile.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.4); }
+    .msg { text-align: center; min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 6 • Core Christian Proclamation (Kerygma)</div>
+        <h1>📣 Kerygma Banner Assembler</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 4 Pillars Raised</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="banner-slots" id="bannersRow"></div>
+
+    <div class="stage">
+      <div class="badge" id="stepTag">Raise Pillar #1 of the Kerygma</div>
+      <p id="stepPrompt" style="font-size:1.02rem; color:#fed7aa; margin-top:6px;"></p>
+      <div class="pool" id="poolGrid"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const PILLARS = [
+      { order: 1, title: "1. God's Plan & Love", text: "God created us in love for friendship and communion with Him." },
+      { order: 2, title: "2. Sin Broke Harmony", text: "Human sin separated us from God and brought suffering and death." },
+      { order: 3, title: "3. Christ Died & Rose", text: "God sent Jesus, who died on the Cross and rose from the dead to conquer sin and death!" },
+      { order: 4, title: "4. Our Response", text: "Repent, believe the Gospel, be baptized, and receive the Holy Spirit in the Church!" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let nextOrder = 1;
+
+    function init() {
+      nextOrder = 1;
+      renderBanners();
+      renderPool();
+      updateStep();
+    }
+
+    function renderBanners() {
+      document.getElementById('bannersRow').innerHTML = PILLARS.map(p => {
+        const up = p.order < nextOrder;
+        return `<div class="banner ${up ? 'wave' : ''}">
+          <div style="font-size:1.5rem;">${up ? '🚩' : '⬜'}</div>
+          <strong style="color:#fde047; font-size:0.86rem;">${up ? p.title : 'Pillar ' + p.order}</strong>
+          <small style="color:#fed7aa; font-size:0.76rem;">${up ? p.text : 'Waiting…'}</small>
+        </div>`;
+      }).join('');
+      document.getElementById('progPill').textContent = `${nextOrder - 1} / 4 Pillars Raised`;
+    }
+
+    function renderPool() {
+      const grid = document.getElementById('poolGrid');
+      grid.innerHTML = '';
+      shuffle(PILLARS).forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tile';
+        b.innerHTML = `<strong>${p.title.replace(/^\d+\.\s*/, '')}</strong>${p.text}`;
+        b.onclick = () => {
+          if (b.classList.contains('done') || nextOrder > 4) return;
+          if (p.order === nextOrder) {
+            b.classList.add('done');
+            nextOrder++;
+            chime(659, 0.14); chime(880, 0.22, 0.1);
+            renderBanners();
+            updateStep();
+            document.getElementById('msgLine').textContent = '🔥 Banner waving above the Upper Room!';
+          } else {
+            b.classList.add('bad');
+            chime(210, 0.2);
+            document.getElementById('msgLine').textContent = `Not Pillar #${nextOrder}—follow Peter's Pentecost sermon flow!`;
+            setTimeout(() => b.classList.remove('bad'), 420);
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function updateStep() {
+      if (nextOrder > 4) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('stepTag').textContent = 'KERYGMA PROCLAIMED!';
+        document.getElementById('stepPrompt').innerHTML = `<strong style="color:#fde047;">"Jesus Christ is Lord, raised from the dead!"</strong> — About 3,000 people were baptized on Pentecost (Acts 2:41)!`;
+        return;
+      }
+      document.getElementById('stepTag').textContent = `Raise Kerygma Pillar #${nextOrder} of 4`;
+      document.getElementById('stepPrompt').textContent =
+        nextOrder === 1 ? "How does the Good News begin?" :
+        nextOrder === 2 ? "What problem broke humanity's friendship with God?" :
+        nextOrder === 3 ? "What is the central event of the Gospel proclamation?" :
+        "How does Peter invite listeners to respond (Acts 2:38)?";
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 5: Holy Week Chronology Walk</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fff1f2;
+      background: radial-gradient(circle at 50% 8%, #7f1d1d 0%, #2a0707 52%, #0e0303 100%);
+      padding: 68px 16px 40px;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; position: relative; z-index: 2; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(34, 7, 7, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fcd34d; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #b45309);
+      color: #1c0505;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .path-stage {
+      background: rgba(24, 5, 5, 0.88);
+      border: 1.5px solid rgba(251, 191, 36, 0.4);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    canvas#walkCanvas {
+      display: block;
+      width: 100%;
+      height: 150px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1f0606 0%, #450a0a 68%, #291407 70%, #1c0d04 100%);
+      margin-bottom: 14px;
+    }
+    .clue-bar {
+      background: rgba(69, 10, 10, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .clue-bar p { font-size: 1rem; line-height: 1.5; color: #fef3c7; margin-top: 4px; }
+
+    .stations-pool {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .st-btn {
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff1f2;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .st-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(251, 191, 36, 0.18); }
+    .st-btn small { display: block; color: #fde68a; font-weight: 500; font-size: 0.78rem; margin-top: 3px; }
+    .st-btn.done { opacity: 0.32; cursor: default; border-color: #34d399; }
+    .st-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.42); }
+    .msg { text-align: center; min-height: 22px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 5 • Passion &amp; Death Chronology</div>
+        <h1>🕯️ Holy Week Chronology Walk</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 10 Stations Placed</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Walk Again</button>
+      </div>
+    </div>
+
+    <div class="path-stage">
+      <canvas id="walkCanvas"></canvas>
+      <div class="clue-bar">
+        <div class="badge" id="stepTag">Station 1 of 10 — What happens FIRST in Holy Week?</div>
+        <p id="stepClue"></p>
+      </div>
+      <div class="stations-pool" id="poolGrid"></div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const STATIONS = [
+      { order: 1, title: "Palm Sunday Entry", detail: "Crowds wave branches shouting \"Hosanna!\"" },
+      { order: 2, title: "Last Supper & Eucharist", detail: "Jesus institutes the Eucharist & priesthood" },
+      { order: 3, title: "Agony in Gethsemane", detail: "\"Not my will, but yours be done\"" },
+      { order: 4, title: "Betrayal & Arrest", detail: "Judas betrays Jesus; disciples scatter" },
+      { order: 5, title: "Sanhedrin Trial", detail: "Questioned at night by the high priest" },
+      { order: 6, title: "Trial Before Pilate", detail: "Scourging, crown of thorns, Barabbas" },
+      { order: 7, title: "Way of the Cross", detail: "Jesus carries the cross toward Golgotha" },
+      { order: 8, title: "Crucifixion", detail: "Jesus nailed to the cross at the Place of the Skull" },
+      { order: 9, title: "Death on the Cross", detail: "\"It is finished\"; Temple veil is torn" },
+      { order: 10, title: "Burial in the Tomb", detail: "Placed in Joseph of Arimathea's new tomb" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.11, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('walkCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 150;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const embers = Array.from({ length: 24 }, () => ({ x: Math.random(), y: Math.random(), v: 0.08 + Math.random() * 0.12 }));
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let nextOrder = 1;
+    let lanternX = 0.06;
+    let lastTs = performance.now();
+
+    function init() {
+      nextOrder = 1;
+      lanternX = 0.06;
+      document.getElementById('progPill').textContent = '0 / 10 Stations Placed';
+      document.getElementById('msgLine').textContent = '';
+      renderPool();
+      updateClue();
+    }
+
+    function renderPool() {
+      const grid = document.getElementById('poolGrid');
+      grid.innerHTML = '';
+      shuffle(STATIONS).forEach(st => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'st-btn';
+        b.innerHTML = `${st.title}<small>${st.detail}</small>`;
+        b.onclick = () => pick(b, st);
+        grid.appendChild(b);
+      });
+    }
+
+    function updateClue() {
+      if (nextOrder > STATIONS.length) {
+        chime(523, 0.16, 0); chime(659, 0.16, 0.14); chime(784, 0.35, 0.28);
+        document.getElementById('stepTag').textContent = 'WALK COMPLETE — PASCHAL TRIDUUM READY';
+        document.getElementById('stepClue').innerHTML = `<strong style="color:#fde047;">"We adore You, O Christ, and we praise You, because by Your holy Cross You have redeemed the world."</strong>`;
+        return;
+      }
+      const st = STATIONS[nextOrder - 1];
+      document.getElementById('stepTag').textContent = `Station ${nextOrder} of 10 — Select Event #${nextOrder}`;
+      document.getElementById('stepClue').textContent = `Hint: ${st.detail}`;
+    }
+
+    function pick(btn, st) {
+      if (btn.classList.contains('done') || nextOrder > STATIONS.length) return;
+      if (st.order === nextOrder) {
+        btn.classList.add('done');
+        nextOrder++;
+        chime(587, 0.14); chime(880, 0.2, 0.1);
+        document.getElementById('progPill').textContent = `${nextOrder - 1} / 10 Stations Placed`;
+        document.getElementById('msgLine').textContent = `🕯️ Placed #${st.order}: ${st.title}`;
+        updateClue();
+      } else {
+        btn.classList.add('bad');
+        chime(200, 0.2);
+        document.getElementById('msgLine').textContent = `Not event #${nextOrder} yet—check the Holy Week sequence!`;
+        setTimeout(() => btn.classList.remove('bad'), 420);
+      }
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const target = 0.06 + ((nextOrder - 1) / STATIONS.length) * 0.88;
+      lanternX += (target - lanternX) * Math.min(1, dt * 4.5);
+
+      ctx.clearRect(0, 0, W, H);
+      for (const e of embers) {
+        e.y -= e.v * dt;
+        if (e.y < 0) { e.y = 1; e.x = Math.random(); }
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        ctx.beginPath();
+        ctx.arc(e.x * W, e.y * H, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ground path
+      const roadY = H * 0.72;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.05, roadY);
+      ctx.lineTo(W * 0.95, roadY);
+      ctx.stroke();
+
+      // 10 station candles
+      for (let i = 0; i < 10; i++) {
+        const sx = W * (0.06 + (i / 9) * 0.88);
+        const lit = i < nextOrder - 1;
+        ctx.fillStyle = lit ? '#fde047' : 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.arc(sx, roadY, lit ? 7 : 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = lit ? '#fef08a' : '#94a3b8';
+        ctx.font = 'bold 10px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(i + 1), sx, roadY + 22);
+      }
+
+      // Moving pilgrim lantern glow
+      const lx = lanternX * W;
+      const bob = Math.sin(now * 0.005) * 4;
+      const grad = ctx.createRadialGradient(lx, roadY - 26 + bob, 4, lx, roadY - 26 + bob, 42);
+      grad.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(lx, roadY - 26 + bob, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '24px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🕯️', lx, roadY - 16 + bob);
+
+      // Golgotha cross on far right
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.94, roadY - 46); ctx.lineTo(W * 0.94, roadY - 4);
+      ctx.moveTo(W * 0.94 - 12, roadY - 34); ctx.lineTo(W * 0.94 + 12, roadY - 34);
+      ctx.stroke();
+
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

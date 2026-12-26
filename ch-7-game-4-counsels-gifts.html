@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Evangelical Counsels &amp; 7 Gifts Sorter</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ecfdf5;
+      background: radial-gradient(circle at 50% 10%, #0d9488 0%, #134e4a 45%, #042f2e 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(4, 47, 46, 0.88);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5eead4; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(94, 234, 212, 0.16);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #99f6e4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #14b8a6);
+      color: #042f2e;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #99f6e4;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+    }
+
+    .card {
+      background: rgba(4, 47, 46, 0.88);
+      border: 1.5px solid rgba(94, 234, 212, 0.42);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 680px) { .match-grid { grid-template-columns: 1fr; } }
+    .tile {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid rgba(94, 234, 212, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f0fdfa; text-align: left; font-size: 0.9rem; line-height: 1.4; cursor: pointer;
+    }
+    .tile:hover { border-color: #fde047; }
+    .tile.selected { border-color: #fde047; background: rgba(253, 224, 71, 0.22); }
+    .tile.matched { border-color: #34d399; background: rgba(16, 185, 129, 0.26); opacity: 0.55; cursor: default; }
+    .tile.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.38); }
+    .msg { text-align: center; min-height: 22px; margin-top: 14px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 7 • Consecrated Life &amp; 7 Gifts of the Holy Spirit</div>
+        <h1>🎁 Counsels &amp; 7 Gifts Match</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 10 Matched</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Shuffle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="badge">Connect each action/meaning (left) to its Evangelical Counsel or Gift of the Holy Spirit (right)</div>
+      <div class="match-grid">
+        <div id="leftCol" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="rightCol" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="msg" id="msgLine">Tap one item on the left and its match on the right!</div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const PAIRS = [
+      { id: "poverty", desc: "Vow to detach from personal wealth so God alone is your treasure.", term: "Counsel: Poverty" },
+      { id: "chastity", desc: "Lifelong celibacy dedicating one's whole heart freely to Christ & Church.", term: "Counsel: Chastity" },
+      { id: "obedience", desc: "Offering one's own will in union with Christ to serve the community's mission.", term: "Counsel: Obedience" },
+      { id: "wisdom", desc: "Seeing life and choices from God's loving perspective.", term: "Gift: Wisdom" },
+      { id: "understanding", desc: "Grasping the deeper meaning of Church teachings and Scripture.", term: "Gift: Understanding" },
+      { id: "counsel", desc: "Recognizing right judgment in tough daily moral decisions.", term: "Gift: Counsel" },
+      { id: "fortitude", desc: "Courage to stand up for faith and goodness even under pressure.", term: "Gift: Fortitude" },
+      { id: "knowledge", desc: "Knowing how created things point back to God's plan.", term: "Gift: Knowledge" },
+      { id: "piety", desc: "Loving reverence and devotion toward God as our Father.", term: "Gift: Piety" },
+      { id: "fear", desc: "Wonder and awe at God's majesty—never wanting to hurt our friendship with Him.", term: "Gift: Fear of the Lord" }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let pickL = null, pickR = null, done = 0;
+
+    function init() {
+      pickL = null; pickR = null; done = 0;
+      document.getElementById('progPill').textContent = `0 / ${PAIRS.length} Matched`;
+      document.getElementById('msgLine').textContent = 'Tap one item on the left and its match on the right!';
+      const lc = document.getElementById('leftCol');
+      const rc = document.getElementById('rightCol');
+      lc.innerHTML = ''; rc.innerHTML = '';
+
+      shuffle(PAIRS).forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tile'; b.dataset.id = p.id; b.textContent = p.desc;
+        b.onclick = () => {
+          if (b.classList.contains('matched')) return;
+          document.querySelectorAll('#leftCol .selected').forEach(x => x.classList.remove('selected'));
+          pickL = b; b.classList.add('selected'); chime(440, 0.08); check();
+        };
+        lc.appendChild(b);
+      });
+
+      shuffle(PAIRS).forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tile'; b.style.fontWeight = '800'; b.dataset.id = p.id; b.textContent = p.term;
+        b.onclick = () => {
+          if (b.classList.contains('matched')) return;
+          document.querySelectorAll('#rightCol .selected').forEach(x => x.classList.remove('selected'));
+          pickR = b; b.classList.add('selected'); chime(520, 0.08); check();
+        };
+        rc.appendChild(b);
+      });
+    }
+
+    function check() {
+      if (!pickL || !pickR) return;
+      const a = pickL, b = pickR; pickL = null; pickR = null;
+      a.classList.remove('selected'); b.classList.remove('selected');
+      if (a.dataset.id === b.dataset.id) {
+        a.classList.add('matched'); b.classList.add('matched'); done++;
+        chime(659, 0.14); chime(880, 0.2, 0.1);
+        document.getElementById('progPill').textContent = `${done} / ${PAIRS.length} Matched`;
+        document.getElementById('msgLine').textContent =
+          done === PAIRS.length ? '🎉 All 3 Evangelical Counsels & 7 Gifts Matched!' : `✨ Matched ${b.textContent}!`;
+      } else {
+        a.classList.add('bad'); b.classList.add('bad'); chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'Not a match—check the meaning carefully!';
+        setTimeout(() => { a.classList.remove('bad'); b.classList.remove('bad'); }, 420);
+      }
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

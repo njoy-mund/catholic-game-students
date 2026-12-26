@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Four Last Things Portal &amp; Myth-Buster</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f5f3ff;
+      background: radial-gradient(circle at 50% 10%, #4c1d95 0%, #0f172a 55%, #02040d 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #d8b4fe; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #a855f7);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+    }
+
+    .portal-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+    }
+    .realms-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 620px) { .realms-bar { grid-template-columns: repeat(2, 1fr); } }
+    .realm {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(192, 132, 252, 0.35);
+      font-weight: 800;
+      font-size: 0.85rem;
+      transition: all 0.25s ease;
+    }
+    .realm.active {
+      border-color: #fde047;
+      background: rgba(168, 85, 247, 0.32);
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.32);
+    }
+    .claim-box {
+      background: rgba(30, 27, 75, 0.86);
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 12px 0 16px;
+      font-size: 1.08rem;
+      line-height: 1.56;
+      color: #fef9c3;
+    }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tf-btn {
+      padding: 16px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff; font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .tf-btn:hover { border-color: #fde047; }
+    .tf-btn.good { border-color: #34d399; background: rgba(16, 185, 129, 0.32); }
+    .tf-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { min-height: 28px; margin-top: 14px; font-weight: 700; color: #fde68a; line-height: 1.48; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 7 • Eschatology (The Four Last Things)</div>
+        <h1>🌌 Four Last Things Myth-Buster</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">1 / 8 Statements</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Restart</button>
+      </div>
+    </div>
+
+    <div class="portal-card">
+      <div class="realms-bar">
+        <div class="realm" id="r-death">⌛ Death &amp; Judgment</div>
+        <div class="realm" id="r-purgatory">🔥 Purgatory</div>
+        <div class="realm" id="r-heaven">☀️ Heaven (Beatific)</div>
+        <div class="realm" id="r-hell">🚪 Hell (Free Choice)</div>
+      </div>
+
+      <div class="badge" id="qTag">Statement 1 of 8</div>
+      <div class="claim-box" id="claimText"></div>
+      <div class="tf-grid" id="tfGrid">
+        <button type="button" class="tf-btn" data-val="true">✅ True Catholic Teaching</button>
+        <button type="button" class="tf-btn" data-val="false">🚫 Common Myth / False</button>
+      </div>
+      <div class="msg" id="msgLine"></div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const ITEMS = [
+      { realm: "purgatory", text: "Everyone in Purgatory is guaranteed to enter Heaven once purified—it is a state of mercy, not a 'second chance' for hell.", val: true, why: "Yes! Purgatory prepares souls who die in God's friendship to meet the all-holy God." },
+      { realm: "heaven", text: "In Heaven, humans become angels with white wings sitting lazily on clouds forever.", val: false, why: "Myth! Humans remain human (glorified body & soul), rejoicing in the Beatific Vision—seeing God face-to-face!" },
+      { realm: "death", text: "At death, each soul receives its Particular Judgment immediately; at the end of time, Christ returns for the Final (Last) Judgment.", val: true, why: "True Catholic teaching on eschatology!" },
+      { realm: "hell", text: "God forces people into Hell against their will even if they truly want to love Him.", val: false, why: "God desires all to be saved; Hell is the tragic result of freely and definitively rejecting God's love." },
+      { realm: "purgatory", text: "Praying for the Holy Souls in Purgatory and offering Mass for them is a Christian act of love.", val: true, why: "We belong to one Communion of Saints—our prayers help them!" },
+      { realm: "death", text: "At the end of time, our bodies remain gone forever because only our souls matter to God.", val: false, why: "We confess the 'resurrection of the body'—soul and glorified body will reunite forever!" },
+      { realm: "heaven", text: "The Beatific Vision means seeing God 'face-to-face' in heaven, the source of eternal happiness.", val: true, why: "Our deepest desire for joy is fulfilled in union with the Triune God!" },
+      { realm: "purgatory", text: "Purgatory is a 50/50 waiting room where you might still go to Hell.", val: false, why: "Myth! Every soul in Purgatory is saved and headed home to Heaven." }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+    let queue = [], idx = 0, locked = false;
+
+    function init() {
+      queue = shuffle(ITEMS); idx = 0; locked = false;
+      document.getElementById('tfGrid').style.display = 'grid';
+      show();
+    }
+
+    function show() {
+      locked = false;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('good', 'bad'));
+      document.querySelectorAll('.realm').forEach(r => r.classList.remove('active'));
+      if (idx >= queue.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.14); chime(784, 0.34, 0.28);
+        document.getElementById('progPill').textContent = 'Complete!';
+        document.getElementById('qTag').textContent = 'ESCHATOLOGY MASTERED';
+        document.getElementById('claimText').innerHTML = `<strong style="color:#fde047;">🌌 All 8 Myths Busted &amp; Truths Confirmed!</strong>`;
+        document.getElementById('msgLine').textContent = '';
+        document.getElementById('tfGrid').style.display = 'none';
+        return;
+      }
+      const item = queue[idx];
+      document.getElementById(`r-${item.realm}`).classList.add('active');
+      document.getElementById('progPill').textContent = `${idx + 1} / ${queue.length} Statements`;
+      document.getElementById('qTag').textContent = `Statement ${idx + 1} of ${queue.length}`;
+      document.getElementById('claimText').textContent = item.text;
+      document.getElementById('msgLine').textContent = '';
+    }
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (locked || idx >= queue.length) return;
+        const item = queue[idx];
+        const guess = btn.dataset.val === 'true';
+        if (guess === item.val) {
+          locked = true; btn.classList.add('good');
+          chime(659, 0.15); chime(880, 0.2, 0.1);
+          document.getElementById('msgLine').textContent = `✓ ${item.why}`;
+          idx++;
+          setTimeout(show, 1300);
+        } else {
+          btn.classList.add('bad'); chime(210, 0.2);
+          document.getElementById('msgLine').textContent = 'Think carefully about Catholic eschatology and try again!';
+          setTimeout(() => btn.classList.remove('bad'), 420);
+        }
+      };
+    });
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+  </script>
+</body>
+</html>

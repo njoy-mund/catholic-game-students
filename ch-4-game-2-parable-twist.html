@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4: Parable Sower Seed Launcher</title>
+  <link rel="stylesheet" href="nav.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #fffbeb;
+      background: linear-gradient(175deg, #065f46 0%, #78350f 55%, #271202 100%);
+      padding: 68px 16px 40px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(26, 15, 4, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .badge { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #fde047; }
+    h1 { font-size: 1.42rem; color: #ffffff; }
+    .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .btn {
+      background: linear-gradient(135deg, #fde047, #16a34a);
+      color: #052e16;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fef08a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .field-card {
+      background: rgba(20, 12, 4, 0.86);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    .parable-clue {
+      background: rgba(6, 78, 59, 0.65);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #ecfdf5;
+    }
+    canvas#fieldCanvas {
+      display: block;
+      width: 100%;
+      height: 245px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 52%, #5c3a1e 53%, #3b2311 100%);
+      margin-bottom: 12px;
+    }
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .plots-grid { grid-template-columns: 1fr; } }
+    .plot-btn {
+      padding: 13px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(253, 224, 71, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fffbeb;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .plot-btn:hover { transform: translateY(-2px); border-color: #fde047; background: rgba(34, 197, 94, 0.22); }
+    .plot-btn.good { border-color: #4ade80; background: rgba(22, 163, 74, 0.35); }
+    .plot-btn.bad { border-color: #f87171; background: rgba(185, 28, 28, 0.35); }
+    .msg { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 700; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="badge">Chapter 4 • Jesus' Parables &amp; Kingdom of God</div>
+        <h1>🌾 Parable Sower Seed Launcher</h1>
+      </div>
+      <div class="hud">
+        <span class="pill" id="progPill">0 / 5 Parables Harvested</span>
+        <button type="button" class="btn btn-ghost" id="soundBtn">🔊 Sound</button>
+        <button type="button" class="btn" id="resetBtn">↻ Replant Field</button>
+      </div>
+    </div>
+
+    <div class="field-card">
+      <div class="parable-clue" id="parableClue">Loading parable…</div>
+      <canvas id="fieldCanvas"></canvas>
+      <div class="plots-grid" id="plotsGrid"></div>
+      <div class="msg" id="msgLine">Tap the true Kingdom Twist below to launch a golden seed into fertile soil!</div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script>
+    const PARABLES = [
+      {
+        title: "The Good Samaritan (Luke 10)",
+        prompt: "A traveler is beaten and ignored by religious officials. Jesus shocks his listeners by naming the true neighbor who shows mercy as:",
+        answer: "A despised Samaritan outsider who binds the man's wounds and pays for his care",
+        decoys: ["A wealthy Roman officer who reports it later", "A priest rushing to Temple duty"]
+      },
+      {
+        title: "The Prodigal Son (Luke 15)",
+        prompt: "The younger son wastes his inheritance and returns ashamed. Instead of making him a servant, what radical twist does the Father show?",
+        answer: "Runs out to embrace him, restores his robe & ring, and throws a joyful feast of mercy",
+        decoys: ["Forces him to pay back every coin for ten years first", "Locks the gate so he learns discipline"]
+      },
+      {
+        title: "The Mustard Seed (Matthew 13)",
+        prompt: "People expected God's Kingdom to arrive as a conquering army. How does Jesus say the Kingdom actually grows?",
+        answer: "From the tiniest seed into a great tree where birds of the sky can shelter",
+        decoys: ["Instantly destroying every empire by thunderbolts", "Remaining hidden forever with only 12 people"]
+      },
+      {
+        title: "The Sower & the Soils (Mark 4)",
+        prompt: "What happens to seeds sown on the Rich, Fertile Soil—meaning hearts that hear God's word and live it?",
+        answer: "They take deep root and yield thirty, sixty, and a hundredfold harvest",
+        decoys: ["They sprout fast with no roots and wither in noon sun", "Birds eat them immediately off the stone path"]
+      },
+      {
+        title: "The Lost Sheep (Luke 15)",
+        prompt: "With 99 sheep safe, what does the Good Shepherd do when just ONE wanders off?",
+        answer: "Leaves the 99 to search until He finds the one lost sheep and rejoices over its return",
+        decoys: ["Writes off the 1% loss to protect the rest of the flock", "Waits inside for the sheep to find its own way back"]
+      }
+    ];
+
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function chime(f, d = 0.16, delay = 0) {
+      if (!soundOn || !AudioCtx) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, actx.currentTime + delay);
+      g.gain.setValueAtTime(0.12, actx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + delay + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + delay); o.stop(actx.currentTime + delay + d);
+    }
+    document.getElementById('soundBtn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+    };
+
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 245;
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+    let queue = [], idx = 0, locked = false;
+    let seeds = [];
+    let sprouts = [];
+    let lastTs = performance.now();
+
+    function init() {
+      queue = shuffle(PARABLES);
+      idx = 0; locked = false;
+      seeds = [];
+      sprouts = [];
+      document.getElementById('plotsGrid').style.display = 'grid';
+      showParable();
+    }
+
+    function showParable() {
+      locked = false;
+      document.getElementById('progPill').textContent = `${idx} / ${queue.length} Parables Harvested`;
+      if (idx >= queue.length) {
+        chime(523, 0.15, 0); chime(659, 0.15, 0.13); chime(784, 0.35, 0.26);
+        document.getElementById('parableClue').innerHTML =
+          `🌾 <strong style="color:#fde047;">Hundredfold Harvest!</strong> You uncovered the radical Kingdom choice in all 5 parables!`;
+        document.getElementById('plotsGrid').style.display = 'none';
+        document.getElementById('msgLine').textContent = 'Tap Replant Field above to play again.';
+        return;
+      }
+
+      const p = queue[idx];
+      document.getElementById('parableClue').innerHTML =
+        `<strong style="color:#fde047;">${p.title}</strong><br>${p.prompt}`;
+      document.getElementById('msgLine').textContent = 'Aim your golden seed by tapping the true Kingdom answer!';
+
+      const grid = document.getElementById('plotsGrid');
+      grid.innerHTML = '';
+      const opts = shuffle([p.answer, ...p.decoys]);
+      opts.forEach((opt, slotIdx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'plot-btn';
+        b.textContent = opt;
+        b.onclick = () => launchSeed(b, opt === p.answer, slotIdx);
+        grid.appendChild(b);
+      });
+    }
+
+    function launchSeed(btn, ok, slotIdx) {
+      if (locked || idx >= queue.length) return;
+      const targetX = W * (0.2 + slotIdx * 0.3);
+      seeds.push({
+        t: 0,
+        sx: W * 0.08, sy: H * 0.52,
+        tx: targetX, ty: H * 0.64,
+        ok
+      });
+
+      if (ok) {
+        locked = true;
+        btn.classList.add('good');
+        chime(587, 0.14); chime(880, 0.2, 0.12);
+        document.getElementById('msgLine').textContent = '🌱 Planted in fertile soil—golden wheat sprouts!';
+        setTimeout(() => {
+          sprouts.push({ x: targetX, grow: 0 });
+          idx++;
+          showParable();
+        }, 700);
+      } else {
+        btn.classList.add('bad');
+        chime(210, 0.2);
+        document.getElementById('msgLine').textContent = 'That landed on rocky ground—pick the radical Kingdom twist!';
+        setTimeout(() => btn.classList.remove('bad'), 450);
+      }
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      ctx.clearRect(0, 0, W, H);
+
+      // Sun & swaying clouds
+      ctx.beginPath();
+      ctx.arc(W * 0.85, 44, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+
+      // 3 soil target mounds
+      [0.2, 0.5, 0.8].forEach((rx, i) => {
+        ctx.beginPath();
+        ctx.ellipse(W * rx, H * 0.67, 52, 14, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Plot ${i + 1}`, W * rx, H * 0.86);
+      });
+
+      // Sprouted golden wheat stalks
+      for (const sp of sprouts) {
+        sp.grow = Math.min(1, sp.grow + dt * 1.8);
+        const sway = Math.sin(now * 0.003 + sp.x) * 5;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.moveTo(sp.x + k * 10, H * 0.66);
+          ctx.quadraticCurveTo(sp.x + k * 10 + sway * 0.5, H * 0.48, sp.x + k * 12 + sway, H * (0.66 - 0.34 * sp.grow));
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+      }
+
+      // Parabolic flying seeds
+      seeds = seeds.filter(s => s.t < 1);
+      for (const s of seeds) {
+        s.t += dt * 1.65;
+        const t = Math.min(1, s.t);
+        const x = s.sx + (s.tx - s.sx) * t;
+        const arc = Math.sin(t * Math.PI) * 95;
+        const y = s.sy + (s.ty - s.sy) * t - arc;
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = s.ok ? '#fde047' : '#f87171';
+        ctx.fill();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('resetBtn').onclick = init;
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
