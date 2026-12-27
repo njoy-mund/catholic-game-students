@@ -498,8 +498,8 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
     }
 
-    // Dynamic animated theme canvas
-    let particleColor = 'rgba(217, 119, 6, 0.32)';
+    // Dynamic cinematic electric blue & golden lightning storm canvas
+    let particleColor = 'rgba(56, 189, 248, 0.45)';
     function applyTierTheme(tier) {
       const t = tier.theme;
       const root = document.documentElement.style;
@@ -511,28 +511,138 @@
       root.setProperty('--accent2', t.accent2);
       root.setProperty('--border', t.border);
       root.setProperty('--on-accent', t.onAccent);
-      particleColor = t.particle;
+      particleColor = t.particle || 'rgba(56, 189, 248, 0.45)';
       document.getElementById('tierKicker').textContent = `Level: ${tier.name} • ${tier.rank}`;
     }
 
     const bgCanvas = document.getElementById('theme-bg');
     const bgCtx = bgCanvas.getContext('2d');
-    const motes = Array.from({ length: 28 }, () => ({
-      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.8, v: 0.015 + Math.random() * 0.03, p: Math.random() * 6
+    
+    // Gentle water droplets (slightly longer/larger, soft droplet shape with vibrant blue center glow)
+    const rainDrops = Array.from({ length: 50 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2.2 + Math.random() * 2.5,
+      speed: 0.0025 + Math.random() * 0.004,
+      opacity: 0.35 + Math.random() * 0.45
     }));
-    function resizeBg() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
+
+    let lightningStrikes = [];
+    let strikeTimer = 600; // ~10 seconds on load, then every ~16s
+    let darkenAlpha = 0;
+
+    function triggerLightning() {
+      const startX = Math.random() * bgCanvas.width;
+      const startY = 0;
+      const endY = bgCanvas.height * (0.6 + Math.random() * 0.4);
+
+      const mainSegments = [];
+      let cx = startX;
+      let cy = startY;
+      while (cy < endY) {
+        const nx = cx + (Math.random() * 50 - 25);
+        const ny = cy + Math.random() * 40 + 15;
+        mainSegments.push({ x1: cx, y1: cy, x2: nx, y2: ny });
+        cx = nx;
+        cy = ny;
+
+        if (Math.random() < 0.3 && cy < endY * 0.8) {
+          let bcx = cx;
+          let bcy = cy;
+          const branchSegments = [];
+          const bTargetY = bcy + Math.random() * 100 + 30;
+          while (bcy < bTargetY) {
+            const bnx = bcx + (Math.random() * 40 - 20);
+            const bny = bcy + Math.random() * 35 + 10;
+            branchSegments.push({ x1: bcx, y1: bcy, x2: bnx, y2: bny });
+            bcx = bnx;
+            bcy = bny;
+          }
+          lightningStrikes.push({ segments: branchSegments, alpha: 0.8, color: '#fde047', width: 1.2 });
+        }
+      }
+
+      const boltColor = Math.random() > 0.5 ? '#fde047' : '#38bdf8';
+      lightningStrikes.push({ segments: mainSegments, alpha: 1.0, color: boltColor, width: 3.0 });
+
+      // Eye-friendly gentle darkening pulse
+      darkenAlpha = 0.22;
+
+      // Strike every ~16 seconds (~960 frames at 60fps)
+      strikeTimer = Math.floor(Math.random() * 200) + 860;
+    }
+
+    function resizeBg() { 
+      bgCanvas.width = window.innerWidth; 
+      bgCanvas.height = window.innerHeight; 
+    }
     window.addEventListener('resize', resizeBg); resizeBg();
+
     function animateBg() {
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-      for (const m of motes) {
-        m.y -= m.v * 0.016;
-        m.p += 0.02;
-        if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+
+      // Gentle eye-friendly darkening overlay during lightning
+      if (darkenAlpha > 0) {
+        bgCtx.fillStyle = `rgba(0, 0, 0, ${darkenAlpha})`;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        darkenAlpha -= 0.007;
+        if (darkenAlpha < 0) darkenAlpha = 0;
+      }
+
+      // Tick and render lightning bolts (slower, majestic fade)
+      strikeTimer--;
+      if (strikeTimer <= 0) {
+        triggerLightning();
+      }
+
+      for (let i = lightningStrikes.length - 1; i >= 0; i--) {
+        const strike = lightningStrikes[i];
+        bgCtx.save();
+        bgCtx.strokeStyle = strike.color;
+        bgCtx.shadowColor = strike.color;
+        bgCtx.shadowBlur = 20;
+        bgCtx.lineWidth = strike.width;
+        bgCtx.globalAlpha = strike.alpha;
         bgCtx.beginPath();
-        bgCtx.arc(m.x * bgCanvas.width + Math.sin(m.p) * 14, m.y * bgCanvas.height, m.r, 0, Math.PI * 2);
-        bgCtx.fillStyle = particleColor;
+        for (const seg of strike.segments) {
+          bgCtx.moveTo(seg.x1, seg.y1);
+          bgCtx.lineTo(seg.x2, seg.y2);
+        }
+        bgCtx.stroke();
+        bgCtx.restore();
+
+        strike.alpha -= 0.035; // Slower fade speed
+        if (strike.alpha <= 0) {
+          lightningStrikes.splice(i, 1);
+        }
+      }
+
+      // Render gentle water droplets with vibrant electric blue center glow
+      for (const drop of rainDrops) {
+        drop.y += drop.speed;
+        drop.x -= drop.speed * 0.2;
+        if (drop.y > 1.1) {
+          drop.y = -0.1;
+          drop.x = Math.random();
+        }
+        const dx = drop.x * bgCanvas.width;
+        const dy = drop.y * bgCanvas.height;
+
+        // Outer water droplet aura
+        bgCtx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        bgCtx.globalAlpha = drop.opacity;
+        bgCtx.beginPath();
+        bgCtx.arc(dx, dy, drop.r, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        // Vibrant electric blue center glow
+        bgCtx.fillStyle = 'rgba(147, 197, 253, 0.9)';
+        bgCtx.beginPath();
+        bgCtx.arc(dx, dy, drop.r * 0.45, 0, Math.PI * 2);
         bgCtx.fill();
       }
+      bgCtx.globalAlpha = 1.0;
+
       requestAnimationFrame(animateBg);
     }
     animateBg();

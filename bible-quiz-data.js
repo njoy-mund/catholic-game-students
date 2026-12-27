@@ -24,15 +24,15 @@
       rank: "Seedling of Scripture",
       desc: "Foundational stories, famous people, and essential Catholic Bible facts.",
       theme: {
-        bg: "linear-gradient(155deg, #fef3c7 0%, #fde68a 45%, #fffbeb 100%)",
-        text: "#291c0b",
-        muted: "#6b4e2e",
-        card: "rgba(255, 253, 246, 0.94)",
-        accent: "#b45309",
+        bg: "linear-gradient(135deg, #9a3412 0%, #d97706 35%, #291c0b 80%, #171007 100%)",
+        text: "#fef3c7",
+        muted: "#fde68a",
+        card: "rgba(35, 20, 8, 0.90)",
+        accent: "#fde047",
         accent2: "#f59e0b",
-        border: "rgba(180, 83, 9, 0.35)",
-        particle: "rgba(217, 119, 6, 0.32)",
-        onAccent: "#ffffff"
+        border: "rgba(245, 158, 11, 0.45)",
+        particle: "rgba(253, 224, 71, 0.4)",
+        onAccent: "#291c0b"
       }
     },
     {
@@ -41,14 +41,14 @@
       rank: "Pilgrim of the Word",
       desc: "Covenants, parables, miracles, prophets, and early Church history.",
       theme: {
-        bg: "linear-gradient(155deg, #0f172a 0%, #1e3a8a 52%, #0c4a6e 100%)",
+        bg: "linear-gradient(135deg, #b91c1c 0%, #c2410c 30%, #1e3a8a 65%, #0c4a6e 100%)",
         text: "#f8fafc",
         muted: "#cbd5e1",
-        card: "rgba(15, 23, 42, 0.88)",
-        accent: "#7dd3fc",
+        card: "rgba(15, 23, 42, 0.90)",
+        accent: "#fde047",
         accent2: "#38bdf8",
-        border: "rgba(147, 197, 253, 0.42)",
-        particle: "rgba(226, 232, 240, 0.42)",
+        border: "rgba(251, 191, 36, 0.45)",
+        particle: "rgba(253, 224, 71, 0.4)",
         onAccent: "#082f49"
       }
     },
@@ -58,14 +58,14 @@
       rank: "Scripture Scholar",
       desc: "Deeper Gospel theology, Epistles, Wisdom literature, and Deuterocanonical books.",
       theme: {
-        bg: "linear-gradient(155deg, #022c22 0%, #065f46 52%, #042f2e 100%)",
+        bg: "linear-gradient(135deg, #c2410c 0%, #065f46 45%, #022c22 80%, #011a17 100%)",
         text: "#ecfdf5",
         muted: "#a7f3d0",
-        card: "rgba(6, 44, 34, 0.88)",
+        card: "rgba(6, 44, 34, 0.90)",
         accent: "#fde047",
         accent2: "#10b981",
-        border: "rgba(110, 231, 183, 0.4)",
-        particle: "rgba(253, 224, 71, 0.38)",
+        border: "rgba(251, 191, 36, 0.45)",
+        particle: "rgba(253, 224, 71, 0.42)",
         onAccent: "#022c22"
       }
     },
@@ -75,14 +75,14 @@
       rank: "Herald of the Gospel",
       desc: "Prophetic fulfillments, Pauline letters, sacrificial typology, and Church councils.",
       theme: {
-        bg: "linear-gradient(155deg, #1c0505 0%, #7f1d1d 52%, #450a0a 100%)",
+        bg: "linear-gradient(135deg, #dc2626 0%, #991b1b 35%, #7f1d1d 70%, #1c0505 100%)",
         text: "#fff1f2",
         muted: "#fecaca",
-        card: "rgba(45, 7, 7, 0.88)",
-        accent: "#fbbf24",
-        accent2: "#f59e0b",
-        border: "rgba(251, 191, 36, 0.42)",
-        particle: "rgba(251, 191, 36, 0.42)",
+        card: "rgba(45, 7, 7, 0.90)",
+        accent: "#fde047",
+        accent2: "#fbbf24",
+        border: "rgba(253, 224, 71, 0.45)",
+        particle: "rgba(253, 224, 71, 0.45)",
         onAccent: "#1c0505"
       }
     },
@@ -92,14 +92,14 @@
       rank: "Doctor of Sacred Scripture",
       desc: "Master-level exegesis, subtle details, minor prophets, and Book of Revelation.",
       theme: {
-        bg: "linear-gradient(155deg, #09061a 0%, #4c1d95 48%, #831843 100%)",
+        bg: "linear-gradient(135deg, #ea580c 0%, #7c2d12 35%, #4c1d95 70%, #09061a 100%)",
         text: "#fdf4ff",
         muted: "#e9d5ff",
-        card: "rgba(24, 12, 46, 0.88)",
+        card: "rgba(24, 12, 46, 0.90)",
         accent: "#fde047",
         accent2: "#ec4899",
-        border: "rgba(244, 114, 182, 0.45)",
-        particle: "rgba(253, 224, 71, 0.48)",
+        border: "rgba(253, 224, 71, 0.48)",
+        particle: "rgba(253, 224, 71, 0.5)",
         onAccent: "#1f0a2e"
       }
     }
