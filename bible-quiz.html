@@ -625,7 +625,7 @@
     let sectionStats = {};
     let draCache = null;
     let studyLevelId = 'basic';
-    let studyHideAnswers = false;
+    let studyHideAnswers = true;
 
     function buildStructured40(tierId) {
       const pool = BANK[tierId] || [];
@@ -1072,6 +1072,7 @@
         x.q.toLowerCase().includes(query) || x.a.toLowerCase().includes(query) || x.category.toLowerCase().includes(query)
       );
       document.getElementById('studyCount').textContent = `Showing ${filtered.length} of ${list.length} study questions`;
+      document.getElementById('toggleBlurBtn').textContent = studyHideAnswers ? '👁️ Reveal All Answers' : '👁️ Blur All Answers';
       document.getElementById('studyList').innerHTML = filtered.map((item, i) => `
         <div class="study-item">
           <div class="study-q">${i + 1}. ${item.q}</div>
