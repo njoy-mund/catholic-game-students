@@ -618,11 +618,6 @@
       color: var(--gold);
       margin-right: 9px;
       vertical-align: super;
-    .verse-item.speaking {
-      background: rgba(245, 158, 11, 0.24);
-      border-left-color: #f59e0b;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
-    }
     }
 
     .verse-copy-btn {
@@ -1237,18 +1232,6 @@
               </select>
               <select class="toolbar-select" aria-label="Select Chapter" onchange="renderVerses(${bookIndex}, Number(this.value))">
                 ${chapterOptions}
-            <div class="toolbar-group" style="gap:5px; margin-top:4px;">
-              <button type="button" id="tts-play-btn" class="icon-tool-btn" onclick="toggleTtsPlay()" title="Listen to chapter audio">🔊 Listen Chapter</button>
-              <select id="tts-voice-select" class="toolbar-select" style="max-width:140px;" onchange="changeTtsVoice(this.value)" aria-label="Select audio voice">
-                <option value="0">Default Voice</option>
-              </select>
-              <select class="toolbar-select" style="max-width:85px;" onchange="changeTtsSpeed(this.value)" aria-label="Select reading speed">
-                <option value="0.85">0.85x</option>
-                <option value="1.0" selected>1.0x Normal</option>
-                <option value="1.25">1.25x</option>
-                <option value="1.5">1.5x</option>
-              </select>
-            </div>
               </select>
             </div>
             <div class="toolbar-group">
@@ -1269,156 +1252,6 @@
               <button type="button" class="ghost-btn" onclick="goPrevChapter()" ${prevDisabled}>‹ Previous Chapter</button>
               <button type="button" class="ghost-btn" onclick="renderChapterList(${bookIndex})">Chapters</button>
               <button type="button" class="ghost-btn" onclick="goNextChapter()" ${nextDisabled}>Next Chapter ›</button>
-    // Text-to-Speech (TTS) Narration Engine with 4-5 voice choices & targeted verse playback
-    let isSpeaking = false;
-    let speechIndex = 0;
-    let speechVoices = [];
-    let selectedVoiceIndex = 0;
-    let speechRate = 1.0;
-
-    function populateSpeechVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      speechVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (!speechVoices.length) speechVoices = voices; // fallback to all
-      const selectEl = document.getElementById('tts-voice-select');
-      if (!selectEl) return;
-
-      let html = '';
-      // Limit to 5 diverse voice choices if available
-      const limit = Math.min(5, speechVoices.length);
-      for (let i = 0; i < limit; i++) {
-        const v = speechVoices[i];
-        html += `<option value="${i}" ${i === selectedVoiceIndex ? 'selected' : ''}>${escapeHtml(v.name)} (${v.lang})</option>`;
-      }
-      if (!html) {
-        html = '<option value="0">Default System Voice</option>';
-      }
-      selectEl.innerHTML = html;
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = populateSpeechVoices;
-      setTimeout(populateSpeechVoices, 100);
-    }
-
-    function changeTtsVoice(idx) {
-      selectedVoiceIndex = Number(idx) || 0;
-      if (isSpeaking) {
-        stopTts();
-        startTtsFrom(speechIndex);
-      }
-    }
-
-    function changeTtsSpeed(rate) {
-      speechRate = Number(rate) || 1.0;
-      if (isSpeaking && window.speechSynthesis) {
-        // restart current utter at new speed
-        stopTts();
-        startTtsFrom(speechIndex);
-      }
-    }
-
-    function toggleTtsPlay() {
-      if (!('speechSynthesis' in window)) {
-        alert('Speech Synthesis is not supported in this browser.');
-        return;
-      }
-      if (isSpeaking) {
-        stopTts();
-      } else {
-        startTtsFrom(0);
-      }
-    }
-
-    function startTtsFrom(vIndex) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const book = bibleData[activeBookIndex];
-      const chapter = book.chapters[activeChapterIndex];
-      if (!chapter || vIndex >= chapter.length) {
-        stopTts();
-        return;
-      }
-
-      speechIndex = vIndex;
-      isSpeaking = true;
-      updateTtsButtonState();
-
-      // Highlight current verse item
-      document.querySelectorAll('.verse-item').forEach(el => el.classList.remove('speaking'));
-      const activeVerseEl = document.getElementById(`verse-${speechIndex + 1}`);
-      if (activeVerseEl) {
-        activeVerseEl.classList.add('speaking');
-        activeVerseEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-
-      const textToRead = `Verse ${speechIndex + 1}. ${chapter[speechIndex]}`;
-      const utter = new SpeechSynthesisUtterance(textToRead);
-      utter.rate = speechRate;
-      if (speechVoices[selectedVoiceIndex]) {
-        utter.voice = speechVoices[selectedVoiceIndex];
-      }
-
-      utter.onend = () => {
-        if (!isSpeaking) return;
-        speechIndex++;
-        if (speechIndex < chapter.length) {
-          startTtsFrom(speechIndex);
-        } else {
-          // Chapter finished -> auto advance to next chapter if possible
-          if (hasNextTarget(activeBookIndex, activeChapterIndex)) {
-            goNextChapter();
-            setTimeout(() => { if (isSpeaking) startTtsFrom(0); }, 600);
-          } else {
-            stopTts();
-          }
-        }
-      };
-
-      utter.onerror = () => {
-        stopTts();
-      };
-
-      window.speechSynthesis.speak(utter);
-    }
-
-    function stopTts() {
-      isSpeaking = false;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      document.querySelectorAll('.verse-item').forEach(el => el.classList.remove('speaking'));
-      updateTtsButtonState();
-    }
-
-    function updateTtsButtonState() {
-      const btn = document.getElementById('tts-play-btn');
-      if (!btn) return;
-      if (isSpeaking) {
-        btn.textContent = '⏸ Pause Audio';
-        btn.style.background = 'linear-gradient(135deg, #ef4444, #b91c1c)';
-        btn.style.color = '#ffffff';
-      } else {
-        btn.textContent = '🔊 Listen Chapter';
-        btn.style.background = '';
-        btn.style.color = '';
-      }
-    }
-
-    // Override verse click to also allow jumping audio if speaking is active
-    const originalToggleVerseHighlight = toggleVerseHighlight;
-    toggleVerseHighlight = function(el) {
-      originalToggleVerseHighlight(el);
-      if (isSpeaking) {
-        // Extract verse number from id e.g. "verse-5" -> index 4
-        const match = el.id && el.id.match(/verse-(\d+)/);
-        if (match) {
-          const clickedIdx = Number(match[1]) - 1;
-          startTtsFrom(clickedIdx);
-        }
-      }
-    };
             </div>
           </article>
         </section>
