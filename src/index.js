@@ -132,7 +132,7 @@ export default {
         }
         return new Response(null, { status: 204, headers: corsHeaders });
       } catch (err) {
-        return new Response(null, { status: 204, headers: corsHeaders });
+        return Response.json({ debugError: String(err && err.message || err) }, { status: 200, headers: corsHeaders });
       }
     }
 
