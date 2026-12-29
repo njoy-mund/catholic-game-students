@@ -155,7 +155,46 @@ export default {
       }
     }
 
-    // 3E. Public stats: GET /api/stats
+    // 3E. Detailed stats: GET /api/stats-detail
+    if (url.pathname === "/api/stats-detail" && request.method === "GET") {
+      try {
+        const BASE_VIEWS = 500;
+        const totals = await env.DB.prepare(
+          "SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors FROM page_views"
+        ).first();
+        const pages = await env.DB.prepare(
+          "SELECT path, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors FROM page_views GROUP BY path ORDER BY views DESC LIMIT 25"
+        ).all();
+        const hosts = await env.DB.prepare(
+          "SELECT host, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors FROM page_views GROUP BY host ORDER BY views DESC"
+        ).all();
+        const days = await env.DB.prepare(
+          "SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors FROM page_views GROUP BY day ORDER BY day DESC LIMIT 14"
+        ).all();
+        const online = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM presence WHERE last_seen > datetime('now', '-60 seconds')"
+        ).first();
+        const live = await env.DB.prepare(
+          "SELECT path, COUNT(*) AS people FROM presence WHERE last_seen > datetime('now', '-60 seconds') GROUP BY path ORDER BY people DESC"
+        ).all();
+        return Response.json(
+          {
+            totalViews: BASE_VIEWS + ((totals && totals.views) || 0),
+            uniqueVisitors: (totals && totals.visitors) || 0,
+            onlineNow: (online && online.n) || 0,
+            pages: (pages && pages.results) || [],
+            hosts: (hosts && hosts.results) || [],
+            days: (days && days.results) || [],
+            live: (live && live.results) || []
+          },
+          { headers: { ...corsHeaders, "Cache-Control": "no-store" } }
+        );
+      } catch (err) {
+        return Response.json({ error: String(err && err.message || err) }, { status: 500, headers: corsHeaders });
+      }
+    }
+
+    // 3F. Public stats: GET /api/stats
     if (url.pathname === "/api/stats" && request.method === "GET") {
       try {
         const BASE_VIEWS = 500; // pre-tracking baseline

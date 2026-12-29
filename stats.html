@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visitor Stats · Catholic Student Games</title>
+  <link rel="stylesheet" href="nav.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #0f172a, #1e3a8a, #4a5d4e, #4c1d95, #065f46, #7c2d12, #1e1b4b);
+      background-size: 400% 400%;
+      animation: drift 72s ease infinite;
+      color: #f8fafc;
+      padding: 64px 20px 60px;
+    }
+    @keyframes drift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 1.9rem; color: #fde047; text-align: center; margin-bottom: 6px; }
+    .sub { text-align: center; color: #cbd5e1; font-size: .92rem; margin-bottom: 28px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .card {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(253,224,71,.28);
+      border-radius: 14px; padding: 18px; text-align: center; backdrop-filter: blur(6px);
+    }
+    .card .num { font-size: 2rem; font-weight: 700; color: #fde047; }
+    .card .lbl { font-size: .8rem; color: #cbd5e1; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
+    section { background: rgba(255,255,255,.06); border: 1px solid rgba(253,224,71,.2); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; backdrop-filter: blur(6px); }
+    h2 { font-size: 1.05rem; color: #fde047; margin-bottom: 12px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+    th { color: #cbd5e1; font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; margin-right: 6px; }
+    .empty { color: #94a3b8; font-size: .88rem; }
+    .err { color: #fca5a5; font-size: .88rem; }
+    .path { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; color: #e2e8f0; word-break: break-all; }
+    footer { text-align: center; color: #94a3b8; font-size: .8rem; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Visitor Stats</h1>
+    <p class="sub">How many people are viewing the Catholic Student Games site</p>
+
+    <div class="cards">
+      <div class="card"><div class="num" id="totalViews">—</div><div class="lbl">Total views</div></div>
+      <div class="card"><div class="num" id="uniqueVisitors">—</div><div class="lbl">Unique visitors</div></div>
+      <div class="card"><div class="num"><span class="dot"></span><span id="onlineNow">—</span></div><div class="lbl">Online now</div></div>
+    </div>
+
+    <section>
+      <h2>Where visitors are coming from</h2>
+      <table>
+        <thead><tr><th>Host</th><th class="num">Views</th><th class="num">Visitors</th></tr></thead>
+        <tbody id="hostsBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Top pages</h2>
+      <table>
+        <thead><tr><th>Page</th><th class="num">Views</th><th class="num">Visitors</th></tr></thead>
+        <tbody id="pagesBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Last 14 days</h2>
+      <table>
+        <thead><tr><th>Day</th><th class="num">Views</th><th class="num">Visitors</th></tr></thead>
+        <tbody id="daysBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Online right now</h2>
+      <table>
+        <thead><tr><th>Page</th><th class="num">People</th></tr></thead>
+        <tbody id="liveBody"><tr><td colspan="2" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </section>
+
+    <footer>Updates when you reload the page.</footer>
+  </div>
+
+  <script>
+    (function () {
+      var API = "https://catholic-game-students.njoy-9a7.workers.dev";
+      function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function rows(body, items, map) {
+        if (!items || !items.length) {
+          body.innerHTML = '<tr><td colspan="3" class="empty">No data yet.</td></tr>';
+          return;
+        }
+        body.innerHTML = items.map(map).join("");
+      }
+
+      fetch(API + "/api/stats-detail", { mode: "cors" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.error) throw new Error(d.error);
+          document.getElementById("totalViews").textContent = fmt(d.totalViews);
+          document.getElementById("uniqueVisitors").textContent = fmt(d.uniqueVisitors);
+          document.getElementById("onlineNow").textContent = fmt(d.onlineNow);
+
+          rows(document.getElementById("hostsBody"), d.hosts, function (h) {
+            return "<tr><td class='path'>" + esc(h.host || "(unknown)") + "</td><td class='num'>" +
+              fmt(h.views) + "</td><td class='num'>" + fmt(h.visitors) + "</td></tr>";
+          });
+          rows(document.getElementById("pagesBody"), d.pages, function (p) {
+            return "<tr><td class='path'>" + esc(p.path) + "</td><td class='num'>" +
+              fmt(p.views) + "</td><td class='num'>" + fmt(p.visitors) + "</td></tr>";
+          });
+          rows(document.getElementById("daysBody"), d.days, function (x) {
+            return "<tr><td>" + esc(x.day) + "</td><td class='num'>" + fmt(x.views) +
+              "</td><td class='num'>" + fmt(x.visitors) + "</td></tr>";
+          });
+
+          var live = document.getElementById("liveBody");
+          if (!d.live || !d.live.length) {
+            live.innerHTML = '<tr><td colspan="2" class="empty">Nobody online right now.</td></tr>';
+          } else {
+            live.innerHTML = d.live.map(function (l) {
+              return "<tr><td class='path'>" + esc(l.path) + "</td><td class='num'>" + fmt(l.people) + "</td></tr>";
+            }).join("");
+          }
+        })
+        .catch(function (e) {
+          document.getElementById("totalViews").textContent = "—";
+          document.getElementById("uniqueVisitors").textContent = "—";
+          document.getElementById("onlineNow").textContent = "—";
+          document.getElementById("hostsBody").innerHTML =
+            '<tr><td colspan="3" class="err">Could not load stats: ' + esc(e.message) + "</td></tr>";
+        });
+    })();
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
