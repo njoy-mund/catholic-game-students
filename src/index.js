@@ -119,7 +119,6 @@ export default {
       try {
         const body = await request.json().catch(() => ({}));
         const ua = request.headers.get("user-agent") || "";
-        const dbg = { hasVisitor: !!(body && body.visitorId), ua: ua.slice(0, 40), db: !!env.DB, bodyKeys: body ? Object.keys(body) : [] };
         const bot = /bot|crawl|spider|slurp|facebookexternalhit|headless/i.test(ua);
         if (!bot && body && body.visitorId) {
           const visitorId = String(body.visitorId).slice(0, 64);
@@ -131,9 +130,9 @@ export default {
             "INSERT INTO page_views (visitor_id, path, host, referrer, screen) VALUES (?, ?, ?, ?, ?)"
           ).bind(visitorId, pagePath, host, referrer, screen).run();
         }
-        return Response.json({ debug: dbg }, { status: 200, headers: corsHeaders });
+        return new Response(null, { status: 204, headers: corsHeaders });
       } catch (err) {
-        return Response.json({ debugError: String(err && err.message || err) }, { status: 200, headers: corsHeaders });
+        return new Response(null, { status: 204, headers: corsHeaders });
       }
     }
 
