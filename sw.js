@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catholic-games-auto-v14-quiz-scratch';
+const CACHE_NAME = 'catholic-games-auto-v15-visitor-stats';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

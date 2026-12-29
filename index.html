@@ -1262,10 +1262,17 @@
     View Recommended Study Guides &#8594;
   </a>
 </section>
-    <div style="text-align: center; margin-top: 24px;">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
      <button id="musicToggle" style="background: rgba(255, 255, 255, 0.12); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.45); padding: 8px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
         🔇 Music: Muted
       </button>
+     <div id="visitorStats" style="display: inline-flex; align-items: center; gap: 14px; background: rgba(255, 255, 255, 0.08); color: #f8fafc; border: 1px solid rgba(253, 224, 71, 0.28); padding: 8px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em;">
+        <span title="Total page views">👁 <b id="viewCount">—</b> views</span>
+        <span title="Visitors online now" style="display: inline-flex; align-items: center; gap: 6px;">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; display: inline-block;"></span>
+          <b id="onlineCount">—</b> online
+        </span>
+     </div>
     </div>
     <footer>
       Select any card above to start playing

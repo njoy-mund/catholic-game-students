@@ -70,9 +70,19 @@ function injectBackToHubButton() {
   document.body.appendChild(backBtn);
 }
 
+function loadTracker() {
+  if (document.querySelector('script[data-csg-track]')) return;
+  const s = document.createElement("script");
+  s.src = (window.location.pathname.includes("/special-game-1/") ? "../" : "") + "track.js";
+  s.defer = true;
+  s.dataset.csgTrack = "1";
+  document.head.appendChild(s);
+}
+
 function initSharedNav() {
   renderSectionHub();
   injectBackToHubButton();
+  loadTracker();
 }
 
 if (document.readyState === "loading") {
