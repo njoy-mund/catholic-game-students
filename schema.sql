@@ -21,3 +21,10 @@ CREATE TABLE IF NOT EXISTS presence (
   host TEXT,
   last_seen TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Durable per-IP rate limiting (Workers isolates are recycled, so keep counters in D1)
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  hits INTEGER NOT NULL DEFAULT 0
+);

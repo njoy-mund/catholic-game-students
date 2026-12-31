@@ -6,6 +6,8 @@ compatibility_date = "2025-05-01"
 [assets]
 directory = "."
 binding = "ASSETS"
+# Every request goes through the Worker so security headers are applied to HTML too.
+run_worker_first = true
 
 # 1. D1 Database (for custom vocabularies & student progress)
 [[d1_databases]]

@@ -41,7 +41,26 @@ export default {
     const now = Date.now();
     if (!globalThis.__rl) globalThis.__rl = new Map();
     const RL = globalThis.__rl;
-    function rateLimit(key, limit, windowMs) {
+    // D1-backed limiter: survives Worker isolate recycling (memory alone did not).
+    async function rateLimit(key, limit, windowMs) {
+      try {
+        const row = await env.DB.prepare("SELECT window_start, hits FROM rate_limits WHERE key = ?").bind(key).first();
+        const fresh = !row || (now - row.window_start) > windowMs;
+        if (fresh) {
+          await env.DB.prepare(
+            "INSERT INTO rate_limits (key, window_start, hits) VALUES (?, ?, 1) " +
+            "ON CONFLICT(key) DO UPDATE SET window_start = excluded.window_start, hits = 1"
+          ).bind(key, now).run();
+          return false;
+        }
+        if (row.hits >= limit) return true;
+        await env.DB.prepare("UPDATE rate_limits SET hits = hits + 1 WHERE key = ?").bind(key).run();
+        return false;
+      } catch (e) {
+        return false; // never break the site because the limiter failed
+      }
+    }
+    function rateLimitMemory(key, limit, windowMs) {
       const bucket = RL.get(key) || [];
       const cutoff = now - windowMs;
       const recent = bucket.filter((ts) => ts > cutoff);
@@ -78,7 +97,7 @@ export default {
 
     // 2. AI Assistant route: POST /api/ask-ai
     if (url.pathname === "/api/ask-ai" && request.method === "POST") {
-      if (rateLimit("ai:" + ip, 20, 60_000)) return tooMany();
+      if (await rateLimit("ai:" + ip, 20, 60_000)) return tooMany();
       try {
         const body = await request.json().catch(() => ({}));
         const question = typeof body.question === "string" ? body.question.trim() : "";
@@ -108,7 +127,7 @@ export default {
 
     // 3A. Save Teacher Custom Vocabulary: POST /api/vocab
     if (url.pathname === "/api/vocab" && request.method === "POST") {
-      if (rateLimit("vocab-post:" + ip, 10, 60_000)) return tooMany();
+      if (await rateLimit("vocab-post:" + ip, 10, 60_000)) return tooMany();
       try {
         const body = await request.json().catch(() => ({}));
         const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
@@ -141,7 +160,7 @@ export default {
 
     // 3B. Load Vocabulary by Code: GET /api/vocab/VOCAB-XXXX
     if (url.pathname.startsWith("/api/vocab/") && request.method === "GET") {
-      if (rateLimit("vocab-get:" + ip, 60, 60_000)) return tooMany();
+      if (await rateLimit("vocab-get:" + ip, 60, 60_000)) return tooMany();
       try {
         const code = decodeURIComponent(url.pathname.replace("/api/vocab/", "")).trim().toUpperCase();
         const row = await env.DB.prepare(
@@ -170,7 +189,7 @@ export default {
 
     // 3C. Visitor tracking: POST /api/track
     if (url.pathname === "/api/track" && request.method === "POST") {
-      if (rateLimit("track:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
+      if (await rateLimit("track:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
       try {
         const body = await request.json().catch(() => ({}));
         const ua = request.headers.get("user-agent") || "";
@@ -193,7 +212,7 @@ export default {
 
     // 3D. Presence heartbeat: POST /api/presence
     if (url.pathname === "/api/presence" && request.method === "POST") {
-      if (rateLimit("presence:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
+      if (await rateLimit("presence:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
       try {
         const body = await request.json().catch(() => ({}));
         if (body && body.visitorId) {
@@ -213,7 +232,7 @@ export default {
 
     // 3E. Detailed stats: GET /api/stats-detail
     if (url.pathname === "/api/stats-detail" && request.method === "GET") {
-      if (rateLimit("stats:" + ip, 60, 60_000)) return tooMany();
+      if (await rateLimit("stats:" + ip, 60, 60_000)) return tooMany();
       try {
         const BASE_VIEWS = 500;
         const totals = await env.DB.prepare(
