@@ -619,6 +619,11 @@
       margin-right: 9px;
       vertical-align: super;
     }
+    .verse-item.speaking {
+      background: rgba(245, 158, 11, 0.24);
+      border-left-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.3);
+    }
 
     .verse-copy-btn {
       display: none;
@@ -1179,6 +1184,202 @@
       el.classList.toggle('selected');
     }
 
+    /* ================= Text-to-Speech chapter narration ================= */
+    let isSpeaking = false;
+    let speechIndex = 0;
+    let speechVoices = [];
+    let selectedVoiceIndex = 0;
+    let speechRate = 1.0;
+    let speechToken = 0;          // invalidates callbacks from a stopped/cancelled utterance
+    let speechPaused = false;
+
+    function ttsSupported() {
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    }
+
+    // Quality ranking: browser "Natural"/neural voices sound far smoother than the old
+    // SAPI/robotic ones, so they are listed first and pre-selected.
+    const TTS_VOICE_ORDER = [
+      'aria', 'jenny', 'guy', 'davis', 'ava', 'andrew', 'emma', 'brian', 'christopher',
+      'sonia', 'ryan', 'libby', 'roger', 'steffan', 'samantha', 'alex', 'karen', 'daniel',
+      'moira', 'tessa', 'fiona'
+    ];
+    const TTS_ROBOTIC = /david|mark|zira|hazel|george|susan|heera|ravi|sean|kate|serena|allison|kathy|albert|nicky|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred/;
+
+    function voiceScore(v) {
+      const n = (v.name || '').toLowerCase();
+      let score = 0;
+      if (n.includes('natural') || n.includes('neural') || n.includes('online')) score += 100;
+      if (n.includes('premium') || n.includes('enhanced') || n.includes('siri')) score += 40;
+      const rank = TTS_VOICE_ORDER.findIndex(k => n.includes(k));
+      if (rank >= 0) score += 30 - rank;
+      if (TTS_ROBOTIC.test(n)) score -= 60;
+      if (!v.localService) score += 10;
+      return score;
+    }
+
+    function populateSpeechVoices() {
+      if (!ttsSupported()) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const english = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const pool = (english.length ? english : voices).slice();
+      pool.sort((a, b) => voiceScore(b) - voiceScore(a));
+      speechVoices = pool.slice(0, 8);
+      const selectEl = document.getElementById('tts-voice-select');
+      if (!selectEl) return;
+
+      // Keep the user's choice if it still exists; otherwise start on the best voice.
+      const prevName = speechVoices[selectedVoiceIndex] ? speechVoices[selectedVoiceIndex].name : null;
+      const keep = prevName ? speechVoices.findIndex(v => v.name === prevName) : -1;
+      if (keep >= 0) selectedVoiceIndex = keep;
+      else selectedVoiceIndex = 0;
+
+      let html = '';
+      speechVoices.forEach((v, i) => {
+        const label = `${v.name}${v.lang ? ' (' + v.lang + ')' : ''}${TTS_ROBOTIC.test((v.name || '').toLowerCase()) ? ' — basic' : ''}`;
+        html += `<option value="${i}" ${i === selectedVoiceIndex ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      });
+      if (!html) html = '<option value="0">Default System Voice</option>';
+      selectEl.innerHTML = html;
+    }
+
+    if (ttsSupported()) {
+      window.speechSynthesis.onvoiceschanged = populateSpeechVoices;
+      // Chrome loads voices asynchronously: retry a few times, then stop.
+      let voiceTries = 0;
+      const voiceTimer = setInterval(() => {
+        voiceTries++;
+        if (speechVoices.length || voiceTries > 10) clearInterval(voiceTimer);
+        populateSpeechVoices();
+      }, 250);
+    }
+
+    function changeTtsVoice(idx) {
+      selectedVoiceIndex = Number(idx) || 0;
+      if (isSpeaking) {
+        const resumeAt = speechIndex;
+        stopTts();
+        startTtsFrom(resumeAt);
+      }
+    }
+
+    function changeTtsSpeed(rate) {
+      speechRate = Number(rate) || 1.0;
+      if (isSpeaking) {
+        const resumeAt = speechIndex;
+        stopTts();
+        startTtsFrom(resumeAt);
+      }
+    }
+
+    function toggleTtsPlay() {
+      if (!ttsSupported()) {
+        alert('Speech synthesis is not supported in this browser.');
+        return;
+      }
+      if (isSpeaking) {
+        if (speechPaused) {
+          window.speechSynthesis.resume();
+          speechPaused = false;
+        } else {
+          window.speechSynthesis.pause();
+          speechPaused = true;
+        }
+        updateTtsButtonState();
+      } else {
+        startTtsFrom(0);
+      }
+    }
+
+    function stopTts() {
+      speechToken++;
+      isSpeaking = false;
+      speechPaused = false;
+      if (ttsSupported()) window.speechSynthesis.cancel();
+      document.querySelectorAll('.verse-item.speaking').forEach(el => el.classList.remove('speaking'));
+      updateTtsButtonState();
+    }
+
+    function highlightSpeakingVerse(vIndex) {
+      document.querySelectorAll('.verse-item.speaking').forEach(el => el.classList.remove('speaking'));
+      if (vIndex == null) return;
+      const el = document.getElementById(`verse-${vIndex + 1}`);
+      if (el) {
+        el.classList.add('speaking');
+        if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function startTtsFrom(vIndex) {
+      if (!ttsSupported()) return;
+      const book = bibleData[activeBookIndex];
+      if (!book) return;
+      const chapter = book.chapters[activeChapterIndex];
+      if (!chapter || !chapter.length) { stopTts(); return; }
+
+      window.speechSynthesis.cancel();
+      speechToken++;
+      const myToken = speechToken;
+
+      speechIndex = Math.max(0, Math.min(vIndex || 0, chapter.length - 1));
+      isSpeaking = true;
+      speechPaused = false;
+      updateTtsButtonState();
+      highlightSpeakingVerse(speechIndex);
+
+      // Heading is spoken first only when starting the chapter from the beginning;
+      // jumping to a tapped verse speaks just the verses from there on.
+      const parts = [];
+      if (speechIndex === 0) parts.push(`${book.name}, chapter ${activeChapterIndex + 1}.`);
+      for (let i = speechIndex; i < chapter.length; i++) parts.push(chapter[i]);
+      const textToRead = parts.join(' ');
+
+      const utter = new SpeechSynthesisUtterance(textToRead);
+      utter.rate = speechRate;
+      if (speechVoices[selectedVoiceIndex]) utter.voice = speechVoices[selectedVoiceIndex];
+
+      utter.onend = () => {
+        if (myToken !== speechToken || !isSpeaking) return;
+        isSpeaking = false;
+        speechPaused = false;
+        highlightSpeakingVerse(null);
+        updateTtsButtonState();
+      };
+
+      utter.onerror = (ev) => {
+        if (myToken !== speechToken) return;
+        if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+        stopTts();
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateTtsButtonState() {
+      const btn = document.getElementById('tts-play-btn');
+      if (!btn) return;
+      if (isSpeaking) {
+        btn.textContent = speechPaused ? '▶ Resume' : '⏸ Pause';
+        btn.style.background = 'linear-gradient(135deg, #ef4444, #b91c1c)';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.textContent = '🔊 Listen';
+        btn.style.background = '';
+        btn.style.color = '';
+      }
+    }
+
+    // Tapping a verse while narration is active jumps the audio to that verse.
+    const originalToggleVerseHighlight = toggleVerseHighlight;
+    toggleVerseHighlight = function (el) {
+      originalToggleVerseHighlight(el);
+      if (isSpeaking) {
+        const match = el && el.id && el.id.match(/verse-(\d+)/);
+        if (match) startTtsFrom(Number(match[1]) - 1);
+      }
+    };
+    /* ================= end Text-to-Speech chapter narration ================= */
+
     function copyVerse(event, bookName, chNum, vNum, btn) {
       event.stopPropagation();
       const text = btn.dataset.verse || '';
@@ -1196,6 +1397,9 @@
       activeBookIndex = bookIndex;
       activeChapterIndex = chapterIndex;
       saveLastRead(bookIndex, chapterIndex);
+
+      // The reader re-renders on chapter change; narration (if any) must not carry over.
+      if (typeof stopTts === 'function') stopTts();
 
       const book = bibleData[bookIndex];
       const chapter = book.chapters[chapterIndex];
@@ -1235,6 +1439,18 @@
               </select>
             </div>
             <div class="toolbar-group">
+              <button type="button" id="tts-play-btn" class="icon-tool-btn" onclick="toggleTtsPlay()" title="Listen to this chapter">🔊 Listen</button>
+              <select id="tts-voice-select" class="toolbar-select" style="max-width:150px;" onchange="changeTtsVoice(this.value)" aria-label="Select reading voice">
+                <option value="0">Default Voice</option>
+              </select>
+              <select id="tts-speed-select" class="toolbar-select" style="max-width:95px;" onchange="changeTtsSpeed(this.value)" aria-label="Select reading speed">
+                <option value="0.85">0.85x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
               <button type="button" class="icon-tool-btn" onclick="adjustFont(-0.08)" title="Decrease text size" aria-label="Decrease text size">A-</button>
               <button type="button" class="icon-tool-btn" onclick="adjustFont(0.08)" title="Increase text size" aria-label="Increase text size">A+</button>
               <button type="button" class="icon-tool-btn" onclick="goPrevChapter()" ${prevDisabled} aria-label="Previous chapter">‹ Prev</button>
@@ -1257,6 +1473,7 @@
         </section>
       `;
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      populateSpeechVoices();
     }
 
     // Desktop keyboard navigation between chapters
