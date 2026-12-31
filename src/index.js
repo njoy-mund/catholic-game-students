@@ -19,11 +19,51 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Only the two places this site is published from may call the API.
+    const ALLOWED_ORIGINS = [
+      "https://catholic-game-students.njoy-9a7.workers.dev",
+      "https://njoy-mund.github.io",
+      "http://localhost:8787",
+      "http://127.0.0.1:8787"
+    ];
+    const origin = request.headers.get("origin") || "";
+    const originAllowed = ALLOWED_ORIGINS.includes(origin);
     const corsHeaders = {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": originAllowed ? origin : ALLOWED_ORIGINS[0],
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin"
     };
+
+    // ---- basic abuse protection: per-IP rate limits -------------------
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const now = Date.now();
+    if (!globalThis.__rl) globalThis.__rl = new Map();
+    const RL = globalThis.__rl;
+    function rateLimit(key, limit, windowMs) {
+      const bucket = RL.get(key) || [];
+      const cutoff = now - windowMs;
+      const recent = bucket.filter((ts) => ts > cutoff);
+      recent.push(now);
+      RL.set(key, recent);
+      if (RL.size > 5000) {
+        for (const k of RL.keys()) { if (k !== key) { RL.delete(k); break; } }
+      }
+      return recent.length > limit;
+    }
+    function tooMany() {
+      return Response.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { ...corsHeaders, "Retry-After": "60" } }
+      );
+    }
+
+    // ---- reject cross-origin API calls from unknown sites -------------
+    const isApi = url.pathname.startsWith("/api/");
+    if (isApi && origin && !originAllowed) {
+      return Response.json({ error: "Origin not allowed." }, { status: 403, headers: corsHeaders });
+    }
 
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
@@ -38,8 +78,16 @@ export default {
 
     // 2. AI Assistant route: POST /api/ask-ai
     if (url.pathname === "/api/ask-ai" && request.method === "POST") {
+      if (rateLimit("ai:" + ip, 20, 60_000)) return tooMany();
       try {
-        const { question } = await request.json();
+        const body = await request.json().catch(() => ({}));
+        const question = typeof body.question === "string" ? body.question.trim() : "";
+        if (!question || question.length > 2000) {
+          return Response.json(
+            { response: "Please ask a question under 2000 characters." },
+            { status: 400, headers: corsHeaders }
+          );
+        }
         const reply = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
           messages: [
             {
@@ -52,17 +100,22 @@ export default {
         return Response.json(reply, { headers: corsHeaders });
       } catch (err) {
         return Response.json(
-          { response: "AI Error: " + err.message },
-          { status: 500, headers: corsHeaders }
+          { response: "The study assistant is unavailable right now. Please try again shortly." },
+          { status: 503, headers: corsHeaders }
         );
       }
     }
 
     // 3A. Save Teacher Custom Vocabulary: POST /api/vocab
     if (url.pathname === "/api/vocab" && request.method === "POST") {
+      if (rateLimit("vocab-post:" + ip, 10, 60_000)) return tooMany();
       try {
-        const { title, words } = await request.json();
-        if (!title || !Array.isArray(words) || words.length === 0) {
+        const body = await request.json().catch(() => ({}));
+        const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
+        const words = Array.isArray(body.words)
+          ? body.words.slice(0, 200).map((w) => String(w).slice(0, 200))
+          : [];
+        if (!title || words.length === 0) {
           return Response.json({ error: "Title and at least one word are required." }, { status: 400, headers: corsHeaders });
         }
 
@@ -80,14 +133,15 @@ export default {
           .bind(code, title.trim(), JSON.stringify(words))
           .run();
 
-        return Response.json({ success: true, code, title: title.trim() }, { headers: corsHeaders });
+        return Response.json({ success: true, code, title }, { headers: corsHeaders });
       } catch (err) {
-        return Response.json({ error: err.message }, { status: 500, headers: corsHeaders });
+        return Response.json({ error: "Could not save the vocabulary list." }, { status: 500, headers: corsHeaders });
       }
     }
 
     // 3B. Load Vocabulary by Code: GET /api/vocab/VOCAB-XXXX
     if (url.pathname.startsWith("/api/vocab/") && request.method === "GET") {
+      if (rateLimit("vocab-get:" + ip, 60, 60_000)) return tooMany();
       try {
         const code = decodeURIComponent(url.pathname.replace("/api/vocab/", "")).trim().toUpperCase();
         const row = await env.DB.prepare(
@@ -110,12 +164,13 @@ export default {
           { headers: corsHeaders }
         );
       } catch (err) {
-        return Response.json({ error: err.message }, { status: 500, headers: corsHeaders });
+        return Response.json({ error: "Could not load the vocabulary list." }, { status: 500, headers: corsHeaders });
       }
     }
 
     // 3C. Visitor tracking: POST /api/track
     if (url.pathname === "/api/track" && request.method === "POST") {
+      if (rateLimit("track:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
       try {
         const body = await request.json().catch(() => ({}));
         const ua = request.headers.get("user-agent") || "";
@@ -138,6 +193,7 @@ export default {
 
     // 3D. Presence heartbeat: POST /api/presence
     if (url.pathname === "/api/presence" && request.method === "POST") {
+      if (rateLimit("presence:" + ip, 120, 60_000)) return new Response(null, { status: 204, headers: corsHeaders });
       try {
         const body = await request.json().catch(() => ({}));
         if (body && body.visitorId) {
@@ -157,6 +213,7 @@ export default {
 
     // 3E. Detailed stats: GET /api/stats-detail
     if (url.pathname === "/api/stats-detail" && request.method === "GET") {
+      if (rateLimit("stats:" + ip, 60, 60_000)) return tooMany();
       try {
         const BASE_VIEWS = 500;
         const totals = await env.DB.prepare(
@@ -190,7 +247,7 @@ export default {
           { headers: { ...corsHeaders, "Cache-Control": "no-store" } }
         );
       } catch (err) {
-        return Response.json({ error: String(err && err.message || err) }, { status: 500, headers: corsHeaders });
+        return Response.json({ error: "Stats unavailable." }, { status: 500, headers: corsHeaders });
       }
     }
 
@@ -219,7 +276,36 @@ export default {
       }
     }
 
-    // 4. Serve your existing static games and pages
-    return env.ASSETS.fetch(request);
+    // 4. Serve your existing static games and pages, with security headers
+    const assetResponse = await env.ASSETS.fetch(request);
+    const headers = new Headers(assetResponse.headers);
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("X-Frame-Options", "SAMEORIGIN");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    // The games use inline <script>/<style> and eval-free JS, so 'unsafe-inline' is
+    // required for the pages to keep working; scripts are still limited to self + R2 + GA.
+    headers.set(
+      "Content-Security-Policy",
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: https://api.qrserver.com https://*.r2.dev https://*.workers.dev",
+        "media-src 'self' https://pub-940e465cda6146d5a358441d551b89f8.r2.dev",
+        "connect-src 'self' https://catholic-game-students.njoy-9a7.workers.dev https://*.r2.dev https://www.google-analytics.com https://cloudflareinsights.com",
+        "font-src 'self' data:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'self'"
+      ].join("; ")
+    );
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers
+    });
   }
 };
