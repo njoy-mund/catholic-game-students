@@ -108,7 +108,14 @@
         body.innerHTML = items.map(map).join("");
       }
 
-      fetch(API + "/api/stats-detail", { mode: "cors" })
+      // The key is read from the URL (?key=...) and never stored on the page.
+      var key = new URLSearchParams(location.search).get("key") || "";
+      if (!key) {
+        document.querySelector(".wrap").insertAdjacentHTML("afterbegin",
+          '<p class="err" style="text-align:center;margin-bottom:18px;">Add <code>?key=YOUR_KEY</code> to the address to view the dashboard.</p>');
+        return;
+      }
+      fetch(API + "/api/stats-detail?key=" + encodeURIComponent(key), { mode: "cors" })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d.error) throw new Error(d.error);

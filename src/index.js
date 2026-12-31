@@ -232,6 +232,11 @@ export default {
 
     // 3E. Detailed stats: GET /api/stats-detail
     if (url.pathname === "/api/stats-detail" && request.method === "GET") {
+      // Admin-only: requires ?key=<STATS_KEY> or the X-Stats-Key header.
+      const provided = url.searchParams.get("key") || request.headers.get("x-stats-key") || "";
+      if (!env.STATS_KEY || provided !== env.STATS_KEY) {
+        return Response.json({ error: "Not authorized." }, { status: 401, headers: corsHeaders });
+      }
       if (await rateLimit("stats:" + ip, 60, 60_000)) return tooMany();
       try {
         const BASE_VIEWS = 500;
