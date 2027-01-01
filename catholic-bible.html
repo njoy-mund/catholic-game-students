@@ -1088,6 +1088,7 @@
     }
 
     function renderBookList() {
+      const cameFrom = currentView;
       currentView = 'books';
       const { groupObj } = getActiveTestFn();
 
@@ -1127,9 +1128,27 @@
       controlsHtml += `</div><div class="books-grid" id="books-grid"></div>`;
       document.getElementById('content').innerHTML = controlsHtml;
       renderBookCardsOnly();
+      // Filter/search clicks re-render this same list — do not yank the scroll.
+      if (cameFrom !== 'books') scrollToContent();
+    }
+
+    // Scroll the freshly rendered #content into view, just below the sticky
+    // reader toolbar (which would otherwise cover the first rows).
+    // The old code did window.scrollTo({ top: 0 }) — the top of the whole page,
+    // back to the header, which is why every click looked like it "jumped to
+    // the heading". Measure the element instead of assuming 0.
+    function scrollToContent() {
+      const content = document.getElementById('content');
+      if (!content) return;
+      const toolbar = content.querySelector('.reader-toolbar');
+      const offset = toolbar ? toolbar.getBoundingClientRect().height + 24 : 16;
+      const target = Math.max(0, content.getBoundingClientRect().top + window.pageYOffset - offset);
+      window.scrollTo(0, target);
+      requestAnimationFrame(() => window.scrollTo(0, target));
     }
 
     function renderChapterList(bookIndex) {
+      const cameFrom = currentView;
       currentView = 'chapters';
       activeBookIndex = bookIndex;
       const book = bibleData[bookIndex];
@@ -1151,7 +1170,9 @@
           <div class="chapter-grid">${chHtml}</div>
         </section>
       `;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Coming from the book list: jump to the chapter numbers. Coming from the
+      // reader ("Chapters" button): stay where the reader was.
+      if (cameFrom !== 'chapters') scrollToContent();
     }
 
     function hasPrevTarget(bookIndex, chapterIndex) {
@@ -1393,6 +1414,7 @@
     }
 
     function renderVerses(bookIndex, chapterIndex) {
+      const cameFrom = currentView;
       currentView = 'verses';
       activeBookIndex = bookIndex;
       activeChapterIndex = chapterIndex;
@@ -1472,7 +1494,9 @@
           </article>
         </section>
       `;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // The reader is re-rendered for Prev/Next and for chapter changes too; only
+      // bring it into view when we arrived here from another view.
+      if (cameFrom !== 'verses') scrollToContent();
       populateSpeechVoices();
     }
 
