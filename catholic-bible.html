@@ -1185,11 +1185,6 @@
     }
 
     /* ================= Text-to-Speech chapter narration ================= */
-    let ttsEngine = 'server';       // 'server' (Aura via Worker) | 'system' (browser voices)
-    let ttsSpeaker = 'angus';
-    let ttsAudio = null;            // HTMLAudioElement for server narration
-    let ttsServerLoading = false;
-    let pendingSeekVerse = null;    // verse the user tapped before the audio was ready
     let isSpeaking = false;
     let speechIndex = 0;
     let speechVoices = [];
@@ -1225,7 +1220,6 @@
 
     function populateSpeechVoices() {
       if (!ttsSupported()) return;
-      if (ttsEngine === 'server') return;   // speaker list owns the dropdown then
       const voices = window.speechSynthesis.getVoices() || [];
       const english = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
       const pool = (english.length ? english : voices).slice();
@@ -1260,12 +1254,8 @@
       }, 250);
     }
 
-    function changeTtsVoice(value) {
-      if (ttsEngine === 'server') {
-        setTtsSpeaker(String(value));
-        return;
-      }
-      selectedVoiceIndex = Number(value) || 0;
+    function changeTtsVoice(idx) {
+      selectedVoiceIndex = Number(idx) || 0;
       if (isSpeaking) {
         const resumeAt = speechIndex;
         stopTts();
@@ -1275,10 +1265,6 @@
 
     function changeTtsSpeed(rate) {
       speechRate = Number(rate) || 1.0;
-      if (ttsEngine === 'server') {
-        if (ttsAudio) ttsAudio.playbackRate = speechRate;
-        return;
-      }
       if (isSpeaking) {
         const resumeAt = speechIndex;
         stopTts();
@@ -1287,32 +1273,28 @@
     }
 
     function toggleTtsPlay() {
-      if (isSpeaking) {
-        if (ttsEngine === 'server' && ttsAudio) {
-          if (speechPaused) { ttsAudio.play().catch(() => {}); speechPaused = false; }
-          else { ttsAudio.pause(); speechPaused = true; }
-        } else if (ttsSupported()) {
-          if (speechPaused) { window.speechSynthesis.resume(); speechPaused = false; }
-          else { window.speechSynthesis.pause(); speechPaused = true; }
-        }
-        updateTtsButtonState();
+      if (!ttsSupported()) {
+        alert('Speech synthesis is not supported in this browser.');
         return;
       }
-      if (ttsServerLoading) return;
-      if (ttsEngine === 'server') startServerTts();
-      else if (ttsSupported()) startSystemTts(0);
-      else alert('Speech is not supported in this browser.');
+      if (isSpeaking) {
+        if (speechPaused) {
+          window.speechSynthesis.resume();
+          speechPaused = false;
+        } else {
+          window.speechSynthesis.pause();
+          speechPaused = true;
+        }
+        updateTtsButtonState();
+      } else {
+        startTtsFrom(0);
+      }
     }
 
     function stopTts() {
       speechToken++;
       isSpeaking = false;
       speechPaused = false;
-      ttsServerLoading = false;
-      if (ttsAudio) {
-        try { ttsAudio.pause(); } catch (e) {}
-        ttsAudio = null;
-      }
       if (ttsSupported()) window.speechSynthesis.cancel();
       document.querySelectorAll('.verse-item.speaking').forEach(el => el.classList.remove('speaking'));
       updateTtsButtonState();
@@ -1328,150 +1310,7 @@
       }
     }
 
-    /* ---- Server narration (Cloudflare Workers AI / Deepgram Aura-1) ----
-       The Worker generates the chapter once and caches it, so this is a plain
-       audio element that can be paused, seeked and replayed like any MP3. */
-    const TTS_API_URL = window.location.hostname.includes('workers.dev')
-      ? '/api/tts'
-      : 'https://catholic-game-students.njoy-9a7.workers.dev/api/tts';
-    const TTS_SPEAKERS = [
-      { id: 'angus', label: 'Angus — warm male' },
-      { id: 'asteria', label: 'Asteria — calm female' },
-      { id: 'athena', label: 'Athena — clear female' },
-      { id: 'orpheus', label: 'Orpheus — deep male' },
-      { id: 'luna', label: 'Luna — soft female' },
-      { id: 'orion', label: 'Orion — bright male' }
-    ];
-    function setTtsEngine(mode) {
-      ttsEngine = mode === 'system' ? 'system' : 'server';
-      stopTts();
-      syncTtsControls();
-    }
-
-    function setTtsSpeaker(id) {
-      ttsSpeaker = TTS_SPEAKERS.some(sp => sp.id === id) ? id : 'angus';
-      if (ttsEngine === 'server' && isSpeaking) {
-        stopTts();
-        startServerTts();
-      }
-    }
-
-    function syncTtsControls() {
-      const voiceSel = document.getElementById('tts-voice-select');
-      const engineSel = document.getElementById('tts-engine-select');
-      const speedSel = document.getElementById('tts-speed-select');
-      if (engineSel) engineSel.value = ttsEngine;
-      if (voiceSel) voiceSel.style.display = '';
-      if (speedSel) speedSel.style.display = '';
-      if (ttsEngine === 'server') populateSpeakerSelect();
-      else populateSpeechVoices();
-      updateTtsButtonState();
-    }
-
-    function populateSpeakerSelect() {
-      const sel = document.getElementById('tts-voice-select');
-      if (!sel) return;
-      sel.innerHTML = TTS_SPEAKERS
-        .map(sp => `<option value="${sp.id}" ${sp.id === ttsSpeaker ? 'selected' : ''}>${escapeHtml(sp.label)}</option>`)
-        .join('');
-    }
-
-    function startServerTts() {
-      const book = bibleData[activeBookIndex];
-      if (!book) return;
-      const chapter = book.chapters[activeChapterIndex];
-      if (!chapter || !chapter.length) { stopTts(); return; }
-
-      stopTts();
-      speechToken++;
-      const myToken = speechToken;
-
-      // The cached audio is the whole chapter; the heading is spoken at the start.
-      const text = `${book.name}, chapter ${activeChapterIndex + 1}. ` + chapter.join(' ');
-      const cacheKey = `ch-${activeBookIndex}-${activeChapterIndex}-${ttsSpeaker}`;
-
-      isSpeaking = true;
-      speechPaused = false;
-      ttsServerLoading = true;
-      updateTtsButtonState();
-      highlightSpeakingVerse(0);
-
-      fetch(TTS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, speaker: ttsSpeaker, cacheKey })
-      })
-        .then(res => {
-          if (!res.ok) throw new Error('tts ' + res.status);
-          return res.blob();
-        })
-        .then(blob => {
-          if (myToken !== speechToken || !isSpeaking) return;
-          ttsServerLoading = false;
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          ttsAudio = audio;
-          audio.playbackRate = speechRate;
-          // The URL is revoked when narration ends; without this a paused
-          // chapter would leak one blob per play.
-          audio.addEventListener('ended', () => URL.revokeObjectURL(url), { once: true });
-
-          audio.onloadedmetadata = () => {
-            if (myToken !== speechToken) return;
-            if (pendingSeekVerse != null && isFinite(audio.duration) && audio.duration > 0) {
-              const chapterLen = chapter.length || 1;
-              const totalChars = chapter.reduce((n, t) => n + t.length, 0) || 1;
-              let before = 0;
-              for (let i = 0; i < pendingSeekVerse && i < chapter.length; i++) before += chapter[i].length;
-              audio.currentTime = (before / totalChars) * audio.duration;
-              speechIndex = Math.min(pendingSeekVerse, chapterLen - 1);
-              highlightSpeakingVerse(speechIndex);
-            }
-            pendingSeekVerse = null;
-          };
-          audio.ontimeupdate = () => {
-            if (myToken !== speechToken) return;
-            highlightVerseAtTime(audio, chapter.length);
-          };
-          audio.onended = () => {
-            if (myToken !== speechToken) return;
-            URL.revokeObjectURL(url);
-            isSpeaking = false;
-            speechPaused = false;
-            highlightSpeakingVerse(null);
-            updateTtsButtonState();
-          };
-          audio.onerror = () => {
-            if (myToken !== speechToken) return;
-            URL.revokeObjectURL(url);
-            stopTts();
-          };
-
-          audio.play().catch(() => stopTts());
-        })
-        .catch(() => {
-          if (myToken !== speechToken) return;
-          ttsServerLoading = false;
-          // Server narration unavailable (offline, quota, deploy not yet live):
-          // fall back to the browser's own voices so the reader still speaks.
-          ttsEngine = 'system';
-          syncTtsControls();
-          startSystemTts(0);
-        });
-    }
-
-    // Estimate which verse is being spoken from the audio's position.
-    function highlightVerseAtTime(audio, verseCount) {
-      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-      const share = Math.min(0.999, Math.max(0, audio.currentTime / audio.duration));
-      const vIndex = Math.floor(share * verseCount);
-      if (vIndex !== speechIndex) {
-        speechIndex = vIndex;
-        highlightSpeakingVerse(vIndex);
-      }
-    }
-
-    function startSystemTts(vIndex) {
+    function startTtsFrom(vIndex) {
       if (!ttsSupported()) return;
       const book = bibleData[activeBookIndex];
       if (!book) return;
@@ -1516,37 +1355,11 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function startTtsFrom(vIndex) {
-      if (ttsEngine === 'server') {
-        // Tapping a verse seeks the chapter audio to roughly that verse's position.
-        const chapter = (bibleData[activeBookIndex] || {}).chapters?.[activeChapterIndex] || [];
-        const total = chapter.reduce((n, t) => n + t.length, 0) || 1;
-        let before = 0;
-        for (let i = 0; i < vIndex && i < chapter.length; i++) before += chapter[i].length;
-        const share = before / total;
-        if (isSpeaking && ttsAudio && isFinite(ttsAudio.duration) && ttsAudio.duration > 0) {
-          ttsAudio.currentTime = share * ttsAudio.duration;
-          speechIndex = vIndex;
-          highlightSpeakingVerse(vIndex);
-          if (ttsAudio.paused) ttsAudio.play().catch(() => {});
-        } else {
-          // Audio not ready yet (first load): remember the target verse and
-          // apply the seek as soon as the chapter audio starts playing.
-          pendingSeekVerse = vIndex;
-          speechIndex = vIndex;
-          highlightSpeakingVerse(vIndex);
-          if (!isSpeaking && !ttsServerLoading) startServerTts();
-        }
-        return;
-      }
-      startSystemTts(vIndex);
-    }
-
     function updateTtsButtonState() {
       const btn = document.getElementById('tts-play-btn');
       if (!btn) return;
       if (isSpeaking) {
-        btn.textContent = ttsServerLoading ? '⏳ Loading…' : (speechPaused ? '▶ Resume' : '⏸ Pause');
+        btn.textContent = speechPaused ? '▶ Resume' : '⏸ Pause';
         btn.style.background = 'linear-gradient(135deg, #ef4444, #b91c1c)';
         btn.style.color = '#ffffff';
       } else {
@@ -1627,11 +1440,7 @@
             </div>
             <div class="toolbar-group">
               <button type="button" id="tts-play-btn" class="icon-tool-btn" onclick="toggleTtsPlay()" title="Listen to this chapter">🔊 Listen</button>
-              <select id="tts-engine-select" class="toolbar-select" style="max-width:140px;" onchange="setTtsEngine(this.value)" aria-label="Narration voice source">
-                <option value="server">Natural voice</option>
-                <option value="system">Device voice</option>
-              </select>
-              <select id="tts-voice-select" class="toolbar-select" style="max-width:170px;" onchange="changeTtsVoice(this.value)" aria-label="Select reading voice">
+              <select id="tts-voice-select" class="toolbar-select" style="max-width:150px;" onchange="changeTtsVoice(this.value)" aria-label="Select reading voice">
                 <option value="0">Default Voice</option>
               </select>
               <select id="tts-speed-select" class="toolbar-select" style="max-width:95px;" onchange="changeTtsSpeed(this.value)" aria-label="Select reading speed">
@@ -1664,8 +1473,7 @@
         </section>
       `;
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      populateSpeakerSelect();
-      syncTtsControls();
+      populateSpeechVoices();
     }
 
     // Desktop keyboard navigation between chapters
