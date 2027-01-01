@@ -19,6 +19,12 @@ database_id = "32983dd9-1eb6-4782-9bd6-e619074f5d82"
 [ai]
 binding = "AI"
 
+# 2b. R2 bucket for cached narration audio (optional: the /api/tts route falls
+# back to regenerating when this binding is absent)
+[[r2_buckets]]
+binding = "AUDIO_BUCKET"
+bucket_name = "catholic-audio"
+
 # 3. Durable Objects (for live Multiplayer rooms)
 [[durable_objects.bindings]]
 name = "GAME_ROOMS"

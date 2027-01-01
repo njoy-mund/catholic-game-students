@@ -125,6 +125,83 @@ export default {
       }
     }
 
+    // 2B. Text-to-speech narration: POST /api/tts
+    // Deepgram Aura-1 via Workers AI. The Bible text is fixed, so every generated
+    // chapter is cached in R2 (or the Cache API when R2 is not bound) and served
+    // from there afterwards: one paid generation per chapter, not per listener.
+    if (url.pathname === "/api/tts" && request.method === "POST") {
+      if (await rateLimit("tts:" + ip, 30, 60_000)) return tooMany();
+      try {
+        const body = await request.json().catch(() => ({}));
+        const text = typeof body.text === "string" ? body.text.trim() : "";
+        const cacheKey = typeof body.cacheKey === "string" ? body.cacheKey.trim().slice(0, 120) : "";
+        if (!text || text.length > 6000) {
+          return Response.json(
+            { error: "Text is required and must be under 6000 characters." },
+            { status: 400, headers: corsHeaders }
+          );
+        }
+        const safeKey = cacheKey.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 120);
+        const speakers = ["angus", "asteria", "arcas", "orion", "orpheus", "athena", "luna", "zeus", "perseus", "helios", "hera", "stella"];
+        const speaker = speakers.includes(body.speaker) ? body.speaker : "angus";
+        const objectKey = safeKey ? `tts/${safeKey}.mp3` : "";
+
+        // 1. Serve from cache when this exact text was generated before.
+        if (objectKey && env.AUDIO_BUCKET) {
+          try {
+            const hit = await env.AUDIO_BUCKET.get(objectKey);
+            if (hit) {
+              return new Response(hit.body, {
+                headers: {
+                  ...corsHeaders,
+                  "Content-Type": "audio/mpeg",
+                  "Cache-Control": "public, max-age=31536000, immutable",
+                  "X-TTS-Cache": "hit"
+                }
+              });
+            }
+          } catch (e) { /* fall through to generation */ }
+        }
+
+        // 2. Generate with Deepgram Aura-1 (MPEG audio stream).
+        const aiResponse = await env.AI.run(
+          "@cf/deepgram/aura-1",
+          { text, speaker },
+          { returnRawResponse: true }
+        );
+        if (!aiResponse || !aiResponse.body) {
+          return Response.json({ error: "Speech service returned no audio." }, { status: 503, headers: corsHeaders });
+        }
+        const audioBuffer = await aiResponse.arrayBuffer();
+        if (!audioBuffer || audioBuffer.byteLength < 200) {
+          return Response.json({ error: "Speech service returned empty audio." }, { status: 503, headers: corsHeaders });
+        }
+
+        // 3. Cache it for everyone else (best effort, never fails the request).
+        if (objectKey && env.AUDIO_BUCKET) {
+          try {
+            await env.AUDIO_BUCKET.put(objectKey, audioBuffer, {
+              httpMetadata: { contentType: "audio/mpeg" }
+            });
+          } catch (e) { /* cache write is optional */ }
+        }
+
+        return new Response(audioBuffer, {
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "audio/mpeg",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-TTS-Cache": "miss"
+          }
+        });
+      } catch (err) {
+        return Response.json(
+          { error: "The narration service is unavailable right now. Please try again shortly." },
+          { status: 503, headers: corsHeaders }
+        );
+      }
+    }
+
     // 3A. Save Teacher Custom Vocabulary: POST /api/vocab
     if (url.pathname === "/api/vocab" && request.method === "POST") {
       if (await rateLimit("vocab-post:" + ip, 10, 60_000)) return tooMany();
